@@ -88,6 +88,19 @@ h3, .process__name { letter-spacing: -0.01em; word-spacing: -0.05em; }
   transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .btn.is-hover { color: #fff; }
+/* Preenchimento numa camada só: o fundo do botão é um gradiente circular cujo raio (--fr) cresce a partir
+   do ponto de entrada do mouse. Com uma camada só há uma única borda arredondada, então nenhuma cor de baixo
+   vaza pela borda (com duas camadas, a branca aparecia como um fio em volta do preto ao entrar e ao sair) */
+/* Em repouso o raio fica abaixo de zero: com 0px o gradiente ainda desenhava um ponto suavizado de ~1px
+   (o "pixel branco" que sobrava no lugar onde a animação começou) */
+@property --fr { syntax: "<length>"; inherits: false; initial-value: -2px; }
+.btn {
+  --base: #fff;
+  --fill: #070707;
+  --fr: -2px;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), var(--fill) var(--fr), var(--base) calc(var(--fr) + 0.75px));
+}
+.btn.is-hover { --fr: var(--fmax, 240px); }
 .btn__dot {
   position: relative;
   z-index: 10;
@@ -103,9 +116,10 @@ h3, .process__name { letter-spacing: -0.01em; word-spacing: -0.05em; }
   border-radius: 9999px;
   background: #070707;
   transform: scale(1);
-  transition: transform 0.4s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+  transition: background-color 0.45s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.btn.is-hover .btn__dot i { transform: scale(120); }
+/* A bolinha continua sendo o detalhe do botão: no hover troca de cor junto com o texto e dá um leve pulso */
+.btn.is-hover .btn__dot i { background-color: currentColor; transform: scale(1.25); }
 .btn__ghost,
 .btn__text { font-weight: 400; font-size: 1.15vw; height: 1.3em; line-height: 1.3; }
 .btn__ghost { visibility: hidden; display: block; }
@@ -130,7 +144,21 @@ h3, .process__name { letter-spacing: -0.01em; word-spacing: -0.05em; }
 }
 .btn.is-hover .btn__text > span > span { transform: translateY(-1.3em) rotate(0.001deg); }
 .btn__end { display: block; flex-shrink: 0; width: 0.5vw; }
-.btn--accent { background: var(--red); color: #fff; }
+/* Profundidade dos botões cheios: brilho fino em cima, leve sombra interna embaixo e sombra neutra de elevação.
+   Sem gradiente em background (ele não pode trocar com atraso como a cor) e sem brilho colorido */
+:root {
+  --btn-depth:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    inset 0 -12px 20px -14px rgba(0, 0, 0, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.22),
+    0 12px 26px -14px rgba(0, 0, 0, 0.65);
+}
+/* Botão branco/preto: só a sombra de elevação. O brilho branco interno virava um fio claro no topo quando o botão ficava preto */
+:root { --btn-lift: 0 1px 2px rgba(0, 0, 0, 0.22), 0 12px 26px -14px rgba(0, 0, 0, 0.65); }
+.btn { box-shadow: var(--btn-lift); }
+.btn--accent { --base: var(--red); --fill: #fff; color: #fff; box-shadow: var(--btn-depth); }
+.btn--accent.is-hover { box-shadow: var(--btn-lift); }
 .btn--accent .btn__dot i { background: #fff; }
 .btn--accent.is-hover { color: #111; }
 
@@ -180,9 +208,9 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
    Nos botões em que uma bolinha cresce e enche o botão, o fundo original vazava pela borda arredondada
    (o recorte suaviza os dois juntos) e sobrava um fio branco ou vermelho em volta. Quando a bolinha já
    cobriu tudo, o próprio botão troca de fundo para a mesma cor; ao sair, volta na hora, ainda por baixo dela. */
-.btn { transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s, transform 0.15s; }
-.btn.is-hover { background-color: #070707; transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s 0.3s, transform 0.15s; }
-.btn--accent.is-hover, .btn--glass.is-hover { background-color: #fff; }
+/* Entrada mais longa e macia, saída mais curta. A cor do texto troca rápido para nunca ficar escura sobre o preto */
+.btn { transition: --fr 0.55s cubic-bezier(0.65, 0, 0.35, 1), color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.btn.is-hover { transition: --fr 0.85s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease 0.06s, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .round-btn, .faq__icon, .footer__social .social { transition: transform 0.5s var(--ease-out-expo), box-shadow 0.4s ease, color 0.15s, background-color 0s; }
 .round-btn:hover, .faq__q:hover .faq__icon, .faq__q.is-open .faq__icon { background-color: var(--red); }
 .footer__social li:hover .social { background-color: #fff; }
@@ -985,15 +1013,14 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   border-radius: clamp(1.25rem, 2vw, 2rem);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: var(--pad);
-  /* O mesmo vermelho do rodapé (#e0141e desfocado sobre cinza #262626), sem o tom alaranjado de antes */
-  background-color: #0b0b0b;
-  background-image:
-    radial-gradient(38% 60% at 0% 100%, rgba(224, 20, 30, 0.85) 0%, rgba(224, 20, 30, 0.32) 35%, rgba(224, 20, 30, 0) 68%),
-    radial-gradient(55% 85% at 8% 90%, rgba(179, 13, 22, 0.7) 0%, rgba(150, 11, 19, 0.3) 40%, rgba(120, 10, 16, 0) 72%),
-    linear-gradient(180deg, #1c1c1c 0%, #111 60%, #0b0b0b 100%);
+  /* Fundo = o mesmo desenho do rodapé (.modal__bg). Sem gradientes em background: o gradiente ancorado
+     embaixo se repetia por baixo da borda e desenhava uma linha vermelha no topo do painel */
+  background: #070707;
   box-shadow: 0 2rem 6rem rgba(0, 0, 0, 0.6);
 }
 .modal__panel::-webkit-scrollbar { display: none; }
+.modal__bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.modal__grid { position: relative; z-index: 1; }
 .modal__close {
   position: absolute;
   top: calc(var(--pad) * 0.6);
@@ -1192,10 +1219,10 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
     height: 3.25rem; padding: 0 1.5rem 0 1.25rem; gap: 0.75rem; font-size: 1rem;
     box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
     transform: translate(-50%, calc(100% + 32px)); visibility: hidden;
-    transition: transform 0.5s var(--ease-out-expo), visibility 0s 0.5s, color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s;
+    transition: transform 0.5s var(--ease-out-expo), visibility 0s 0.5s, color 0.25s ease, --fr 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .mcta.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform 0.5s var(--ease-out-expo), visibility 0s, color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s; }
-  .mcta.is-hover { transition: transform 0.5s var(--ease-out-expo), visibility 0s, color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s 0.3s; }
+  .mcta.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform 0.5s var(--ease-out-expo), visibility 0s, color 0.25s ease, --fr 0.55s cubic-bezier(0.65, 0, 0.35, 1); }
+  .mcta.is-hover { transition: transform 0.5s var(--ease-out-expo), visibility 0s, color 0.25s ease 0.06s, --fr 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
   /* Com o formulário aberto (Lenis parado) o atalho sai de cena */
   html.lenis-stopped .mcta.is-on { transform: translate(-50%, calc(100% + 32px)); visibility: hidden; }
   .mcta .btn__ghost, .mcta .btn__text { font-size: 1rem; }
@@ -1319,7 +1346,7 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   .services__sticky { height: auto !important; margin-top: 0 !important; position: static !important; overflow: visible !important; }
   .services__row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 5vw; padding-bottom: 6vw; transform: none !important; }
   .service { width: auto !important; height: auto !important; min-height: 22vw; flex-shrink: 1 !important; }
-  .btn, .btn__dot i, .btn__text > span > span, .round-btn__fill, .faq__icon i, .faq__icon b { transition: none !important; }
+  .btn, .btn__dot i, .btn__text > span > span, .round-btn__fill, .faq__icon i, .faq__icon b, .social, .channel, .faq__icon, .service__arrow { transition: none !important; }
 }
 
 /* ===== Celular: experiência direta =====
@@ -1397,3 +1424,45 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 /* Enquanto "digita", a foto do Gabriel fica escondida (os pontinhos estão no alto da bolha); entra junto com a mensagem */
 .js-chat .msg__face { transition: opacity 0.4s ease 0.15s; }
 .js-chat .msg.is-typing .msg__face { opacity: 0; transition: none; }
+
+/* Botões vermelhos redondos (enviar do chat, fechar o formulário): mesmo acabamento dos botões cheios */
+.chat__send, .modal__close { box-shadow: var(--btn-depth); }
+.chat__send { transition: transform 0.5s var(--ease-out-expo), background-color 0.3s ease; }
+.chat__composer:hover .chat__send { background-color: #ea1e28; }
+.modal__close { transition: transform 0.3s var(--ease-out-expo), background-color 0.3s ease; }
+.modal__close:hover { background-color: #ea1e28; }
+/* Botão branco/preto: texto e bolinha brancos em modo "diferença", que inverte pixel a pixel. Durante a
+   passagem do círculo o texto fica preto sobre a parte branca e branco sobre a parte preta, sempre legível */
+.btn:not(.btn--accent):not(.btn--glass) { isolation: isolate; color: #fff; }
+.btn:not(.btn--accent):not(.btn--glass) .btn__text,
+.btn:not(.btn--accent):not(.btn--glass) .btn__dot { mix-blend-mode: difference; }
+.btn:not(.btn--accent):not(.btn--glass) .btn__dot i,
+.btn:not(.btn--accent):not(.btn--glass).is-hover .btn__dot i { background-color: #fff; }
+
+/* ===== Botões de vidro: preenchimento numa camada só =====
+   Mesmo princípio dos botões cheios: o fundo é um gradiente circular com raio animado (--fr), em vez de uma
+   bolinha ampliada por cima. Uma camada só = uma borda só, sem fio de outra cor em volta; e o círculo fica
+   nítido em todos os quadros. O vidro (reflexos e sombra) continua por cima, nas sombras internas. */
+.footer__social .social, .modal__channels .channel, .faq__q .faq__icon, .service .service__arrow {
+  --base: var(--glass-bg);
+  --fill: #fff;
+  --fr: -2px;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), var(--fill) var(--fr), var(--base) calc(var(--fr) + 0.75px)) !important;
+  transition: --fr 0.5s cubic-bezier(0.65, 0, 0.35, 1), transform 0.45s var(--ease-out-expo), box-shadow 0.4s ease, color 0.22s ease;
+}
+.faq__q .faq__icon, .service .service__arrow { --fill: var(--red); }
+.footer__social .social.is-hover, .modal__channels .channel.is-hover,
+.faq__q:hover .faq__icon, .faq__q.is-open .faq__icon, .service.is-active .service__arrow {
+  --fr: var(--fmax, 64px);
+  transition: --fr 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s var(--ease-out-expo), box-shadow 0.4s ease, color 0.22s ease 0.05s;
+}
+/* As bolinhas antigas por cima saem de cena */
+.social__fill, .faq__icon b { display: none !important; }
+.footer__social .social.is-hover { color: #070707; }
+.footer__social .social.is-hover svg, .footer__social li:hover .social svg { color: inherit; }
+.modal__channels .channel.is-hover { color: #0e0a0b; }
+
+/* Hover nítido: sem scale (ele reamostrava o ícone e o texto, que ficavam borrados durante a transição);
+   o botão sobe 2px e o reflexo do vidro acende. No clique ele afunda de leve */
+.footer__social .social:hover, .modal__channels .channel:hover, .service:hover .service__arrow, .faq__q:hover .faq__icon { transform: translateY(-2px); }
+.footer__social .social:active, .modal__channels .channel:active { transform: translateY(0) scale(0.97); transition-duration: 0.12s; }

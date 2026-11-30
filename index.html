@@ -33,7 +33,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" /></noscript>
   <link rel="preload" as="image" href="assets/hero-loop-poster.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=71" />
+  <link rel="stylesheet" href="styles.css?v=78" />
 </head>
 <body>
   <!-- Tela de entrada: "Bem-vindo ao portfólio de" e o nome, que voa até o logo do cabeçalho
@@ -324,6 +324,17 @@
   <div class="modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title" hidden>
     <div class="modal__overlay" data-close-contact></div>
     <div class="modal__panel" data-lenis-prevent>
+      <!-- Mesmo fundo do rodapé (curvas cinza e vermelha desfocadas), para o formulário ter exatamente a mesma cor -->
+      <svg class="modal__bg" viewBox="0 0 1920 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <filter id="mblur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="90" /></filter>
+      </defs>
+      <g filter="url(#mblur)">
+        <path d="M-380 420C-120 360 180 380 330 470C600 640 960 610 1100 470C1260 310 1700 230 2010 400C2240 530 2290 590 2280 600L2020 1240H-220Z" fill="#262626" />
+        <path d="M2280 600C2290 590 2240 530 2010 400C1700 230 1260 310 1100 470C960 610 600 640 330 470C180 380 -120 360 -380 420" fill="none" stroke="#E0141E" stroke-width="62" />
+        <path d="M2280 555C2290 545 2240 485 2010 355C1700 185 1260 265 1100 425C850 690 600 590 330 425C180 335 -120 315 -380 375" fill="none" stroke="#8a8a8a" stroke-width="62" opacity=".35" />
+      </g>
+    </svg>
       <button class="modal__close" type="button" data-close-contact aria-label="Fechar" data-i18n-attr="aria-label: modal.close"><span></span><span></span></button>
       <div class="modal__grid">
         <div class="modal__intro">
@@ -371,6 +382,6 @@
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="projects.js?v=4"></script>
   <script src="i18n.js?v=12"></script>
-  <script src="main.js?v=61"></script>
+  <script src="main.js?v=64"></script>
 </body>
 </html>

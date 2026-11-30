@@ -77,11 +77,29 @@ function buildButton(el) {
   el._btnReady = true;
   const touch = window.matchMedia("(max-width: 639px)");
   let timer;
-  el.addEventListener("mouseenter", () => !touch.matches && el.classList.add("is-hover"));
-  el.addEventListener("mouseleave", () => !touch.matches && el.classList.remove("is-hover"));
+  let filledAt = 0;
+  // O preenchimento é o próprio fundo do botão: um círculo (gradiente com raio animado) que nasce no ponto
+  // por onde o mouse entrou e, ao sair, encolhe até o ponto por onde saiu
+  const place = (e) => {
+    const r = el.getBoundingClientRect();
+    const x = e && e.clientX ? e.clientX - r.left : r.width / 2;
+    const y = e && e.clientY ? e.clientY - r.top : r.height / 2;
+    const far = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    el.style.setProperty("--fx", `${x.toFixed(1)}px`);
+    el.style.setProperty("--fy", `${y.toFixed(1)}px`);
+    el.style.setProperty("--fmax", `${Math.ceil(far + 2)}px`);
+  };
+  el.addEventListener("mouseenter", (e) => { if (touch.matches) return; place(e); filledAt = performance.now(); el.classList.add("is-hover"); });
+  el.addEventListener("mouseleave", (e) => {
+    if (touch.matches) return;
+    // Só muda o centro quando o círculo já cobriu tudo (senão ele pularia de lugar no meio do caminho)
+    if (performance.now() - filledAt > 600) place(e);
+    el.classList.remove("is-hover");
+  });
   el.addEventListener("pointerdown", (e) => {
     if (!touch.matches || e.pointerType === "mouse") return;
     clearTimeout(timer);
+    place(e);
     el.classList.add("is-hover");
     timer = setTimeout(() => el.classList.remove("is-hover"), 1000);
   });
@@ -1322,6 +1340,40 @@ function processChat() {
   });
 }
 
+/* ---------- Botões de vidro: preenchimento a partir do mouse ----------
+   Ícones do rodapé e canais do formulário: o círculo nasce de onde o mouse entrou e encolhe para onde saiu.
+   Ícone do FAQ e seta dos serviços: o círculo nasce do centro (o hover é na linha/cartão inteiro).
+   --fmax é o raio que cobre o botão todo a partir do ponto de origem. */
+function glassFill() {
+  const fromPointer = document.querySelectorAll(".footer__social .social, .modal__channels .channel");
+  const fromCenter = document.querySelectorAll(".faq__q .faq__icon, .service .service__arrow");
+  const radius = (el, x, y) => {
+    const r = el.getBoundingClientRect();
+    const px = x ?? r.width / 2, py = y ?? r.height / 2;
+    el.style.setProperty("--fx", `${px.toFixed(1)}px`);
+    el.style.setProperty("--fy", `${py.toFixed(1)}px`);
+    el.style.setProperty("--fmax", `${Math.ceil(Math.hypot(Math.max(px, r.width - px), Math.max(py, r.height - py)) + 2)}px`);
+  };
+  fromCenter.forEach((el) => radius(el));
+  fromPointer.forEach((el) => {
+    let at = 0;
+    el.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = el.getBoundingClientRect();
+      radius(el, e.clientX - r.left, e.clientY - r.top);
+      at = performance.now();
+      el.classList.add("is-hover");
+    });
+    el.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = el.getBoundingClientRect();
+      if (performance.now() - at > 550) radius(el, e.clientX - r.left, e.clientY - r.top);
+      el.classList.remove("is-hover");
+    });
+  });
+  window.addEventListener("resize", () => fromCenter.forEach((el) => radius(el)));
+}
+
 /* ---------- Perguntas frequentes ---------- */
 function faq() {
   const host = document.querySelector("[data-faq]");
@@ -1627,6 +1679,7 @@ stack();
 processChat();
 faq();
 footer();
+glassFill();
 contactLinks();
 contactModal();
 headerBehavior();
