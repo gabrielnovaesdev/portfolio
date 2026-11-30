@@ -175,6 +175,20 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .channel, html.lg-refract .channel { -webkit-backdrop-filter: blur(6px) saturate(115%); backdrop-filter: blur(6px) saturate(115%); }
 .btn--glass:active, .social:active, .channel:active, .round-btn:active { transform: scale(0.96); transition-duration: 0.15s; }
 
+/* ===== Sem contorno no preenchimento =====
+   Nos botões em que uma bolinha cresce e enche o botão, o fundo original vazava pela borda arredondada
+   (o recorte suaviza os dois juntos) e sobrava um fio branco ou vermelho em volta. Quando a bolinha já
+   cobriu tudo, o próprio botão troca de fundo para a mesma cor; ao sair, volta na hora, ainda por baixo dela. */
+.btn { transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s, transform 0.15s; }
+.btn.is-hover { background-color: #070707; transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0s 0.3s, transform 0.15s; }
+.btn--accent.is-hover, .btn--glass.is-hover { background-color: #fff; }
+.round-btn, .faq__icon, .footer__social .social { transition: transform 0.5s var(--ease-out-expo), box-shadow 0.4s ease, color 0.15s, background-color 0s; }
+.round-btn:hover, .faq__q:hover .faq__icon, .faq__q.is-open .faq__icon { background-color: var(--red); }
+.footer__social li:hover .social { background-color: #fff; }
+.round-btn:hover, .faq__q:hover .faq__icon, .faq__q.is-open .faq__icon, .footer__social li:hover .social {
+  transition: transform 0.5s var(--ease-out-expo), box-shadow 0.4s ease, color 0.15s, background-color 0s 0.28s;
+}
+
 /* ===== Tela de entrada ===== */
 .loader { position: fixed; inset: 0; z-index: 500; overflow: hidden; animation: loader-failsafe 0.6s 9s forwards; }
 /* Texto escondido até o JavaScript começar a animação; se algo falhar, a tela some sozinha em 9 s */
@@ -927,12 +941,12 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   border-radius: clamp(1.25rem, 2vw, 2rem);
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: var(--pad);
-  /* As mesmas cores do hero (ponto quente #ff3b30 e carmim #b80f19), só que ocupando menos área */
-  background-color: #0d0809;
+  /* O mesmo vermelho do rodapé (#e0141e desfocado sobre cinza #262626), sem o tom alaranjado de antes */
+  background-color: #0b0b0b;
   background-image:
-    radial-gradient(38% 60% at 0% 100%, rgba(255, 59, 48, 0.8) 0%, rgba(255, 59, 48, 0.3) 35%, rgba(255, 59, 48, 0) 68%),
-    radial-gradient(55% 85% at 8% 90%, rgba(184, 15, 25, 0.75) 0%, rgba(160, 14, 22, 0.35) 40%, rgba(120, 10, 16, 0) 72%),
-    linear-gradient(180deg, #1f1314 0%, #110a0b 60%, #0d0809 100%);
+    radial-gradient(38% 60% at 0% 100%, rgba(224, 20, 30, 0.85) 0%, rgba(224, 20, 30, 0.32) 35%, rgba(224, 20, 30, 0) 68%),
+    radial-gradient(55% 85% at 8% 90%, rgba(179, 13, 22, 0.7) 0%, rgba(150, 11, 19, 0.3) 40%, rgba(120, 10, 16, 0) 72%),
+    linear-gradient(180deg, #1c1c1c 0%, #111 60%, #0b0b0b 100%);
   box-shadow: 0 2rem 6rem rgba(0, 0, 0, 0.6);
 }
 .modal__panel::-webkit-scrollbar { display: none; }

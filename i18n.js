@@ -68,7 +68,7 @@ window.I18N = (() => {
       "form.err": "Não foi possível enviar agora. Tente de novo em instantes.",
       "form.wait": (n) => `Aguarde ${n} segundo${n > 1 ? "s" : ""} para enviar outra mensagem.`,
       "form.limit": (n, m) => `Você já enviou ${n} mensagens. Tente de novo em ${m} minuto${m > 1 ? "s" : ""}.`,
-      "wa.text": "Olá, Gabriel! Vim pelo seu portfólio.",
+      "wa.text": "Olá, Gabriel! Conheci seu trabalho pelo seu portfólio e me interessei pelos seus serviços. Tenho um projeto em mente e gostaria de conversar sobre um orçamento.",
     },
     en: {
       "meta.desc": "Gabriel Novaes's portfolio: websites, online stores and apps with motion, from the first chat to launch.",
@@ -128,7 +128,7 @@ window.I18N = (() => {
       "form.err": "Couldn't send right now. Please try again in a moment.",
       "form.wait": (n) => `Please wait ${n} second${n > 1 ? "s" : ""} before sending another message.`,
       "form.limit": (n, m) => `You've already sent ${n} messages. Try again in ${m} minute${m > 1 ? "s" : ""}.`,
-      "wa.text": "Hi Gabriel! I found you through your portfolio.",
+      "wa.text": "Hi Gabriel! I came across your work through your portfolio and I'm interested in your services. I have a project in mind and would love to talk about a quote.",
     },
     es: {
       "meta.desc": "Portafolio de Gabriel Novaes: sitios web, tiendas online y aplicaciones con movimiento, de la primera conversación al sitio publicado.",
@@ -188,7 +188,7 @@ window.I18N = (() => {
       "form.err": "No se pudo enviar ahora. Inténtalo de nuevo en unos instantes.",
       "form.wait": (n) => `Espera ${n} segundo${n > 1 ? "s" : ""} para enviar otro mensaje.`,
       "form.limit": (n, m) => `Ya enviaste ${n} mensajes. Inténtalo de nuevo en ${m} minuto${m > 1 ? "s" : ""}.`,
-      "wa.text": "¡Hola, Gabriel! Vengo de tu portafolio.",
+      "wa.text": "¡Hola, Gabriel! Conocí tu trabajo a través de tu portafolio y me interesan tus servicios. Tengo un proyecto en mente y me gustaría hablar sobre un presupuesto.",
     },
   };
 
