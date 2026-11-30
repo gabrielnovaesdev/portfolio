@@ -39,7 +39,7 @@ Feito com HTML, CSS e JavaScript puros, sem build e sem framework. **GSAP** (Scr
 
 O site está em **português, inglês e espanhol**: o idioma vem do navegador, de `?lang=pt|en|es` na URL ou da escolha no cabeçalho, que fica salva.
 
-No celular e no tablet o site não roda vídeo nenhum: o topo mostra a foto e os projetos e o reel mostram os pôsteres. Ele também respeita a preferência de sistema por menos movimento (`prefers-reduced-motion`): as animações viram transições simples e o topo mostra a foto.
+No celular e no tablet o site não roda vídeo nenhum: o topo mostra a foto e os projetos mostram os pôsteres. No celular não há tela de entrada nem animação de rolagem: o conteúdo aparece na primeira pintura, o reel fica de fora e os projetos usam imagens leves (`<slug>-sm.webp`). Ele também respeita a preferência de sistema por menos movimento (`prefers-reduced-motion`): as animações viram transições simples e o topo mostra a foto.
 
 ## ◆ Projetos
 
@@ -86,6 +86,7 @@ O formulário de contato envia as mensagens pelo [Web3Forms](https://web3forms.c
 ## ◆ Adicionar um projeto
 
 1. Coloque o vídeo e a capa em `assets/projects/<slug>.mp4` e `assets/projects/<slug>.jpg`, em 1280×800 (16:10)
+   e gere a versão leve do celular: `ffmpeg -i <slug>.jpg -vf scale=720:-2 -c:v libwebp -q:v 72 <slug>-sm.webp`
 2. Acrescente um objeto em `projects.js`:
 
 ```js

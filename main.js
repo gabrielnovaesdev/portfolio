@@ -25,7 +25,11 @@ if (!LITE && /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/Firefox|FxiO
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Celular: experiência direta, sem seções presas nem animações ligadas à rolagem (o conteúdo já está lá)
 const FLAT = window.matchMedia("(max-width: 767px)").matches;
-if (FLAT) document.documentElement.classList.add("is-flat");
+if (FLAT) {
+  document.documentElement.classList.add("is-flat");
+  // Celular: sem tela de entrada. O conteúdo aparece na primeira pintura (o CSS já deixa tudo visível)
+  document.getElementById("loader")?.remove();
+}
 const still = reduced || FLAT;
 const { t } = window.I18N;
 const isDesktop = () => window.innerWidth > 1025;
@@ -270,7 +274,8 @@ function buildWall() {
     col.style.animationDuration = `${(base * n) / 2}s`;
   });
 }
-buildWall();
+// O mosaico atrás do hero só existe no computador e no tablet
+if (!FLAT) buildWall();
 
 /* ---------- Hero: halftone no hover (inspirado no Halftone Reveal do React Bits, modo reverso duotone) ----------
    Um canvas WebGL desenha o vídeo do personagem. Por onde o mouse passa, a imagem vira uma impressão
@@ -794,7 +799,7 @@ function workCards(section) {
   host.innerHTML = PROJECTS.map((p) => `
     <article class="wcard">
       <a class="wcard__media" href="${linkOf(p)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img src="${poster(p)}" alt="" width="1280" height="800" loading="lazy" decoding="async" />
+        <img src="assets/projects/${p.slug}-sm.webp" alt="" width="720" height="450" loading="lazy" decoding="async" />
       </a>
       <div class="wcard__text">
         <h3>${p.name}</h3>
@@ -1022,13 +1027,16 @@ function reel() {
   if (LITE) {
     const img = document.createElement("img");
     img.className = "reel__video";
-    img.src = vid.getAttribute("poster");
+    img.src = vid.dataset.poster;
     img.alt = "";
     img.loading = "lazy";
     img.decoding = "async";
     vid.replaceWith(img);
     vid = img;
   } else {
+    // O arquivo só é pedido aqui (no HTML ele não tem src): o celular, que não mostra o reel, não baixa nada
+    vid.poster = vid.dataset.poster;
+    vid.src = vid.dataset.src;
     // Sem som em nenhuma hipótese
     vid.muted = true;
     vid.volume = 0;
@@ -1594,7 +1602,7 @@ fontsReady.then(() => {
   toTop();
   document.querySelectorAll(".reveal:not([data-manual])").forEach(runReveal);
   ScrollTrigger.refresh();
-  if (reduced) {
+  if (reduced || FLAT) {
     document.querySelectorAll("[data-manual]").forEach(runReveal);
     gsap.set(".hero__portrait", { opacity: 1, "--reveal": "125%" });
     gsap.set("#header", { opacity: 1 });
@@ -1605,4 +1613,4 @@ fontsReady.then(() => {
 });
 // A tela de entrada começa na hora e espera as fontes em paralelo. Na revelação mede tudo de novo:
 // se a janela mudou de tamanho durante o carregamento, o hero já aparece com a altura certa.
-if (!reduced) loader(fontsReady, (fromLoader) => { toTop(); ScrollTrigger.refresh(); intro(fromLoader); });
+if (!reduced && !FLAT) loader(fontsReady, (fromLoader) => { toTop(); ScrollTrigger.refresh(); intro(fromLoader); });

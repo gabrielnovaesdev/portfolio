@@ -208,10 +208,12 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .loader__name .loader__w { padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .loader__hello .loader__w + .loader__w { margin-left: 0.28em; }
 .loader__name { font-size: clamp(2.5rem, 6.4vw, 7.5rem); white-space: nowrap; flex-wrap: nowrap; }
+/* Celular: sem tela de entrada nem revelações. Tudo já nasce visível na primeira pintura,
+   antes mesmo do JavaScript carregar (mais rápido e sem tela preta esperando a rede) */
 @media (max-width: 767px) {
-  /* No celular o retrato fica embaixo: o nome sobe para o terço de cima */
-  .loader__inner { justify-content: flex-start; padding: 22svh 5vw 0; }
-  .loader__name { font-size: 10.5vw; }
+  .loader { display: none; }
+  .header, .hero__cta, .reveal { opacity: 1; }
+  .hero__portrait { opacity: 1; --reveal: 125%; }
 }
 
 /* ===== Header ===== */
