@@ -403,8 +403,11 @@ function heroVideo() {
   const LOOP_DELAY = 2000;
   let onScreen = true;
   let resting = false;
+  // Espera a abertura terminar antes da primeira volta (sinal "hero:release", disparado pelo intro)
+  let released = false;
+  document.addEventListener("hero:release", () => { released = true; play(); }, { once: true });
   let timer = null;
-  const shouldPlay = () => onScreen && !resting && !document.hidden;
+  const shouldPlay = () => released && onScreen && !resting && !document.hidden;
   const play = () => { if (shouldPlay() && vid.paused) vid.play().catch(() => {}); };
 
   const restart = () => {
@@ -465,6 +468,84 @@ function heroVideo() {
    2. Uma linha vermelha fina acompanha o carregamento (fontes e página)
    3. Saída: o nome encolhe e voa até o logo do cabeçalho, a cortina sobe em arco e o hero começa por baixo
    Aparece em todo carregamento; quem prefere menos movimento entra direto. */
+/* ---------- Retrato em pontos da tela de entrada ----------
+   Lê a foto do hero (já carregada) e desenha uma grade de pontos exatamente onde ela vai aparecer.
+   O tamanho de cada ponto vem do brilho da foto. Os pontos nascem vermelhos de baixo para cima,
+   como uma barra de carregamento, e assentam em branco. */
+function loaderDots(canvas) {
+  const ctx = canvas.getContext("2d");
+  const photo = document.querySelector(".hero__photo");
+  const state = { p: 0, q: 0 };
+  let list = [];
+  let dpr = 1;
+  const build = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    list = [];
+    if (!photo || !photo.naturalWidth) return;
+    const r = photo.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const cell = window.innerWidth < 768 ? 7 : 10;
+    const cols = Math.ceil(r.width / cell), rows = Math.ceil(r.height / cell);
+    const off = document.createElement("canvas");
+    off.width = cols; off.height = rows;
+    const o = off.getContext("2d", { willReadFrequently: true });
+    o.drawImage(photo, 0, 0, cols, rows);
+    const data = o.getImageData(0, 0, cols, rows).data;
+    for (let j = 0; j < rows; j += 1) {
+      const y = r.top + j * cell + cell / 2;
+      if (y < -cell || y > window.innerHeight + cell) continue;
+      for (let i = 0; i < cols; i += 1) {
+        const x = r.left + i * cell + cell / 2;
+        if (x < -cell || x > window.innerWidth + cell) continue;
+        const k = (j * cols + i) * 4;
+        const a = data[k + 3] / 255;
+        if (a < 0.2) continue;
+        const lum = (0.2126 * data[k] + 0.7152 * data[k + 1] + 0.0722 * data[k + 2]) / 255;
+        const size = (cell / 2) * Math.pow(lum, 0.9) * a;
+        if (size < 0.45) continue;
+        // Ordem de nascimento: de baixo para cima, com um pouco de ruído para a frente não ficar reta
+        const order = 1 - (y - r.top) / r.height + (Math.random() - 0.5) * 0.12;
+        list.push([x * dpr, y * dpr, size * dpr, Math.min(1, Math.max(0, order))]);
+      }
+    }
+  };
+  const band = 0.22;
+  const draw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const front = state.p * (1 + band);
+    // Saída: a onda volta de cima para baixo e cada ponto encolhe até sumir, descobrindo a foto por baixo
+    const back = state.q * (1 + band);
+    for (let n = 0; n < list.length; n += 1) {
+      const d = list[n];
+      const t = (front - d[3]) / band;
+      if (t <= 0) continue;
+      let k = t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+      if (state.q > 0) {
+        const u = (back - (1 - d[3])) / band;
+        if (u >= 1) continue;
+        if (u > 0) k *= 1 - u * u;
+      }
+      // Vermelho na frente da onda, branco depois que assenta
+      const w = t >= 1 ? 1 : Math.max(0, (t - 0.35) / 0.65);
+      ctx.fillStyle = w >= 1 ? "rgba(255,255,255,0.92)" : `rgb(${224 + 31 * w | 0},${20 + 235 * w | 0},${30 + 225 * w | 0})`;
+      ctx.beginPath();
+      ctx.arc(d[0], d[1], d[2] * k, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  const ready = photo && !photo.complete ? new Promise((r) => { photo.addEventListener("load", r, { once: true }); photo.addEventListener("error", r, { once: true }); }) : Promise.resolve();
+  ready.then(() => { build(); draw(); });
+  window.addEventListener("resize", () => { build(); draw(); });
+  return {
+    canvas,
+    // Leva a onda até "p" (0 a 1); devolve a animação (para a linha do tempo) com .then
+    to: (p, duration, ease) => gsap.to(state, { p, duration, ease, onUpdate: draw, overwrite: true }),
+    out: (duration, ease) => gsap.to(state, { q: 1, duration, ease, onUpdate: draw }),
+  };
+}
+
 function loader(pageReady, start) {
   const el = document.getElementById("loader");
   if (!el) { pageReady.then(() => start(false)); return; }
@@ -477,7 +558,7 @@ function loader(pageReady, start) {
   };
   const hello = el.querySelector("[data-loader-hello]");
   const name = el.querySelector("[data-loader-name]");
-  const bar = el.querySelector("[data-loader-bar]");
+  const dots = loaderDots(el.querySelector("[data-loader-dots]"));
   // Guarda o texto puro do nome: na saída ele volta a ser texto corrido, igual ao logo do cabeçalho
   const nameParts = [...name.children].map((s) => s.textContent);
   wrapChars(hello, true);
@@ -517,7 +598,7 @@ function loader(pageReady, start) {
       pageReady,
       document.readyState === "complete" ? Promise.resolve() : new Promise((r) => window.addEventListener("load", r, { once: true })),
     ]),
-    new Promise((r) => setTimeout(r, 4000)),
+    new Promise((r) => setTimeout(r, 3000)),
   ]);
 
   // Só começa quando a fonte do título carregou (no máximo 0,6 s), para as letras não trocarem de fonte no meio
@@ -530,11 +611,12 @@ function loader(pageReady, start) {
   });
   enter.from(hello.querySelectorAll(".loader__w > span"), { yPercent: 110, duration: 0.9, ease: "power4.out", stagger: 0.06 }, 0.15)
     .from(name.querySelectorAll(".loader__w > span"), { yPercent: 110, duration: 1, ease: "power4.out", stagger: 0.035 }, 0.45)
-    .to(bar, { scaleX: 0.7, duration: 1.6, ease: "power2.out" }, 0.3);
+    // Os pontos continuam subindo devagar enquanto a página carrega (nunca param); o resto completa quando ela fica pronta
+    .add(dots.to(0.92, 2.8, "power1.out"), 0.2);
 
   ready.then(() => {
-    const wait = Math.max(0, 2100 - (performance.now() - t0));
-    gsap.delayedCall(wait / 1000, leave);
+    const wait = Math.max(0, 1900 - (performance.now() - t0));
+    gsap.delayedCall(wait / 1000, () => dots.to(1, 0.45, "power2.inOut").then(leave));
   });
 
   function leave() {
@@ -551,19 +633,21 @@ function loader(pageReady, start) {
     gsap.set(rest, { opacity: 0 });
 
     const tl = gsap.timeline({ onComplete: () => { el.remove(); lenis.start(); } });
-    tl.to(bar, { scaleX: 1, duration: 0.35, ease: "power2.inOut" }, 0)
-      .to([hello, bar.parentNode], { opacity: 0, y: -16, duration: 0.5, ease: "power2.in" }, 0.25)
+    tl.to(hello, { opacity: 0, y: -16, duration: 0.45, ease: "power2.in" }, 0)
       // O nome vira o logo: mesma fonte, só muda posição e escala. x e y com curvas diferentes desenham um arco
-      .to(name, { x: to.left - from.left, duration: 1.2, ease: "power3.inOut" }, 0.35)
-      .to(name, { y: to.top - from.top, scale: s, duration: 1.2, ease: "expo.inOut" }, 0.35)
-      // Cortina em arco subindo e o hero começando por baixo dela
-      .to(el.querySelector(".loader__bg"), { yPercent: -100, duration: 1.25, ease: "power4.inOut" }, 0.45)
-      .call(() => start(true), undefined, 0.75)
+      .to(name, { x: to.left - from.left, duration: 1.1, ease: "power3.inOut" }, 0.1)
+      .to(name, { y: to.top - from.top, scale: s, duration: 1.1, ease: "expo.inOut" }, 0.1)
+      // O fundo preto some e o vermelho do hero aparece por trás dos pontos
+      .to(el.querySelector(".loader__bg"), { opacity: 0, duration: 0.9, ease: "power2.inOut" }, 0.15)
+      .call(() => start(true), undefined, 0.2)
+      // A foto de verdade já aparece por baixo; os pontos se desfazem em onda de cima para baixo por cima dela
+      .add(dots.out(1.15, "power2.inOut"), 0.5)
+      .to(dots.canvas, { opacity: 0, duration: 0.35, ease: "power1.out" }, 1.4)
       // Troca no mesmo quadro em que o nome pousa: o logo de verdade assume, sem esmaecer um sobre o outro
-      .set(logo, { opacity: 1 }, 1.55)
-      .set(name, { opacity: 0 }, 1.55)
+      .set(logo, { opacity: 1 }, 1.2)
+      .set(name, { opacity: 0 }, 1.2)
       // Menu e idiomas entram depois, um de cada vez
-      .to(rest, { opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.12 }, 1.4);
+      .to(rest, { opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.12 }, 1.05);
   }
 }
 
@@ -572,15 +656,18 @@ function loader(pageReady, start) {
 function intro(fromLoader) {
   const portrait = document.querySelector(".hero__portrait");
   const header = document.getElementById("header");
-  const state = { reveal: -40 };
+  const state = { reveal: fromLoader ? 125 : -40 };
   const tl = gsap.timeline();
+  if (fromLoader) portrait.style.setProperty("--reveal", "125%");
   tl.to(state, {
     reveal: 125,
-    duration: 3.5,
+    duration: fromLoader ? 0 : 3.5,
     ease: "power2.out",
     onUpdate: () => portrait.style.setProperty("--reveal", `${state.reveal}%`),
   }, 0)
-    .fromTo(portrait, { opacity: 0 }, { opacity: 1, duration: 1.5, ease: "power2.out" }, 0)
+    .fromTo(portrait, { opacity: 0 }, { opacity: 1, duration: fromLoader ? 0.6 : 1.5, ease: "power2.out" }, 0)
+    // O vídeo do hero só começa depois que a abertura assentou (a foto parada recebe a transição dos pontos)
+    .call(() => document.dispatchEvent(new Event("hero:release")), undefined, fromLoader ? 1.6 : 2.2)
     .call(() => document.querySelectorAll('[data-manual="title"]').forEach(runReveal), undefined, 1)
     .call(() => document.querySelectorAll('[data-manual="side"]').forEach(runReveal), undefined, 1.5)
     .fromTo("[data-hero-cta]", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 1.6)

@@ -196,15 +196,10 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .loader__inner { opacity: 0; }
 @keyframes loader-failsafe { to { opacity: 0; visibility: hidden; } }
 .loader[hidden] { display: none; }
-/* Fundo um pouco mais alto que a tela: a curva de baixo fica escondida até a cortina subir */
-.loader__bg {
-  position: absolute; left: -10vw; right: -10vw; top: 0;
-  height: calc(100% + 20vh);
-  background: #070707;
-  border-radius: 0 0 50% 50% / 0 0 20vh 20vh;
-  will-change: transform;
-}
-.loader__inner { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.loader__bg { position: absolute; inset: 0; background: #070707; will-change: opacity; }
+.loader__dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Nome à esquerda, no mesmo alinhamento do título do hero; o retrato em pontos ocupa a direita */
+.loader__inner { position: relative; height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 4vw; }
 .loader__hello { font-size: clamp(0.95rem, 1.2vw, 1.25rem); color: rgba(255, 255, 255, 0.6); margin-bottom: clamp(0.75rem, 1.6vw, 1.5rem); }
 .loader__name { display: inline-flex; font-size: clamp(2.75rem, 8.2vw, 9.5rem); line-height: 1; letter-spacing: -0.01em; color: #fff; transform-origin: 0 0; will-change: transform; }
 /* Cada palavra e cada letra sobem por trás de uma máscara */
@@ -212,8 +207,12 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .loader__w > span { display: inline-block; will-change: transform; }
 .loader__name .loader__w { padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .loader__hello .loader__w + .loader__w { margin-left: 0.28em; }
-.loader__bar { position: relative; width: clamp(120px, 14vw, 220px); height: 1px; margin-top: clamp(1.75rem, 3vw, 3rem); background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-.loader__bar i { position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; }
+.loader__name { font-size: clamp(2.5rem, 6.4vw, 7.5rem); white-space: nowrap; flex-wrap: nowrap; }
+@media (max-width: 767px) {
+  /* No celular o retrato fica embaixo: o nome sobe para o terço de cima */
+  .loader__inner { justify-content: flex-start; padding: 22svh 5vw 0; }
+  .loader__name { font-size: 10.5vw; }
+}
 
 /* ===== Header ===== */
 .header {
