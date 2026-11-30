@@ -66,7 +66,6 @@ Os projetos aparecem na ordem de `projects.js`. Cada um tem uma prévia em víde
 | Por que trabalhar comigo | Arco preto cobre os projetos; linhas vermelhas acendem ao passar o mouse |
 | Do código à entrega | O reel (sem som) começa como um cartão entre as duas frases e se abre até ocupar a tela, sem nada por cima |
 | Serviços | Cartões correm na horizontal; o ativo se enche de branco |
-| Tudo no ar | Lista com prévia flutuante; as linhas vibram como corda e tocam uma nota |
 | Ferramentas | Logos voam em profundidade |
 | Processo | Carrossel com as etapas de um projeto |
 | Perguntas frequentes | Acordeão |

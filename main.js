@@ -23,6 +23,10 @@ if (!LITE && /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/Firefox|FxiO
 }
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Celular: experiência direta, sem seções presas nem animações ligadas à rolagem (o conteúdo já está lá)
+const FLAT = window.matchMedia("(max-width: 767px)").matches;
+if (FLAT) document.documentElement.classList.add("is-flat");
+const still = reduced || FLAT;
 const { t } = window.I18N;
 const isDesktop = () => window.innerWidth > 1025;
 const PROJECTS = window.PROJECTS || [];
@@ -85,6 +89,7 @@ const directions = { bottom: { yPercent: 100, xPercent: 0, rotate: 0 } };
 // mode: undefined = espera a rolagem; "now" = toca já (troca de idioma); "done" = aparece pronto
 function runReveal(wrap, mode) {
   if (wrap._revealed) return;
+  if (FLAT) { gsap.set(wrap, { opacity: 1 }); return; }
   wrap._revealed = true;
   const by = wrap.dataset.reveal || "chars";
   const stagger = wrap.dataset.stagger ? parseFloat(wrap.dataset.stagger) : by === "lines" ? 0.1 : 0.03;
@@ -590,6 +595,7 @@ function intro(fromLoader) {
 
 /* ---------- Hero: encolhe ao rolar e segue o mouse ---------- */
 function heroScroll() {
+  if (FLAT) return;
   const tl = gsap.timeline({
     scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
   });
@@ -607,21 +613,59 @@ function heroScroll() {
     m.tix = -(30 * nx); m.ttx = -(12 * nx);
     m.tiy = -(30 * ny); m.tty = -(12 * ny);
   });
+  let heroOn = true;
+  ScrollTrigger.create({ trigger: "#hero", start: "top bottom", end: "bottom top", onToggle: (self) => { heroOn = self.isActive; } });
   const loop = () => {
+    requestAnimationFrame(loop);
+    if (!heroOn || document.hidden) return;
     m.cix += (m.tix - m.cix) * 0.08;
     m.ctx += (m.ttx - m.ctx) * 0.08;
     m.ciy += (m.tiy - m.ciy) * 0.08;
     m.cty += (m.tty - m.cty) * 0.08;
     gsap.set(img, { x: m.cix, y: m.ciy });
     gsap.set(text, { x: m.ctx, y: m.cty });
-    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
 
 /* ---------- Cabeçalho: esconde descendo, volta subindo, desfoca depois de 40% da tela ---------- */
+// Lê a cor do que está embaixo do cabeçalho (3 pontos na faixa dele) e escurece logo, menu e bandeiras
+// quando o fundo é claro. Funciona em qualquer seção, sem precisar marcar quais são claras.
+function headerTone(header) {
+  const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(",").map(Number); return { r, g, b, a }; };
+  const lum = ({ r, g, b }) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const bgAt = (x, y) => {
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (header.contains(el)) continue;
+      for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) break;
+        if (n.tagName === "IMG" || n.tagName === "VIDEO" || n.tagName === "CANVAS") return 0.2;
+        if (cs.backgroundImage !== "none" && !cs.backgroundImage.startsWith("url")) return 0.15;
+        const c = parse(cs.backgroundColor);
+        if (c && c.a > 0.5) return lum(c);
+      }
+    }
+    return 0;
+  };
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const y = Math.max(8, header.offsetHeight / 2);
+    const xs = [0.12, 0.5, 0.88].map((f) => window.innerWidth * f);
+    const light = xs.filter((x) => bgAt(x, y) > 0.6).length >= 2;
+    header.classList.toggle("is-light", light);
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", ask);
+  ScrollTrigger.addEventListener("refresh", ask);
+  ask();
+}
+
 function headerBehavior() {
   const header = document.getElementById("header");
+  headerTone(header);
   let last = window.scrollY;
   let hidden = false;
   const onScroll = () => {
@@ -656,16 +700,42 @@ function headerBehavior() {
   window.addEventListener("scroll", () => { if (locked) { last = window.scrollY; return; } guard(); }, { passive: true });
 }
 
+/* ---------- Projetos no celular: cartões em lista ---------- */
+function workCards(section) {
+  const host = document.createElement("div");
+  host.className = "work__cards";
+  host.innerHTML = PROJECTS.map((p) => `
+    <article class="wcard">
+      <a class="wcard__media" href="${linkOf(p)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="${poster(p)}" alt="" width="1280" height="800" loading="lazy" decoding="async" />
+      </a>
+      <div class="wcard__text">
+        <h3>${p.name}</h3>
+        <p class="wcard__kind">${I18N.kind(p).split(" · ").join("  •  ")}</p>
+        <p class="wcard__desc">${I18N.desc(p)}</p>
+        <a class="wcard__link" href="${linkOf(p)}" target="_blank" rel="noopener"><span data-wcard-visit>${t("work.visit")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="sr-only"> ${p.name}</span></a>
+      </div>
+    </article>`).join("");
+  section.querySelector(".work__sticky").after(host);
+  langHooks.push(() => host.querySelectorAll(".wcard").forEach((c, i) => {
+    const p = PROJECTS[i];
+    c.querySelector(".wcard__kind").textContent = I18N.kind(p).split(" · ").join("  •  ");
+    c.querySelector(".wcard__desc").textContent = I18N.desc(p);
+    c.querySelector("[data-wcard-visit]").textContent = t("work.visit");
+  }));
+}
+
 /* ---------- Projetos selecionados ---------- */
 function work() {
   const list = document.querySelector("[data-work-list]");
   const media = document.querySelector("[data-work-media]");
   const section = document.getElementById("projetos");
   if (!list || !PROJECTS.length) return;
+  if (FLAT) { workCards(section); return; }
   section.style.setProperty("--rows", PROJECTS.length);
   // A altura de cada item (--row-h) vem do CSS e cabe na largura e na altura da tela
   // +60vh no fim: é por onde a próxima seção sobe em arco por cima do painel
-  if (!reduced) section.style.height = `${Math.round((160 + (PROJECTS.length - 1) * 75) / 0.9)}vh`;
+  if (!reduced) section.style.height = `${Math.round((160 + (PROJECTS.length - 1) * 55) / 0.9)}vh`;
 
   list.innerHTML = PROJECTS.map((p, i) => `
     <div class="work__item" data-i="${i}" role="button" tabindex="0">
@@ -683,11 +753,29 @@ function work() {
         : `<video src="${video(p)}" poster="${poster(p)}" muted loop playsinline preload="${i === 0 ? "auto" : "metadata"}"></video>`}
     </a>`).join("");
 
+  // Legenda embaixo do vídeo: descrição do projeto que está na frente (troca junto com o vídeo)
+  const caption = document.querySelector("[data-work-caption]");
+  const capName = caption.querySelector("h3");
+  const capText = caption.querySelector("p");
+  let shown = 0;
+  const fillCaption = (i) => { capName.textContent = PROJECTS[i].name; capText.textContent = I18N.desc(PROJECTS[i]); };
+  fillCaption(0);
+  const showCaption = (i) => {
+    if (i === shown) return;
+    shown = i;
+    if (reduced) { fillCaption(i); return; }
+    gsap.killTweensOf(caption);
+    gsap.to(caption, {
+      opacity: 0, y: -6, duration: 0.18, ease: "power2.in",
+      onComplete: () => { fillCaption(i); gsap.fromTo(caption, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }); },
+    });
+  };
+
   langHooks.push(() => {
+    swapText(capText, I18N.desc(PROJECTS[shown]), { asText: true });
     list.querySelectorAll(".work__item p").forEach((el, i) => swapText(el, I18N.kind(PROJECTS[i]).split(" · ").join("  •  "), { asText: true }));
     media.querySelectorAll(".work__slide").forEach((a, i) => a.setAttribute("aria-label", t("work.open", { name: PROJECTS[i].name })));
   });
-  const dots = [...list.querySelectorAll(".work__dot")];
   const slides = [...media.querySelectorAll(".work__slide")];
   const videos = slides.map((s) => s.querySelector("video")).filter(Boolean);
   const steps = PROJECTS.length - 1;
@@ -704,8 +792,22 @@ function work() {
   });
   const st = tl.scrollTrigger;
   gsap.set(".work__progress", { scaleY: 0 });
-  gsap.set(dots[0], { backgroundColor: "#e0141e", borderColor: "#e0141e" });
-  dots.slice(1).forEach((d) => gsap.set(d, { backgroundColor: "#f4f4f2", borderColor: "rgba(7,7,7,0.35)" }));
+  // Trilha: um marcador vermelho corre na ponta da linha (--p vai de 0 a 1 junto com a rolagem);
+  // os projetos já vistos ficam marcados, o da frente ganha destaque e os próximos ficam apagados (CSS)
+  const items = [...list.querySelectorAll(".work__item")];
+  const rail = list.closest(".work__list");
+  if (!rail.querySelector(".work__marker")) rail.insertAdjacentHTML("beforeend", '<span class="work__marker" aria-hidden="true"></span>');
+  let marked = -1;
+  const markPath = (i) => {
+    if (i === marked) return;
+    marked = i;
+    items.forEach((it, k) => {
+      it.classList.toggle("is-done", k < i);
+      it.classList.toggle("is-current", k === i);
+      if (k === i) it.setAttribute("aria-current", "true"); else it.removeAttribute("aria-current");
+    });
+  };
+  markPath(0);
   gsap.set(slides, { filter: "brightness(1)" });
   slides.slice(1).forEach((s) => gsap.set(s, reduced ? { opacity: 0 } : { yPercent: 100 }));
   tl.to(".work__progress", { scaleY: 1, ease: "none", duration: steps }, 0);
@@ -713,26 +815,42 @@ function work() {
     if (reduced) tl.to(slides[i + 1], { opacity: 1, ease: "none", duration: 1 }, i);
     else tl.to(slides[i + 1], { yPercent: 0, ease: "power2.inOut", duration: 1 }, i);
     tl.to(slides[i], { filter: "brightness(0.3)", ease: "power2.inOut", duration: 1 }, i);
-    tl.set(dots[i + 1], { backgroundColor: "#e0141e", borderColor: "#e0141e" }, i + 1);
   }
 
-  // Só o vídeo da frente toca, e só enquanto a seção está na tela
-  let current = -1;
+  // Destaque, legenda e marcador leem o progresso da própria animação que move os vídeos,
+  // então os três trocam juntos com o vídeo que está na frente
+  const onProgress = () => {
+    const p = tl.progress();
+    rail.style.setProperty("--p", p.toFixed(4));
+    const idx = Math.min(steps, Math.max(0, Math.round(p * steps)));
+    markPath(idx);
+    showCaption(idx);
+  };
+  tl.eventCallback("onUpdate", onProgress);
+  onProgress();
+
+  // Só tocam os vídeos que dá para ver: o da frente e, durante a troca, o que está subindo por cima dele.
+  // Fora da seção (ou com a aba em segundo plano) todos ficam pausados; ao voltar, retomam de onde pararam
   let inView = false;
+  let playing = "";
   const sync = () => {
-    const idx = Math.min(steps, Math.max(0, Math.round(st.progress * steps)));
+    const x = Math.min(steps, Math.max(0, tl.progress() * steps));
+    const lo = Math.floor(x + 0.001), hi = Math.min(steps, Math.ceil(x - 0.001));
+    const on = inView && !document.hidden;
+    const key = on ? `${lo}-${hi}` : "off";
+    if (key === playing) return;
+    playing = key;
     videos.forEach((v, i) => {
-      if (!v) return;
-      if (inView && i === idx) { if (v.paused) v.play().catch(() => {}); }
+      if (on && (i === lo || i === hi)) { if (v.paused) v.play().catch(() => {}); }
       else if (!v.paused) v.pause();
     });
-    current = idx;
   };
   ScrollTrigger.create({
     trigger: "#projetos", start: "top bottom", end: "bottom top",
     onToggle: (self) => { inView = self.isActive; sync(); },
-    onUpdate: () => { const idx = Math.round(st.progress * steps); if (idx !== current) sync(); },
+    onUpdate: sync,
   });
+  document.addEventListener("visibilitychange", sync);
 
   // Clicar num projeto da lista rola até ele
   list.querySelectorAll(".work__item").forEach((item) => {
@@ -784,7 +902,7 @@ function why() {
   const cards = gsap.utils.toArray(".why__card");
   const lines = cards.map((c) => c.querySelector(".why__line span"));
   gsap.set(lines, { scaleX: 0, transformOrigin: "left center" });
-  if (reduced) gsap.set(cards, { opacity: 1, yPercent: 0 });
+  if (still) gsap.set(cards, { opacity: 1, yPercent: 0 });
   else {
     gsap.fromTo(cards, { opacity: 0, yPercent: 10 }, {
       opacity: 1, yPercent: 0, stagger: 0.05, ease: "power2.out",
@@ -811,6 +929,7 @@ function reel() {
   const section = document.getElementById("reel");
   const frame = document.querySelector("[data-reel-frame]");
   if (!section || !frame) return;
+  if (FLAT) { frame.querySelector("video")?.remove(); return; }
   let vid = frame.querySelector("video");
   const words = section.querySelectorAll(".reel__word");
   if (LITE) {
@@ -869,11 +988,15 @@ function reel() {
   }
 
   if (LITE) return;
-  // Toca só enquanto está na tela
+  // Toca só enquanto pode ser visto: liga uma tela antes de o cartão aparecer (já está rodando quando surge)
+  // e desliga quando Serviços termina de cobrir o vídeo ("bottom bottom"), não uma tela depois
+  let reelOn = false;
+  const reelSync = () => { if (reelOn && !document.hidden) { if (vid.paused) vid.play().catch(() => {}); } else if (!vid.paused) vid.pause(); };
   ScrollTrigger.create({
-    trigger: section, start: "top 80%", end: "bottom top",
-    onToggle: (self) => { if (self.isActive) vid.play().catch(() => {}); else vid.pause(); },
+    trigger: section, start: "top bottom", end: "bottom bottom",
+    onToggle: (self) => { reelOn = self.isActive; reelSync(); },
   });
+  document.addEventListener("visibilitychange", reelSync);
 
 }
 
@@ -913,7 +1036,7 @@ function services() {
     });
   });
 
-  if (reduced) return;
+  if (still) return;
   const w = window.innerWidth;
   const [from, to] = w > 1025 ? [70, -33] : w > 541 ? [50, -65] : [50, -77];
   gsap.fromTo(row, { xPercent: from }, {
@@ -925,184 +1048,6 @@ function services() {
     opacity: 0, yPercent: 12, ease: "power1.in",
     scrollTrigger: { trigger: "#servicos", start: "bottom bottom", end: "bottom 35%", scrub: true },
   });
-}
-
-/* ---------- Linha que vibra como uma corda (e toca uma nota) ---------- */
-let audio = null, master = null, verb = null, noteIdx = 0;
-const NOTES = [146.83, 164.81, 196, 220, 261.63, 293.66, 329.63, 392];
-const BANDS = [{ frequency: 100, q: 1.2, gain: 0.5 }, { frequency: 220, q: 2, gain: 0.3 }];
-function getAudio() {
-  if (!audio) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    audio = new Ctx();
-    master = audio.createGain();
-    master.gain.value = 1;
-    const comp = audio.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.006; comp.release.value = 0.22;
-    master.connect(comp); comp.connect(audio.destination);
-    const len = Math.floor(2.2 * audio.sampleRate);
-    const ir = audio.createBuffer(2, len, audio.sampleRate);
-    for (let c = 0; c < 2; c += 1) {
-      const d = ir.getChannelData(c);
-      for (let i = 0; i < len; i += 1) d[i] = (2 * Math.random() - 1) * Math.pow(1 - i / len, 1.8);
-    }
-    const conv = audio.createConvolver();
-    conv.buffer = ir;
-    verb = audio.createGain(); verb.gain.value = 0.42;
-    verb.connect(conv); conv.connect(master);
-  }
-  if (audio.state === "suspended") audio.resume();
-  return audio;
-}
-function pluck(amount) {
-  const ctx = getAudio();
-  if (!ctx) return;
-  const strength = Math.min(Math.abs(amount) / 60, 1);
-  if (strength < 0.05) return;
-  noteIdx = (noteIdx + 1 + Math.floor(2 * Math.random())) % NOTES.length;
-  const freq = NOTES[noteIdx] * (1 + (2 * Math.random() - 1) * 0.004);
-  const sr = ctx.sampleRate;
-  const period = Math.max(2, Math.floor(sr / freq));
-  const total = Math.floor(3.2 * sr);
-  const buf = ctx.createBuffer(1, total, sr);
-  const out = buf.getChannelData(0);
-  const ring = new Float32Array(period);
-  let lp = 0;
-  const bright = 0.1 + 0.12 * strength;
-  for (let i = 0; i < period; i += 1) {
-    lp += (2 * Math.random() - 1 - lp) * bright;
-    ring[i] = lp * Math.min(1, i / (0.4 * period));
-  }
-  const decay = 0.996 - (1 - strength) * 0.003;
-  let idx = 0, prev = 0;
-  for (let i = 0; i < total; i += 1) {
-    const v = ring[idx];
-    const next = 0.75 * ((v + ring[(idx + 1) % period]) * 0.5) + 0.25 * prev;
-    prev = next; ring[idx] = next * decay; out[i] = v; idx = (idx + 1) % period;
-  }
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 750 + 700 * strength; low.Q.value = 0.5;
-  const high = ctx.createBiquadFilter(); high.type = "highpass"; high.frequency.value = 70;
-  src.connect(low); low.connect(high);
-  const body = ctx.createGain(); body.gain.value = 1; high.connect(body);
-  BANDS.forEach(({ frequency, q, gain }) => {
-    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = frequency; bp.Q.value = q;
-    const g = ctx.createGain(); g.gain.value = gain;
-    high.connect(bp); bp.connect(g); g.connect(body);
-  });
-  const env = ctx.createGain();
-  const peak = 0.16 + 0.34 * strength;
-  const t = ctx.currentTime;
-  env.gain.setValueAtTime(1e-4, t);
-  env.gain.exponentialRampToValueAtTime(peak, t + 0.025);
-  env.gain.exponentialRampToValueAtTime(0.45 * peak, t + 0.6);
-  env.gain.exponentialRampToValueAtTime(1e-4, t + 3.2);
-  body.connect(env);
-  const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  if (pan) { pan.pan.value = (2 * Math.random() - 1) * 0.35; env.connect(pan); pan.connect(master); pan.connect(verb); }
-  else { env.connect(master); env.connect(verb); }
-  src.start(t); src.stop(t + 3.2);
-  src.onended = () => { src.disconnect(); low.disconnect(); high.disconnect(); body.disconnect(); env.disconnect(); pan && pan.disconnect(); };
-}
-
-function stringLine(host) {
-  host.innerHTML = '<div class="string-line"><span class="string-box"></span><svg height="100"><path></path></svg></div>';
-  const box = host.querySelector(".string-box");
-  const path = host.querySelector("path");
-  let amp = 0, phase = Math.PI / 2, raf = null;
-  const draw = (e) => {
-    const w = host.offsetWidth;
-    path.setAttribute("d", `M 0 50 Q ${0.5 * w} ${50 + e} ${w} 50`);
-  };
-  draw(0);
-  window.addEventListener("resize", () => draw(reduced ? 0 : amp));
-  if (reduced) return;
-  const settle = () => {
-    draw(amp * Math.sin(phase));
-    amp *= 0.95;
-    phase += 0.5;
-    if (Math.abs(amp) > 0.1) raf = requestAnimationFrame(settle);
-    else { phase = Math.PI / 2; amp = 0; }
-  };
-  box.addEventListener("mouseenter", () => {
-    if (raf != null) { cancelAnimationFrame(raf); phase = Math.PI / 2; }
-  });
-  box.addEventListener("mousemove", (e) => { amp += e.movementY / 2; draw(amp); });
-  box.addEventListener("mouseleave", () => {
-    if (raf != null) cancelAnimationFrame(raf);
-    pluck(amp);
-    settle();
-  });
-}
-
-/* ---------- Índice com prévia flutuante ---------- */
-function indexList() {
-  const rowsHost = document.querySelector("[data-index]");
-  const frame = document.querySelector("[data-index-frame]");
-  const float = document.querySelector(".index__float");
-  if (!rowsHost || !PROJECTS.length) return;
-
-  const html = [];
-  PROJECTS.forEach((p, i) => {
-    if (i !== 0) html.push('<div class="index__sep"></div>');
-    html.push(`
-      <a class="index__row" href="${linkOf(p)}" target="_blank" rel="noopener" aria-label="${p.name}, ${I18N.kind(p)} (${t("newtab")})">
-        <div class="reveal" data-reveal="lines"><h3>${p.name}</h3></div>
-        <div class="reveal" data-reveal="lines"><p>${I18N.kind(p)}</p></div>
-      </a>`);
-  });
-  html.push('<div class="index__sep"></div>');
-  rowsHost.innerHTML = html.join("");
-  rowsHost.querySelectorAll(".index__sep").forEach(stringLine);
-  langHooks.push(() => rowsHost.querySelectorAll(".index__row").forEach((row, i) => {
-    const p = PROJECTS[i];
-    row.setAttribute("aria-label", `${p.name}, ${I18N.kind(p)} (${t("newtab")})`);
-    const kind = row.querySelectorAll(".reveal")[1];
-    relang(kind, () => { kind.querySelector("p").textContent = I18N.kind(p); });
-  }));
-
-  frame.innerHTML = PROJECTS.map((p) => `<div class="index__pic"><img src="${poster(p)}" alt="" width="600" height="400" loading="lazy" /></div>`).join("");
-  const pics = [...frame.children];
-  const rows = [...rowsHost.querySelectorAll(".index__row")];
-  gsap.set(frame, { y: 0 });
-  pics.forEach((p, i) => gsap.set(p, { zIndex: i + 1, scale: i === 0 ? 1.05 : 0 }));
-  let z = pics.length;
-  let hovered = null;
-  let lastPointer = null;
-
-  const seps = gsap.utils.toArray(".index__sep");
-  if (reduced) gsap.set(seps, { scaleX: 1 });
-  else seps.forEach((s) => gsap.to(s, { scaleX: 1, duration: 0.8, ease: "power2.inOut", scrollTrigger: { trigger: s, start: "top 85%" } }));
-
-  const show = (i) => {
-    const row = rows[i];
-    const cur = gsap.getProperty(frame, "y");
-    const fr = frame.getBoundingClientRect();
-    const base = fr.top + fr.height / 2 - cur;
-    const rr = row.getBoundingClientRect();
-    const y = rr.top + rr.height / 2 - base;
-    if (reduced) gsap.set(frame, { y });
-    else gsap.to(frame, { y, duration: 0.65, ease: "back.out(1.6)" });
-    const pic = pics[i];
-    z += 1;
-    gsap.set(pic, { zIndex: z });
-    gsap.killTweensOf(pic);
-    if (reduced) gsap.set(pic, { scale: 1.05 });
-    else { gsap.set(pic, { scale: 0 }); gsap.to(pic, { scale: 1.05, duration: 0.45, ease: "power2.out" }); }
-  };
-  const hit = (x, y) => {
-    let found = null;
-    for (let i = 0; i < rows.length; i += 1) {
-      const r = rows[i].getBoundingClientRect();
-      if (y >= r.top && y < r.bottom && x >= r.left && x < r.right) { found = i; break; }
-    }
-    if (found !== null && found !== hovered) { hovered = found; show(found); }
-  };
-  window.addEventListener("mousemove", (e) => { lastPointer = { x: e.clientX, y: e.clientY }; hit(e.clientX, e.clientY); }, { passive: true });
-  window.addEventListener("scroll", () => lastPointer && hit(lastPointer.x, lastPointer.y), { passive: true });
-  rowsHost.addEventListener("mouseenter", () => gsap.to(float, { opacity: 1, duration: reduced ? 0 : 0.4, ease: "power2.out" }));
-  rowsHost.addEventListener("mouseleave", () => { hovered = null; gsap.to(float, { opacity: 0, duration: reduced ? 0 : 0.4, ease: "power2.out" }); });
 }
 
 /* ---------- Ferramentas: logos voando em profundidade ---------- */
@@ -1117,7 +1062,7 @@ function stack() {
   grid.innerHTML = STACK.map(([slug, name]) => `
     <div class="stack__item"><img src="assets/stack/${slug}.svg" alt="" width="24" height="24" /><span>${name}</span></div>`).join("");
   const items = [...grid.children];
-  if (reduced) return;
+  if (still) return;
   // Saída sem corte: o título sobe, apaga e desfoca enquanto a seção seguinte entra por cima
   const stackExit = { trigger: "#ferramentas", start: "bottom 150%", end: "bottom 85%", scrub: true };
   gsap.fromTo(".stack__title-inner", { opacity: 1, yPercent: 0, filter: "blur(0px)" }, {
@@ -1160,100 +1105,89 @@ function stack() {
 }
 
 /* ---------- Processo (carrossel) ---------- */
-function processCarousel() {
-  const slide = document.querySelector("[data-process-slide]");
-  const avatarsHost = document.querySelector("[data-process-avatars]");
-  if (!slide) return;
+function processChat() {
+  const host = document.querySelector("[data-chat]");
+  if (!host) return;
+  // Conversa de verdade: cada fala da pessoa (c1..c5) puxa a resposta do Gabriel com a etapa seguinte
+  const script = [["you", "c1"], ["them", 0], ["you", "c2"], ["them", 1], ["you", "c3"], ["them", 2], ["you", "c4"], ["them", 3], ["you", "c5"], ["them", 4]];
   const steps = () => I18N.data.steps;
-  const n = steps().length;
-  let cur = 0;
-  let busy = false;
-
-  avatarsHost.innerHTML = steps().map((s, i) => `
-    <button class="avatar" type="button" aria-label="${t("process.see", { name: s.name })}">
-      <span class="avatar__face"><img src="${poster(PROJECTS[i % PROJECTS.length])}" alt="" width="120" height="120" /></span>
-    </button>`).join("");
-  const avatars = [...avatarsHost.children];
-
-  const html = () => {
-    const s = steps()[cur];
+  const bubble = ([who, ref]) => who === "you"
+    ? `<p>${t(`process.${ref}`)}</p>`
+    : `<p class="msg__title">${steps()[ref].name}</p><p class="msg__text">${steps()[ref].quote}</p><span class="msg__meta">${steps()[ref].role}</span>`;
+  host.innerHTML = script.map((m, i) => {
+    const last = m[0] === "them" && (script[i + 1] || [])[0] !== "them";
     return `
-      <div class="process__who"><p class="process__name">${s.name}</p><p class="process__role">${s.role}</p></div>
-      <p class="process__quote">“${s.quote}”</p>`;
-  };
-  const render = () => { slide.innerHTML = html(); };
+    <li class="msg msg--${m[0]}${last ? " is-last" : ""}">
+      ${m[0] === "them" ? '<img class="msg__face" src="assets/avatar.webp" alt="" width="48" height="48" loading="lazy" decoding="async" />' : ""}
+      <div class="msg__bubble">
+        ${m[0] === "them" ? '<span class="msg__dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ""}
+        <div class="msg__body">${bubble(m)}</div>
+      </div>
+    </li>`;
+  }).join("");
+  const msgs = [...host.children];
+
+  // Troca de idioma: cada bolha visível apaga o texto, muda de tamanho suavemente para caber o novo
+  // (sem pular de uma vez) e o texto novo entra nítido. Em cascata, de cima para baixo.
+  // Bolhas fora da tela ou ainda "digitando" só trocam o texto, sem animação.
   langHooks.push(() => {
-    swapText(slide, html());
-    avatars.forEach((a, i) => a.setAttribute("aria-label", t("process.see", { name: steps()[i].name })));
+    let order = 0;
+    msgs.forEach((li, i) => {
+      const box = li.querySelector(".msg__bubble");
+      const body = li.querySelector(".msg__body");
+      const html = bubble(script[i]);
+      gsap.killTweensOf([box, body]);
+      gsap.set([box, body], { clearProps: "width,height,opacity,filter,transform" });
+      if (body.innerHTML.trim() === html.trim()) return;
+      const visible = !reduced && inView(li) && li.classList.contains("is-in") && !li.classList.contains("is-typing");
+      if (!visible) { body.innerHTML = html; return; }
+      const delay = order++ * 0.05;
+      gsap.to(body, {
+        opacity: 0, filter: "blur(6px)", y: -4, duration: 0.2, delay, ease: "power2.in",
+        onComplete: () => {
+          const from = box.getBoundingClientRect();
+          body.innerHTML = html;
+          const to = box.getBoundingClientRect();
+          // O texto já ocupa a largura final enquanto a bolha cresce ou encolhe até ela (nada se rearruma no meio)
+          const pad = to.width - body.getBoundingClientRect().width;
+          gsap.set(body, { width: to.width - pad });
+          gsap.fromTo(box, { width: from.width, height: from.height }, {
+            width: to.width, height: to.height, duration: 0.55, ease: "expo.out",
+            onComplete: () => gsap.set([box, body], { clearProps: "width,height" }),
+          });
+          gsap.fromTo(body, { opacity: 0, filter: "blur(6px)", y: 6 }, {
+            opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, delay: 0.08, ease: "power3.out",
+            clearProps: "opacity,filter,transform",
+          });
+        },
+      });
+    });
   });
-  const layoutAvatars = (animate) => {
-    const before = avatars.map((a) => a.getBoundingClientRect());
-    const half = Math.floor(n / 2);
-    avatars.forEach((a, i) => {
-      const rel = (i - cur + n) % n;
-      const h = rel <= half ? rel : rel - n;
-      const on = h === 0;
-      a.style.order = h;
-      a.style.zIndex = on ? 10 : n - Math.abs(h);
-      a.classList.toggle("is-current", on);
-      a.classList.toggle("is-left", h < 0);
-      a.classList.toggle("is-right", h > 0);
-      a.setAttribute("aria-current", on);
-      a._scale = on ? 1.6 : 1;
-    });
-    avatars.forEach((a, i) => {
-      const prevScale = a._prevScale ?? a._scale;
-      if (!animate || reduced) { a.style.transform = `scale(${a._scale})`; a._prevScale = a._scale; return; }
-      a.style.transform = "none";
-      const after = a.getBoundingClientRect();
-      const dx = before[i].left + before[i].width / 2 - (after.left + after.width / 2);
-      const dy = before[i].top + before[i].height / 2 - (after.top + after.height / 2);
-      a.style.transform = `scale(${a._scale})`;
-      a.animate(
-        [{ transform: `translate(${dx}px, ${dy}px) scale(${prevScale})` }, { transform: `translate(0, 0) scale(${a._scale})` }],
-        { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-      );
-      a._prevScale = a._scale;
-    });
-  };
-  const go = (next) => {
-    if (next === cur || busy) return;
-    busy = true;
-    cur = next;
-    layoutAvatars(true);
-    gsap.to(slide, {
-      opacity: 0, y: 0, duration: 0.25, ease: "power1.out",
-      onComplete: () => {
-        render();
-        gsap.fromTo(slide, { opacity: 0, y: 20, x: 0 }, { opacity: 1, y: 0, duration: 0.25, ease: "power1.out", onComplete: () => { busy = false; } });
+
+  if (still) return;
+  // As mensagens chegam uma a uma quando entram na tela; as do Gabriel passam antes por "digitando…"
+  host.closest("section").classList.add("js-chat");
+  let queue = Promise.resolve();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  msgs.forEach((li) => {
+    const them = li.classList.contains("msg--them");
+    if (them) li.classList.add("is-typing");
+    ScrollTrigger.create({
+      trigger: li, start: "top 88%", once: true,
+      onEnter: () => {
+        queue = queue.then(async () => {
+          li.classList.add("is-in");
+          if (them) {
+            await wait(650);
+            li.classList.remove("is-typing");
+            gsap.fromTo(li.querySelector(".msg__body"), { opacity: 0 }, { opacity: 1, duration: 0.35, delay: 0.12, ease: "power2.out", clearProps: "opacity" });
+            await wait(250);
+          }
+          else await wait(220);
+        });
       },
     });
-  };
-  render();
-  layoutAvatars(false);
-  avatars.forEach((a, i) => a.addEventListener("click", () => go(i)));
-  document.querySelector("[data-process-next]").addEventListener("click", () => go((cur + 1) % n));
-  document.querySelector("[data-process-prev]").addEventListener("click", () => go((cur - 1 + n) % n));
-
-  // Arrastar para os lados troca a etapa
-  let startX = null;
-  slide.addEventListener("pointerdown", (e) => { startX = e.clientX; slide.setPointerCapture(e.pointerId); });
-  slide.addEventListener("pointermove", (e) => { if (startX !== null) gsap.set(slide, { x: (e.clientX - startX) * 0.5 }); });
-  const end = (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    startX = null;
-    if (dx > 100) go((cur - 1 + n) % n);
-    else if (dx < -100) go((cur + 1) % n);
-    gsap.to(slide, { x: 0, duration: 0.4, ease: "power3.out" });
-  };
-  slide.addEventListener("pointerup", end);
-  slide.addEventListener("pointercancel", end);
-
-  const fades = gsap.utils.toArray(".fade-up");
-  gsap.set(".process__avatars", { xPercent: -50 });
-  if (reduced) gsap.set(fades, { opacity: 1, y: 0 });
-  else gsap.fromTo(fades, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: "power2.out", scrollTrigger: { trigger: "#processo", start: "top 70%", once: true } });
+  });
 }
 
 /* ---------- Perguntas frequentes ---------- */
@@ -1329,14 +1263,14 @@ function faq() {
   open = 0;
 
   const wraps = gsap.utils.toArray(".faq__item");
-  if (reduced) gsap.set(wraps, { opacity: 1, y: 0 });
+  if (still) gsap.set(wraps, { opacity: 1, y: 0 });
   else wraps.forEach((w) => gsap.fromTo(w, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: w, start: "top 85%" } }));
 }
 
 /* ---------- Rodapé ---------- */
 function footer() {
   const card = document.querySelector("[data-footer-card]");
-  if (reduced) { gsap.set(card, { opacity: 1, yPercent: 0 }); return; }
+  if (still) { gsap.set(card, { opacity: 1, yPercent: 0 }); return; }
   if (window.innerWidth <= 1025) return;
   gsap.fromTo(card, { yPercent: 20 }, {
     yPercent: 0, ease: "power1.out",
@@ -1359,6 +1293,33 @@ function contactLinks() {
   });
 }
 
+/* ---------- Celular: botão fixo de orçamento ----------
+   Aparece depois do hero e some no reel (tela cheia, sem nada por cima) e quando o rodapé já mostra o contato */
+function mobileCta() {
+  const cta = document.querySelector("[data-mcta]");
+  if (!cta) return;
+  // Lê a posição a cada mudança de zona (e no refresh), em vez de confiar só no onToggle,
+  // que não dispara quando a página abre já no topo
+  let hero, reel, foot;
+  // A caixa "Conte sua ideia" do Processo já é o convite: com ela na tela o atalho sai
+  let composerOn = false;
+  const composer = document.querySelector(".chat__composer");
+  if (composer && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => { composerOn = e.isIntersecting; update(); }, { rootMargin: "0px 0px -60px 0px" }).observe(composer);
+  }
+  const update = () => {
+    if (!hero || !reel || !foot) return;
+    const y = window.scrollY;
+    const on = y > hero.end && !(y >= reel.start && y <= reel.end) && y < foot.start && !composerOn;
+    cta.classList.toggle("is-on", on);
+  };
+  hero = ScrollTrigger.create({ trigger: "#hero", start: "top top", end: "bottom 60%", onToggle: update, onRefresh: update });
+  reel = ScrollTrigger.create({ trigger: "#reel", start: "top top", end: "bottom bottom", onToggle: update, onRefresh: update });
+  foot = ScrollTrigger.create({ trigger: "#contato", start: "top 85%", end: "bottom top", onToggle: update, onRefresh: update });
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+}
+
 /* ---------- Modal de contato ---------- */
 function contactModal() {
   const modal = document.getElementById("contact-modal");
@@ -1374,7 +1335,8 @@ function contactModal() {
     lenis.stop();
     gsap.fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: reduced ? 0 : 0.4, ease: "power2.out" });
     gsap.fromTo(panel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: reduced ? 0 : 0.6, ease: "power3.out" });
-    setTimeout(() => modal.querySelector("input")?.focus({ preventScroll: true }), 50);
+    const field = e.currentTarget?.dataset?.focus;
+    setTimeout(() => (field && modal.querySelector(`[name="${field}"]`) || modal.querySelector("input"))?.focus({ preventScroll: true }), 50);
   };
   const close = () => {
     gsap.to(panel, { opacity: 0, y: 40, duration: reduced ? 0 : 0.35, ease: "power2.in" });
@@ -1384,6 +1346,7 @@ function contactModal() {
     });
   };
   document.querySelectorAll("[data-open-contact]").forEach((el) => el.addEventListener("click", open));
+  mobileCta();
   modal.querySelectorAll("[data-close-contact]").forEach((el) => el.addEventListener("click", close));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
   const form = modal.querySelector("[data-contact-form]");
@@ -1426,7 +1389,11 @@ function contactModal() {
   };
 
   form.addEventListener("input", (e) => {
-    if (e.target.classList.contains("is-invalid") && e.target.value.trim()) e.target.classList.remove("is-invalid");
+    if (e.target.classList.contains("is-invalid") && e.target.value.trim() && e.target.checkValidity()) {
+      e.target.classList.remove("is-invalid");
+      e.target.removeAttribute("aria-invalid");
+      if (!form.querySelector(".is-invalid")) setStatus("");
+    }
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1439,7 +1406,13 @@ function contactModal() {
     // Validação própria, no lugar do balão padrão do navegador
     const fields = [...form.querySelectorAll("input[required], textarea[required]")];
     const bad = fields.filter((el) => !el.value.trim() || !el.checkValidity());
-    fields.forEach((el) => el.classList.toggle("is-invalid", bad.includes(el)));
+    fields.forEach((el) => {
+      const isBad = bad.includes(el);
+      el.classList.toggle("is-invalid", isBad);
+      // Leitor de tela: o campo avisa que está errado e aponta para a mensagem
+      if (isBad) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "contact-status"); }
+      else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
+    });
     if (bad.length) {
       const onlyEmail = bad.length === 1 && bad[0].name === "email" && bad[0].value.trim();
       setStatus(onlyEmail ? t("form.emailBad") : t("form.fill"), "error");
@@ -1518,9 +1491,8 @@ work();
 why();
 reel();
 services();
-indexList();
 stack();
-processCarousel();
+processChat();
 faq();
 footer();
 contactLinks();

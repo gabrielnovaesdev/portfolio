@@ -33,7 +33,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" /></noscript>
   <link rel="preload" as="image" href="assets/hero-loop-poster.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=44" />
+  <link rel="stylesheet" href="styles.css?v=63" />
 </head>
 <body>
   <!-- Tela de entrada: "Bem-vindo ao portfólio de" e o nome, que voa até o logo do cabeçalho
@@ -134,7 +134,10 @@
             <div class="work__progress"></div>
             <div class="work__items" data-work-list></div>
           </div>
-          <div class="work__media" data-work-media></div>
+          <div class="work__show">
+            <div class="work__media" data-work-media></div>
+            <div class="work__caption" data-work-caption aria-live="polite"><h3></h3><p></p></div>
+          </div>
         </div>
       </div>
     </section>
@@ -149,31 +152,31 @@
           <h2 class="h-section" data-i18n="why.title">Por que trabalhar comigo?</h2>
         </div>
         <div class="reveal" data-reveal="lines">
-          <p class="why__sub" data-i18n="why.sub">Da primeira conversa ao site no ar, sem enrolação</p>
+          <p class="why__sub" data-i18n="why.sub">Do mesmo jeito que fiz para a Rosazul e a Pizzaria Cinthya</p>
         </div>
       </div>
       <div class="why__grid">
         <article class="why__card">
           <div>
             <svg class="why__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
-            <h3 data-i18n="why.1t">Entrega rápida</h3>
-            <p data-i18n="why.1p">Sites e páginas de venda no ar em poucos dias, com um link para você acompanhar cada etapa desde o primeiro rascunho.</p>
+            <h3 data-i18n="why.1t">Prazo em dias</h3>
+            <p data-i18n="why.1p">Página de venda no ar em poucos dias. Você acompanha tudo por um link, desde o primeiro rascunho.</p>
           </div>
           <div class="why__line"><span></span></div>
         </article>
         <article class="why__card">
           <div>
             <svg class="why__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>
-            <h3 data-i18n="why.2t">Detalhe e movimento</h3>
-            <p data-i18n="why.2p">Animações suaves e efeitos que deixam o site vivo e marcante, sem deixá-lo lento para abrir no computador ou no celular.</p>
+            <h3 data-i18n="why.2t">Movimento que não pesa</h3>
+            <p data-i18n="why.2p">Animações que deixam o site marcante e continuam abrindo rápido no celular, mesmo com internet lenta.</p>
           </div>
           <div class="why__line"><span></span></div>
         </article>
         <article class="why__card">
           <div>
             <svg class="why__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
-            <h3 data-i18n="why.3t">Tecnologia a seu favor</h3>
-            <p data-i18n="why.3p">Uso inteligência artificial para trabalhar mais rápido e com menos erros, e posso colocar atendimento automático no seu site quando isso trouxer resultado.</p>
+            <h3 data-i18n="why.3t">IA trabalhando por você</h3>
+            <p data-i18n="why.3p">Uso IA para entregar mais rápido e com menos erros, e coloco atendimento automático no seu site quando isso trouxer cliente.</p>
           </div>
           <div class="why__line"><span></span></div>
         </article>
@@ -197,11 +200,11 @@
     <section class="services" id="servicos">
       <div class="services__intro">
         <div class="reveal" data-reveal="chars" data-stagger="0.015">
-          <h2 class="h-section h-section--tight" data-i18n="services.title">Sites que falam<br />com seu público</h2>
+          <h2 class="h-section h-section--tight" data-i18n="services.title">Do rascunho ao site<br />em dias, não meses</h2>
         </div>
         <div class="services__text">
           <div class="reveal" data-reveal="lines">
-            <p data-i18n="services.text">Meu trabalho é transformar a sua ideia em um site que traz resultado. Seja o site da sua empresa, uma loja virtual, uma experiência em 3D ou um aplicativo, cuido de tudo para que cada detalhe faça sentido para quem visita.</p>
+            <p data-i18n="services.text">Páginas de venda prontas em poucos dias, sites e lojas com Pix em duas a quatro semanas. Animação, 3D e IA entram quando ajudam a vender, nunca só para enfeitar.</p>
           </div>
         </div>
       </div>
@@ -212,27 +215,12 @@
       </div>
     </section>
 
-    <!-- Índice: passe o mouse para ver a prévia flutuante de cada projeto -->
-    <section class="index" id="indice">
-      <div class="index__inner">
-        <div class="index__list-col">
-          <div class="reveal" data-reveal="chars" data-stagger="0.015">
-            <h2 class="h-section h-section--tight index__title" data-i18n="index.title">Tudo no ar,<br />pronto para ver</h2>
-          </div>
-          <div class="index__rows" data-index></div>
-        </div>
-        <div class="index__float" aria-hidden="true">
-          <div class="index__frame" data-index-frame></div>
-        </div>
-      </div>
-    </section>
-
     <!-- Ferramentas: os logos voam em profundidade enquanto o título fica parado -->
     <section class="stack" id="ferramentas">
       <div class="stack__title">
         <div class="stack__title-inner">
           <div class="reveal" data-reveal="chars" data-stagger="0.015">
-            <h2 data-i18n="stack.title">Ferramentas que uso para tirar ideias do papel.</h2>
+            <h2 data-i18n="stack.title">O que roda por trás de cada animação.</h2>
           </div>
         </div>
       </div>
@@ -242,28 +230,21 @@
     </section>
 
     <!-- Processo: carrossel com as etapas de um projeto -->
+    <!-- Processo contado como uma conversa: as etapas chegam como respostas do Gabriel enquanto a pessoa rola,
+         e a última mensagem é dela: a caixa de texto abre o formulário de contato -->
     <section class="process" id="processo">
       <div class="process__wrap">
-        <div class="process__head">
-          <div class="reveal" data-reveal="chars" data-stagger="0.015">
-            <h2 class="process__title" data-i18n="process.title">Do primeiro papo ao site no ar, passo a passo</h2>
-          </div>
+        <div class="reveal" data-reveal="chars" data-stagger="0.015">
+          <h2 class="process__title" data-i18n="process.title">Do primeiro papo ao site no&nbsp;ar, passo a passo</h2>
         </div>
-        <div class="process__stage">
-          <div class="process__card fade-up">
-            <div class="process__slide" data-process-slide></div>
-          </div>
-          <div class="process__avatars fade-up" data-process-avatars></div>
-          <div class="process__nav fade-up">
-            <button class="round-btn" type="button" data-process-prev aria-label="Etapa anterior" data-i18n-attr="aria-label: process.prev">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="round-btn__fill"></span>
-            </button>
-            <button class="round-btn" type="button" data-process-next aria-label="Próxima etapa" data-i18n-attr="aria-label: process.next">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="round-btn__fill"></span>
-            </button>
-          </div>
+        <ol class="chat" data-chat></ol>
+        <div class="chat__end">
+          <p class="chat__status"><span class="chat__live" aria-hidden="true"></span><span data-i18n="process.status">Respondo em até um dia útil</span></p>
+          <a class="chat__composer" href="#contato" data-open-contact data-focus="message">
+            <span class="chat__field"><span data-i18n="process.input">Conte sua ideia…</span><span class="chat__caret" aria-hidden="true"></span></span>
+            <span class="chat__send" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <p class="chat__alt"><span data-i18n="process.alt">Prefere falar agora?</span> <span data-contact-link="whatsapp"><a target="_blank" rel="noopener" data-i18n="process.wa">Chamar no WhatsApp</a></span></p>
         </div>
       </div>
     </section>
@@ -276,6 +257,9 @@
       <div class="faq__list" data-faq></div>
     </section>
   </main>
+
+  <!-- Celular: atalho fixo para pedir orçamento (main.js mostra depois do hero) -->
+  <a class="btn mcta" href="#contato" data-open-contact data-mcta data-btn="Pedir orçamento" data-i18n-btn="hero.cta"></a>
 
   <footer class="footer" id="contato">
     <svg class="footer__bg" viewBox="0 0 1920 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -370,7 +354,7 @@
           <input class="contact-form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="contact-form__foot">
             <button class="btn btn--accent" type="submit" data-btn="Enviar" data-i18n-btn="form.send"></button>
-            <p class="contact-form__status" data-contact-status role="status" aria-live="polite"></p>
+            <p class="contact-form__status" id="contact-status" data-contact-status role="status" aria-live="polite"></p>
           </div>
           <p class="contact-form__note"><span data-i18n="form.note">Seus dados servem só para responder à sua mensagem.</span> <a href="privacidade.html" data-i18n="privacy">Política de privacidade</a></p>
         </form>
@@ -383,7 +367,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="projects.js?v=4"></script>
-  <script src="i18n.js?v=4"></script>
-  <script src="main.js?v=38"></script>
+  <script src="i18n.js?v=12"></script>
+  <script src="main.js?v=49"></script>
 </body>
 </html>
