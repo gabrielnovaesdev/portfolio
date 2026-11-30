@@ -344,7 +344,8 @@ void main(){
   let pointer = null, cell = 5;
   const resize = () => {
     const r = cv.getBoundingClientRect();
-    const d = Math.min(window.devicePixelRatio || 1, 1.5);
+    // 1x basta: o vídeo tem 1120px de largura, desenhar em 1,5x só multiplicava o trabalho da GPU sem ganhar detalhe
+    const d = 1;
     cv.width = Math.max(1, Math.round(r.width / (gsap.getProperty(".hero__stage", "scale") || 1) * d));
     cv.height = Math.max(1, Math.round(cv.width * 880 / 1120));
     cell = 5 * d;
@@ -358,11 +359,17 @@ void main(){
   }, { passive: true });
   document.addEventListener("pointerleave", () => { pointer = null; });
 
-  let ready = false;
+  let ready = false, lastT = -1, trail = 0;
   const draw = () => {
     requestAnimationFrame(draw);
     if (!isOnScreen() || document.hidden || vid.readyState < 2 || !box.classList.contains("has-video")) return;
     if (!ready) { ready = true; resize(); box.classList.add("has-fx"); }
+    // Nada mudou (vídeo parado na pausa entre voltas e sem rastro do mouse): não manda nada para a GPU
+    const t = vid.currentTime;
+    const over = pointer && pointer.x > -0.1 && pointer.x < 1.1 && pointer.y > -0.1 && pointer.y < 1.1;
+    if (over) trail = 90; else if (trail > 0) trail -= 1;
+    if (t === lastT && trail <= 0) return;
+    lastT = t;
     // Rastro: escurece (linger) e pinta onde o mouse está, se estiver sobre o personagem
     mx.fillStyle = "rgba(0,0,0,0.045)";
     mx.fillRect(0, 0, mk.width, mk.height);
@@ -461,11 +468,12 @@ function heroVideo() {
 
   // O vídeo vai inteiro para a memória antes de tocar: voltar ao início fica instantâneo
   // em qualquer servidor (o servidor local de teste não entrega o arquivo em partes).
-  fetch(vid.dataset.src)
+  const grab = () => fetch(vid.dataset.src)
     .then((r) => (r.ok ? r.blob() : Promise.reject()))
     .then((blob) => { vid.src = URL.createObjectURL(blob); })
     .catch(() => { vid.src = vid.dataset.src; })
     .finally(play);
+  if (document.readyState === "complete") grab(); else window.addEventListener("load", grab, { once: true });
 }
 
 /* ---------- Tela de entrada ----------
@@ -688,8 +696,12 @@ function intro(fromLoader) {
 /* ---------- Hero: encolhe ao rolar e segue o mouse ---------- */
 function heroScroll() {
   if (FLAT) return;
+  // O mosaico atrás do hero só anima quando aparece (o palco começou a encolher); antes ele ficava
+  // rodando escondido por baixo da foto e era o que mais pesava na primeira tela
+  const hero = document.getElementById("hero");
+  const wallOn = (self) => hero.classList.toggle("wall-on", self.isActive && self.progress > 0.02);
   const tl = gsap.timeline({
-    scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true, onUpdate: wallOn, onToggle: wallOn },
   });
   tl.to(".hero__stage", { scale: 0.5, ease: "power2.inOut", duration: 1 }, 0);
   gsap.set(".hero__wall", { filter: "blur(24px)", opacity: 0.35 });
@@ -707,15 +719,17 @@ function heroScroll() {
   });
   let heroOn = true;
   ScrollTrigger.create({ trigger: "#hero", start: "top bottom", end: "bottom top", onToggle: (self) => { heroOn = self.isActive; } });
+  const setImgX = gsap.quickSetter(img, "x", "px"), setImgY = gsap.quickSetter(img, "y", "px");
+  const setTextX = gsap.quickSetter(text, "x", "px"), setTextY = gsap.quickSetter(text, "y", "px");
   const loop = () => {
     requestAnimationFrame(loop);
     if (!heroOn || document.hidden) return;
+    if (Math.abs(m.tix - m.cix) + Math.abs(m.tiy - m.ciy) + Math.abs(m.ttx - m.ctx) + Math.abs(m.tty - m.cty) < 0.05) return;
     m.cix += (m.tix - m.cix) * 0.08;
     m.ctx += (m.ttx - m.ctx) * 0.08;
     m.ciy += (m.tiy - m.ciy) * 0.08;
     m.cty += (m.tty - m.cty) * 0.08;
-    gsap.set(img, { x: m.cix, y: m.ciy });
-    gsap.set(text, { x: m.ctx, y: m.cty });
+    setImgX(m.cix); setImgY(m.ciy); setTextX(m.ctx); setTextY(m.cty);
   };
   requestAnimationFrame(loop);
 }
@@ -748,7 +762,14 @@ function headerTone(header) {
     const light = xs.filter((x) => bgAt(x, y) > 0.6).length >= 2;
     header.classList.toggle("is-light", light);
   };
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  let lastCheck = 0, tail = null;
+  const ask = () => {
+    clearTimeout(tail);
+    tail = setTimeout(() => requestAnimationFrame(check), 140);
+    if (queued || performance.now() - lastCheck < 120) return;
+    queued = true;
+    requestAnimationFrame(() => { lastCheck = performance.now(); check(); });
+  };
   window.addEventListener("scroll", ask, { passive: true });
   window.addEventListener("resize", ask);
   ScrollTrigger.addEventListener("refresh", ask);
@@ -842,8 +863,19 @@ function work() {
     <a class="work__slide${p.device === "phone" ? " work__slide--phone" : ""}" style="z-index:${i + 1}" href="${linkOf(p)}" target="_blank" rel="noopener" aria-label="${t("work.open", { name: p.name })}">
       ${LITE
         ? `<img src="${poster(p)}" alt="" width="1280" height="800" loading="${i === 0 ? "eager" : "lazy"}" decoding="async" />`
-        : `<video src="${video(p)}" poster="${poster(p)}" muted loop playsinline preload="${i === 0 ? "auto" : "metadata"}"></video>`}
+        : `<video data-src="${video(p)}" poster="${poster(p)}" muted loop playsinline preload="${i === 0 ? "auto" : "metadata"}"></video>`}
+      <span class="work__shade" aria-hidden="true"></span>
     </a>`).join("");
+  // Os vídeos só são pedidos quando a seção está a uma tela e meia de distância
+  const lazyVideos = [...media.querySelectorAll("video[data-src]")];
+  if (lazyVideos.length) {
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      lazyVideos.forEach((v) => { v.src = v.dataset.src; v.removeAttribute("data-src"); });
+      io.disconnect();
+    }, { rootMargin: "150% 0px" });
+    io.observe(section);
+  }
 
   // Legenda embaixo do vídeo: descrição do projeto que está na frente (troca junto com o vídeo)
   const caption = document.querySelector("[data-work-caption]");
@@ -900,13 +932,14 @@ function work() {
     });
   };
   markPath(0);
-  gsap.set(slides, { filter: "brightness(1)" });
+  const shades = slides.map((sl) => sl.querySelector(".work__shade"));
+  gsap.set(shades, { opacity: 0 });
   slides.slice(1).forEach((s) => gsap.set(s, reduced ? { opacity: 0 } : { yPercent: 100 }));
   tl.to(".work__progress", { scaleY: 1, ease: "none", duration: steps }, 0);
   for (let i = 0; i < steps; i += 1) {
     if (reduced) tl.to(slides[i + 1], { opacity: 1, ease: "none", duration: 1 }, i);
     else tl.to(slides[i + 1], { yPercent: 0, ease: "power2.inOut", duration: 1 }, i);
-    tl.to(slides[i], { filter: "brightness(0.3)", ease: "power2.inOut", duration: 1 }, i);
+    tl.to(shades[i], { opacity: 0.7, ease: "power2.inOut", duration: 1 }, i);
   }
 
   // Destaque, legenda e marcador leem o progresso da própria animação que move os vídeos,
@@ -981,12 +1014,9 @@ function work() {
     ease: "power2.out",
     scrollTrigger: whyArc,
   });
-  gsap.fromTo(".work__sticky", { scale: 1, filter: "brightness(1)" }, {
-    scale: 0.92,
-    filter: "brightness(0.45)",
-    ease: "power1.in",
-    scrollTrigger: { trigger: "#por-que", start: "top bottom", end: "top 40%", scrub: true },
-  });
+  const dimWork = { trigger: "#por-que", start: "top bottom", end: "top 40%", scrub: true };
+  gsap.fromTo(".work__sticky", { scale: 1 }, { scale: 0.92, ease: "power1.in", scrollTrigger: dimWork });
+  gsap.fromTo(".work__dim", { opacity: 0 }, { opacity: 0.55, ease: "power1.in", scrollTrigger: dimWork });
 }
 
 /* ---------- Por que trabalhar comigo ---------- */
@@ -1036,7 +1066,13 @@ function reel() {
   } else {
     // O arquivo só é pedido aqui (no HTML ele não tem src): o celular, que não mostra o reel, não baixa nada
     vid.poster = vid.dataset.poster;
-    vid.src = vid.dataset.src;
+    // O vídeo só é pedido quando o reel está a uma tela de distância (ele fica bem abaixo na página)
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      vid.src = vid.dataset.src;
+      io.disconnect();
+    }, { rootMargin: "100% 0px" });
+    io.observe(section);
     // Sem som em nenhuma hipótese
     vid.muted = true;
     vid.volume = 0;
@@ -1075,7 +1111,7 @@ function reel() {
     gsap.timeline({ scrollTrigger: cover })
       .fromTo(frame, { scale: 1, clipPath: "inset(0px 0px 0px 0px round 0px)" },
         { scale: 0.86, clipPath: "inset(0px 0px 0px 0px round 28px)", ease: "power1.inOut", immediateRender: false }, 0)
-      .fromTo(vid, { filter: "brightness(1)" }, { filter: "brightness(0.3)", ease: "none", immediateRender: false }, 0);
+      .fromTo(frame.querySelector(".reel__dim"), { opacity: 0 }, { opacity: 0.7, ease: "none", immediateRender: false }, 0);
     gsap.fromTo("#servicos", { borderTopLeftRadius: 32, borderTopRightRadius: 32 }, {
       borderTopLeftRadius: 0, borderTopRightRadius: 0, ease: "power2.in",
       scrollTrigger: { trigger: "#servicos", start: "top 35%", end: "top top", scrub: true },
@@ -1215,7 +1251,7 @@ function processChat() {
     <li class="msg msg--${m[0]}${last ? " is-last" : ""}">
       ${m[0] === "them" ? '<img class="msg__face" src="assets/avatar.webp" alt="" width="48" height="48" loading="lazy" decoding="async" />' : ""}
       <div class="msg__bubble">
-        ${m[0] === "them" ? '<span class="msg__dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ""}
+        <span class="msg__dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="msg__body">${bubble(m)}</div>
       </div>
     </li>`;
@@ -1260,25 +1296,26 @@ function processChat() {
   });
 
   if (still) return;
-  // As mensagens chegam uma a uma quando entram na tela; as do Gabriel passam antes por "digitando…"
+  // As mensagens chegam uma a uma quando entram na tela, dos dois lados como numa conversa de verdade:
+  // quem vai falar aparece "digitando…" por um tempo que cresce com o tamanho da mensagem, e depois de cada
+  // mensagem há uma pausa de leitura antes da resposta (mais longa quando a mensagem foi longa)
   host.closest("section").classList.add("js-chat");
   let queue = Promise.resolve();
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const len = (li) => li.querySelector(".msg__body").textContent.trim().length;
+  const typing = (li) => Math.min(2400, 700 + len(li) * 9);
+  const reading = (li) => Math.min(1300, 450 + len(li) * 4);
   msgs.forEach((li) => {
-    const them = li.classList.contains("msg--them");
-    if (them) li.classList.add("is-typing");
+    li.classList.add("is-typing");
     ScrollTrigger.create({
       trigger: li, start: "top 88%", once: true,
       onEnter: () => {
         queue = queue.then(async () => {
           li.classList.add("is-in");
-          if (them) {
-            await wait(650);
-            li.classList.remove("is-typing");
-            gsap.fromTo(li.querySelector(".msg__body"), { opacity: 0 }, { opacity: 1, duration: 0.35, delay: 0.12, ease: "power2.out", clearProps: "opacity" });
-            await wait(250);
-          }
-          else await wait(220);
+          await wait(typing(li));
+          li.classList.remove("is-typing");
+          gsap.fromTo(li.querySelector(".msg__body"), { opacity: 0 }, { opacity: 1, duration: 0.35, delay: 0.12, ease: "power2.out", clearProps: "opacity" });
+          await wait(reading(li));
         });
       },
     });

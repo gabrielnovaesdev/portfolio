@@ -394,6 +394,8 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .hero__col { width: 50%; height: fit-content; display: flex; flex-direction: column; gap: 2.5vw; will-change: transform; }
 .hero__col--1 { animation: wall-y 10s linear infinite; }
 .hero__col--2 { animation: wall-y 18s linear infinite; }
+.hero__col { animation-play-state: paused; }
+.hero.wall-on .hero__col { animation-play-state: running; }
 @keyframes wall-y { from { transform: translateY(0); } to { transform: translateY(var(--wall-shift, -51.1%)); } }
 .hero__tile { width: 100%; height: 27vw; overflow: hidden; }
 .hero__tile img { width: 100%; height: 100%; object-fit: cover; }
@@ -532,6 +534,10 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 }
 .work__slide video,
 .work__slide img { width: 100%; height: 100%; object-fit: cover; }
+/* Escurecer com uma camada preta (só opacidade, composta na GPU) em vez de filter: brightness no vídeo */
+.work__shade, .work__dim, .reel__dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; will-change: opacity; }
+.work__dim { z-index: 50; }
+.reel__dim { z-index: 1; }
 .work__slide--phone video,
 .work__slide--phone img { object-fit: contain; }
 
@@ -788,7 +794,9 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   position: absolute; top: 0.95rem; left: 1.15rem;
   display: flex; gap: 4px; opacity: 0; pointer-events: none;
 }
-.msg__dots i { width: 6px; height: 6px; border-radius: 9999px; background: rgba(255, 255, 255, 0.6); animation: chat-dot 1s infinite ease-in-out; }
+.msg__dots i { width: 6px; height: 6px; border-radius: 9999px; background: rgba(255, 255, 255, 0.6); }
+/* Os pontinhos só animam enquanto a mensagem está "digitando" (antes ficavam rodando escondidos) */
+.is-typing .msg__dots i { animation: chat-dot 1s infinite ease-in-out; }
 .msg__dots i:nth-child(2) { animation-delay: 0.15s; }
 .msg__dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes chat-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
@@ -798,9 +806,13 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .js-chat .msg--them .msg__bubble { transition: clip-path 0.7s var(--ease-out-expo); clip-path: inset(0 0 0 0 round 1.25rem 1.25rem 1.25rem 0.4rem); }
 .js-chat .msg--them.is-typing .msg__body { opacity: 0; }
 .js-chat .msg--them.is-typing .msg__dots { opacity: 1; }
-.js-chat .msg--you .msg__bubble { transform-origin: 100% 100%; }
-.js-chat .msg--you:not(.is-in) .msg__bubble { transform: scale(0.9); }
-.js-chat .msg--you.is-in .msg__bubble { transition: transform 0.6s var(--ease-out-expo); }
+/* O lado de quem visita também "digita": pílula de pontinhos no canto direito da bolha vermelha */
+.msg--you .msg__dots { left: auto; right: 1.15rem; }
+.msg--you .msg__dots i { background: rgba(255, 255, 255, 0.85); }
+.js-chat .msg--you.is-typing .msg__bubble { clip-path: inset(0 0 calc(100% - 2.6rem) calc(100% - 4.4rem) round 1.25rem 1.25rem 0.4rem 1.25rem); }
+.js-chat .msg--you .msg__bubble { transition: clip-path 0.7s var(--ease-out-expo); clip-path: inset(0 0 0 0 round 1.25rem 1.25rem 0.4rem 1.25rem); }
+.js-chat .msg--you.is-typing .msg__body { opacity: 0; }
+.js-chat .msg--you.is-typing .msg__dots { opacity: 1; }
 
 /* Fim da conversa: a vez é da pessoa */
 .chat__end { display: flex; flex-direction: column; gap: 0.9rem; }
@@ -1382,3 +1394,6 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 /* Letras recortadas (SplitText): alinhadas pelo topo. No Safari/WebKit o alinhamento pela linha de base
    somava ~20px em cada linha dos títulos (115px contra 95px no Chrome e no Firefox) */
 .reveal [class*="char"][class*="-mask"] { vertical-align: top; }
+/* Enquanto "digita", a foto do Gabriel fica escondida (os pontinhos estão no alto da bolha); entra junto com a mensagem */
+.js-chat .msg__face { transition: opacity 0.4s ease 0.15s; }
+.js-chat .msg.is-typing .msg__face { opacity: 0; transition: none; }
