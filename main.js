@@ -817,18 +817,21 @@ function headerBehavior() {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  // Durante o reel (do vídeo abrindo até Serviços cobrir a tela) o cabeçalho não aparece, nem rolando para cima
-  let locked = false;
-  ScrollTrigger.create({
-    trigger: "#reel", start: "top top", end: "bottom bottom",
+  // Nos Projetos selecionados e durante o reel (do vídeo abrindo até Serviços cobrir a tela) o cabeçalho
+  // não aparece, nem rolando para cima
+  const zones = new Set();
+  const lock = (id, start, end) => ScrollTrigger.create({
+    trigger: id, start, end,
     onToggle: (self) => {
-      locked = self.isActive;
-      if (locked) { hidden = true; gsap.to(header, { yPercent: -100, duration: 0.4, ease: "power3.out" }); }
+      if (self.isActive) zones.add(id); else zones.delete(id);
+      if (self.isActive) { hidden = true; gsap.to(header, { yPercent: -100, duration: 0.4, ease: "power3.out" }); }
     },
   });
+  lock("#projetos", "top top", "bottom top");
+  if (document.getElementById("reel")) lock("#reel", "top top", "bottom bottom");
   const guard = onScroll;
   window.removeEventListener("scroll", onScroll);
-  window.addEventListener("scroll", () => { if (locked) { last = window.scrollY; return; } guard(); }, { passive: true });
+  window.addEventListener("scroll", () => { if (zones.size) { last = window.scrollY; return; } guard(); }, { passive: true });
 }
 
 /* ---------- Projetos no celular: cartões em lista ---------- */
