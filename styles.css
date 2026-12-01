@@ -1466,3 +1466,9 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
    o botão sobe 2px e o reflexo do vidro acende. No clique ele afunda de leve */
 .footer__social .social:hover, .modal__channels .channel:hover, .service:hover .service__arrow, .faq__q:hover .faq__icon { transform: translateY(-2px); }
 .footer__social .social:active, .modal__channels .channel:active { transform: translateY(0) scale(0.97); transition-duration: 0.12s; }
+
+/* Espaçamento do botão: o texto fica sobre a própria largura dele (ao lado da bolinha), e não centralizado no
+   botão inteiro com um espaçador invisível à direita. Assim a folga da esquerda (antes da bolinha) e a da
+   direita (depois do texto) ficam iguais */
+.btn__label { position: relative; display: block; flex-shrink: 0; }
+.btn__label .btn__text { left: 0; transform: translateY(-50%); }

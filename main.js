@@ -62,9 +62,7 @@ function buildButton(el) {
   el.classList.add("btn");
   el.innerHTML = `
     <span class="btn__dot" aria-hidden="true"><i></i></span>
-    <span class="btn__ghost" aria-hidden="true">${label}</span>
-    <span class="btn__text"><span></span></span>
-    <span class="btn__end" aria-hidden="true"></span>`;
+    <span class="btn__label"><span class="btn__ghost" aria-hidden="true">${label}</span><span class="btn__text"><span></span></span></span>`;
   const row = el.querySelector(".btn__text > span");
   [...label].forEach((ch, i) => {
     const s = document.createElement("span");
@@ -817,7 +815,7 @@ function headerBehavior() {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  // Nos Projetos selecionados e durante o reel (do vídeo abrindo até Serviços cobrir a tela) o cabeçalho
+  // Na parede do hero, nos Projetos selecionados e durante o reel (do vídeo abrindo até Serviços cobrir a tela) o cabeçalho
   // não aparece, nem rolando para cima
   const zones = new Set();
   const lock = (id, start, end) => ScrollTrigger.create({
@@ -827,6 +825,8 @@ function headerBehavior() {
       if (self.isActive) { hidden = true; gsap.to(header, { yPercent: -100, duration: 0.4, ease: "power3.out" }); }
     },
   });
+  // No hero do computador, assim que a parede de projetos começa a abrir (no topo da página ele continua visível)
+  if (!FLAT) lock("#hero", "top top-=40", "bottom top");
   lock("#projetos", "top top", "bottom top");
   if (document.getElementById("reel")) lock("#reel", "top top", "bottom bottom");
   const guard = onScroll;
