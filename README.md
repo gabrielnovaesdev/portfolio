@@ -1,20 +1,24 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="Gabriel Novaes: portfólio, Developer & AI" width="100%">
+<img src=".github/readme/banner.svg" alt="Portfólio de Gabriel Novaes: Developer & AI" width="100%">
 
 <br>
 
-<img src="https://img.shields.io/badge/HTML5-f2f1ee?style=for-the-badge&logo=html5&logoColor=111111&labelColor=111111" alt="HTML5">
-<img src="https://img.shields.io/badge/CSS3-e0141e?style=for-the-badge&logo=css3&logoColor=white&labelColor=111111" alt="CSS3">
-<img src="https://img.shields.io/badge/GSAP-3.13-f2f1ee?style=for-the-badge&logo=greensock&logoColor=f2f1ee&labelColor=111111" alt="GSAP 3.13">
-<img src="https://img.shields.io/badge/Lenis-1.1-e0141e?style=for-the-badge&labelColor=111111" alt="Lenis 1.1">
-<img src="https://img.shields.io/badge/sem_build-a9a8a3?style=for-the-badge&labelColor=111111" alt="Sem build">
+<p>Meu portfólio em uma página: <b>design, código e movimento</b>. Vídeo em loop no topo, projetos em vídeo que sobem um sobre o outro e o site inteiro em três idiomas.</p>
+
+<a href="https://gabrielnovaesdev.github.io/portfolio/"><img src="https://img.shields.io/badge/ver_ao_vivo-gabrielnovaesdev.github.io/portfolio-e0141e?style=for-the-badge&labelColor=0b0b0c" alt="Ver o site ao vivo"></a>
+
+<img src="https://img.shields.io/badge/HTML5-1a1a1c?style=for-the-badge&logo=html5&logoColor=e0141e" alt="HTML5">
+<img src="https://img.shields.io/badge/CSS3-1a1a1c?style=for-the-badge&logo=css&logoColor=e0141e" alt="CSS3">
+<img src="https://img.shields.io/badge/GSAP-3.13-1a1a1c?style=for-the-badge&labelColor=0b0b0c&logo=greensock&logoColor=e0141e" alt="GSAP 3.13">
+<img src="https://img.shields.io/badge/Lenis-1.1-1a1a1c?style=for-the-badge&labelColor=0b0b0c" alt="Lenis 1.1">
+<img src="https://img.shields.io/badge/Sem_build-1a1a1c?style=for-the-badge" alt="Sem build">
 
 <br>
 
 <sub>
 
-**[Sobre](#-sobre)** &nbsp;·&nbsp; **[Projetos](#-projetos)** &nbsp;·&nbsp; **[Seções](#-seções)** &nbsp;·&nbsp; **[Rodando](#-rodando-localmente)** &nbsp;·&nbsp; **[Adicionar um projeto](#-adicionar-um-projeto)** &nbsp;·&nbsp; **[Estrutura](#-estrutura)**
+**[Sobre](#-sobre)** &nbsp;·&nbsp; **[Projetos](#-projetos)** &nbsp;·&nbsp; **[Seções](#-seções)** &nbsp;·&nbsp; **[Rodando localmente](#-rodando-localmente)** &nbsp;·&nbsp; **[Adicionar um projeto](#-adicionar-um-projeto)** &nbsp;·&nbsp; **[Estrutura](#-estrutura)**
 
 </sub>
 
@@ -22,14 +26,9 @@
 
 <br>
 
-<table>
-  <tr>
-    <td width="25%"><img src="assets/projects/hubclass.jpg" alt="Prévia do projeto HubClass" width="100%"></td>
-    <td width="25%"><img src="assets/projects/rosazul.jpg" alt="Prévia do projeto Rosazul" width="100%"></td>
-    <td width="25%"><img src="assets/projects/pizzaria.jpg" alt="Prévia do projeto Pizzaria Cinthya" width="100%"></td>
-    <td width="25%"><img src="assets/projects/bmw.jpg" alt="Prévia do projeto BMW M3" width="100%"></td>
-  </tr>
-</table>
+<a href="https://gabrielnovaesdev.github.io/portfolio/"><img src=".github/readme/preview.webp" alt="Topo do portfólio: Transformo ideias em experiências inesquecíveis, com o retrato do Gabriel sobre fundo vermelho" width="100%"></a>
+
+<br>
 
 ## ◆ Sobre
 
@@ -47,7 +46,7 @@ Os projetos aparecem na ordem de `projects.js`. Cada um tem uma prévia em víde
 
 | Projeto | O que é | Stack |
 | --- | --- | --- |
-| [HubClass](https://hubclass.vercel.app/) | Landing da Black Friday da Hub Academy, plataforma de cursos do mercado mobile | Vite, GSAP, ScrollTrigger |
+| [HubClass](https://hubclasss.vercel.app/) | Landing da Black Friday da Hub Academy, plataforma de cursos do mercado mobile | Vite, GSAP, ScrollTrigger |
 | [Rosazul](https://siterosazul.vercel.app/) | Site da clínica multidisciplinar e escola inclusiva em Vila Isabel | GSAP, SplitText, Supabase |
 | [Pizzaria Cinthya](https://pizzaria-cinthya.vercel.app/) | Landing do rodízio de massas em Nova Iguaçu, desde 1990 | HTML, CSS, JavaScript |
 | [BMW M3](https://github.com/gabrielnovaesdev/BMW-Landingpage) | Volta pela BMW M3 Competition guiada pela rolagem | GSAP, ScrollTrigger, vídeo H.264 |
@@ -125,3 +124,13 @@ A lista e a altura da seção de projetos se ajustam sozinhas à quantidade de i
 <br>
 
 <div align="center"><sub>Feito por <a href="https://github.com/gabrielnovaesdev">Gabriel Novaes</a></sub></div>
+
+<br>
+
+---
+
+<div align="center">
+
+<sub>Feito por <a href="https://github.com/gabrielnovaesdev"><b>Gabriel Novaes</b></a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/gabrielnovaesdev">LinkedIn</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/gb__novaes/">Instagram</a> &nbsp;·&nbsp; <a href="https://gabrielnovaesdev.github.io/portfolio/">Portfólio</a></sub>
+
+</div>

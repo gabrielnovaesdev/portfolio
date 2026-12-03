@@ -8,7 +8,7 @@ window.PROJECTS = [
     kind: "Página de vendas · Educação",
     description: "Landing da Black Friday da Hub Academy, a plataforma de cursos do mercado mobile, com vídeos da marca e chamadas diretas para a compra.",
     stack: ["Vite", "GSAP", "ScrollTrigger"],
-    live: "https://hubclass.vercel.app/",
+    live: "https://hubclasss.vercel.app/",
     repo: null,
   },
   {
