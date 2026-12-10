@@ -12,10 +12,8 @@ Branch de trabalho. Nada daqui foi para a `main`.
 - Projeto novo: Oliver Store (`projects.js` + textos em inglês e espanhol em `i18n.js`), 9º da lista.
 - Prévias novas a 60 fps (gravadas quadro a quadro, sem banner de cookies):
   HubClass, NovaeStore, Órbita e Pizzaria (`assets/projects/<slug>.mp4`, `<slug>-sm.mp4`, `<slug>.jpg`, `<slug>-sm.webp`).
-
-## Em processamento (gravações de tela do Gabriel)
-
-- BMW M3 e Monólito: recortando a barra do Chrome, interpolando para 60 fps e codificando.
+- BMW M3 e Monólito a partir das gravações de tela do Gabriel: barra do Chrome recortada, interpolação
+  para 60 fps e compressão um pouco maior (CRF 31/32) por serem vídeos de 30 s.
 
 ## Falta gravar
 
@@ -23,7 +21,7 @@ Branch de trabalho. Nada daqui foi para a `main`.
 - Oliver Store: https://oliverstorerj.vercel.app/ (hoje sem imagem e sem vídeo: a ficha fica escura e o mosaico do hero mostra imagem quebrada)
 - Rosazul: https://siterosazul.vercel.app/ (a gravação automática pegou a tela de carregamento e o aviso de privacidade)
 
-Até chegarem, BMW, Monólito, Nébula e Rosazul usam o vídeo antigo no computador e só a imagem no celular.
+Até chegarem, Nébula e Rosazul usam o vídeo antigo no computador e só a imagem no celular.
 
 ## Como processar uma gravação de tela (Chrome em 1376×772)
 
