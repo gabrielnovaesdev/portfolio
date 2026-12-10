@@ -423,17 +423,24 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .hero__tile { width: 100%; height: 27vw; overflow: hidden; }
 .hero__tile img { width: 100%; height: 100%; object-fit: cover; }
 
-/* ===== Projetos ===== */
+/* ===== Projetos =====
+   Trilho horizontal no preto do site: título enorme e condensado, régua numerada e uma linha tracejada que
+   atravessa todas as fichas. A rolagem leva o trilho para a esquerda; o marcador fica no lugar, rolando,
+   enquanto as fichas passam por ele. Posições medidas no main.js chegam aqui como variáveis. */
 .work {
+  /* Mesmo preto do resto do site, com um fio do vinho do hero à esquerda e grão fino */
+  --felt: #070707;
+  --felt-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), linear-gradient(90deg, #1c0a0d 0%, #110809 30%, #070707 62%);
+  --speck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .03 0 0 0 0 .03 0 0 0 0 .03 0 0 0 16 -10.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --display: Anton, "Host Grotesk", Impact, "Arial Narrow", sans-serif;
+  --n: 8;
   position: relative;
   width: 100vw;
-  height: 520vh;
-  /* O arco (50vh) sobe 70% e termina a 15vh do topo da seção; o painel não pode começar abaixo disso,
-     senão aparece uma faixa do fundo preto entre os dois */
+  height: 760vh;
+  /* O arco (50vh) sobe 70% e termina a 15vh do topo da seção; o painel começa logo abaixo dele */
   padding-top: min(8vw, 13vh);
-  color: #070707;
-  /* Altura de cada item: cabe na largura E na altura da tela, com qualquer quantidade de projetos */
-  --row-h: min(6vw, calc(40vw / var(--rows, 6)), calc(62vh / var(--rows, 6)));
+  color: var(--paper);
 }
 .work__arc {
   position: absolute;
@@ -442,9 +449,20 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   z-index: 2;
   width: 100%;
   height: 50vh;
-  background: var(--paper);
-  will-change: clip-path;
-  clip-path: ellipse(150% 100% at 50% 100%);
+  background-color: var(--felt);
+  background-image: var(--felt-tex);
+  background-size: 260px 260px, 100% 100%;
+  will-change: clip-path, transform;
+  clip-path: ellipse(56% 100% at 40% 100%);
+}
+/* O mesmo grão de pontinhos do painel: sem ele o arco virava uma faixa lisa e a emenda aparecia */
+.work__arc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--speck);
+  background-size: 220px 220px;
+  pointer-events: none;
 }
 .work__sticky {
   position: sticky;
@@ -452,117 +470,234 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   z-index: 3;
   width: 100vw;
   height: 100vh;
+  overflow: hidden;
+  background-color: var(--felt);
+  background-image: var(--felt-tex);
+  background-size: 260px 260px, 100% 100%;
+}
+/* Trilho: tudo o que corre para a esquerda com a rolagem */
+.work__track { position: absolute; inset: 0; will-change: transform; }
+
+/* Coluna da esquerda: sobrescrito, título e régua */
+.work__left {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 4vw;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: min(4vw, 4vh);
-  padding: clamp(16px, 3vh, 32px) 4vw; /* respiro em cima e embaixo do painel branco */
+  padding-bottom: 2vh;
+}
+.work__eyebrow {
+  margin-bottom: 1.4vh;
+  font: 700 clamp(12px, 0.85vw, 14px)/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.work__title {
+  font-family: var(--display);
+  font-size: var(--title-fs, min(10vw, 22vh));
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.004em;
+  word-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-wrap: nowrap;
+  color: var(--paper);
+}
+/* As letras do SplitText ficam numa máscara: com entrelinha < 1 a máscara cortava o topo do Anton */
+.work__title [class^="char"] { padding-top: 0.06em; margin-top: -0.06em; }
+
+/* Régua: uma célula por projeto. Um bloco claro desliza até o projeto da frente e, dentro dele,
+   uma cópia dos números em carmim anda ao contrário, então cada número muda de cor exatamente onde o bloco passa */
+.work__ruler {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  margin-top: 3.4vh;
+  border-block: 2px solid var(--paper);
+}
+.work__cell {
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 3.6vw, 62px);
+  height: clamp(42px, 7vh, 66px);
+  font: 400 clamp(19px, 1.6vw, 30px)/1 var(--display);
+  color: var(--paper);
+  border-left: 1px solid rgba(244, 244, 242, 0.32);
+}
+.work__ruler > .work__cell:first-of-type { border-left: 0; }
+.work__cell:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; border-radius: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .work__cell { transition: background-color 0.25s ease; }
+  .work__cell:hover { background-color: rgba(244, 244, 242, 0.1); }
+}
+.work__hi {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--n));
   overflow: hidden;
   background: var(--paper);
-}
-.work__title { font-size: min(5.5vw, 9vh); line-height: 1.3; text-align: center; }
-.work__body { width: 100%; display: flex; align-items: center; gap: 4vw; }
-.work__list { position: relative; width: 32%; }
-/* Trilha: trilho fino, preenchimento vermelho que acompanha a rolagem e um marcador que corre na ponta dele.
-   Tudo centralizado em x = 6px; --dot-y é a altura do ponto dentro de cada linha */
-.work__list { --dot-y: calc(var(--row-h) * 0.375); --p: 0; }
-.work__track,
-.work__progress {
-  position: absolute;
-  left: 5.5px;
-  top: var(--dot-y);
-  width: 1px;
-  height: calc((var(--rows, 6) - 1) * var(--row-h));
-}
-.work__track { background: rgba(7, 7, 7, 0.12); }
-.work__progress { left: 5px; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, rgba(224, 20, 30, 0.35), var(--red)); transform-origin: top; transform: scaleY(0); }
-.work__marker {
-  position: absolute;
-  left: 0;
-  top: var(--dot-y);
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  border-radius: 9999px;
-  background: var(--red);
-  /* Sombra neutra de elevação (sem brilho colorido) */
-  box-shadow: 0 2px 6px -1px rgba(7, 7, 7, 0.3);
-  transform: translateY(calc(var(--p) * (var(--rows, 6) - 1) * var(--row-h)));
   pointer-events: none;
   will-change: transform;
 }
-.work__marker::after {
-  content: ""; position: absolute; inset: 4px; border-radius: inherit; background: #fff;
-}
-.work__items { display: flex; flex-direction: column; }
-.work__item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 1.1vw;
-  height: var(--row-h);
-  cursor: pointer;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* Marcas fixas no trilho, uma por projeto: cinza à frente, vermelha onde o marcador já passou */
-.work__dot {
-  width: 5px;
-  height: 5px;
-  margin: calc(var(--row-h) * -0.25) 0 0 3.5px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  background: rgba(7, 7, 7, 0.22);
-  transition: background-color 0.3s ease, transform 0.4s var(--ease);
-}
-.work__item.is-done .work__dot { background: var(--red); }
-.work__item.is-current .work__dot { transform: scale(0); }
-.work__item > div { transition: transform 0.55s var(--ease); }
-.work__item h3 { font-size: min(1.5vw, calc(var(--row-h) * 0.3)); font-weight: 400; line-height: 1.35; color: rgba(7, 7, 7, 0.6); transition: color 0.35s ease; }
-.work__item p { font-size: min(1vw, calc(var(--row-h) * 0.2)); line-height: 1.5; white-space: pre; color: rgba(7, 7, 7, 0.58); transition: color 0.35s ease; }
-.work__item.is-done h3 { color: rgba(7, 7, 7, 0.72); }
-.work__item.is-done p { color: rgba(7, 7, 7, 0.62); }
-.work__item.is-current h3 { color: #070707; }
-.work__item.is-current p { color: rgba(7, 7, 7, 0.6); }
-.work__item.is-current > div { transform: translateX(0.4vw); }
-@media (hover: hover) and (pointer: fine) {
-  .work__item:not(.is-current):hover h3 { color: rgba(7, 7, 7, 0.85); }
-}
-.work__body { justify-content: center; }
-.work__show { display: flex; flex-direction: column; gap: min(1.25rem, 2vh); min-width: 0; }
-/* width 0 + min-width 100%: a legenda acompanha a largura do vídeo em vez de alargar a coluna */
-.work__caption { width: 0; min-width: 100%; }
-.work__caption h3 { font-size: min(1.25vw, 2.2vh); font-weight: 500; line-height: 1.3; }
-.work__caption p { margin-top: 0.35em; max-width: 60ch; font-size: min(1.05vw, 1.9vh); line-height: 1.5; color: rgba(7, 7, 7, 0.68); text-wrap: pretty; }
-/* Mesma proporção das gravações (1280x800 = 16:10): o vídeo aparece inteiro, sem corte */
-.work__media {
-  position: relative;
-  height: min(38vw, 60vh);
-  aspect-ratio: 16 / 10;
-  width: auto;
-  max-width: 100%;
-  flex-shrink: 0;
-  border-radius: 0.75rem;
-  overflow: hidden;
-}
-.work__slide {
+.work__hi-row { display: flex; width: calc(var(--n) * 100%); will-change: transform; }
+.work__hi-row .work__cell { flex: 1 0 0; width: auto; color: #070707; border-left-color: transparent; }
+
+/* Linha tracejada e marcador: o marcador é a mesma bolinha vermelha com centro claro da trilha antiga, agora rolando */
+.work__lane { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.work__dash {
   position: absolute;
-  inset: 0;
+  left: var(--ball-x, 40vw);
+  width: var(--dash-w, 100vw);
+  top: var(--lane-y, 55vh);
+  height: 2px;
+  margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgba(244, 244, 242, 0.5) 0 8px, transparent 8px 15px);
+  transform-origin: left center;
+}
+.work__ball {
+  --size: clamp(24px, 2.3vw, 38px);
+  position: absolute;
+  left: var(--ball-x, 40vw);
+  top: var(--lane-y, 55vh);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) * -0.5) 0 0 calc(var(--size) * -0.5);
+  border-radius: 50%;
+  box-shadow: 0 7px 12px -5px rgba(0, 0, 0, 0.8);
+  will-change: transform;
+}
+.work__ball svg { width: 100%; height: 100%; will-change: transform; }
+
+/* Números fantasmas: um atrás de cada ficha, quase da cor do fundo */
+.work__ghost { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.work__ghost span {
+  position: absolute;
+  left: calc(var(--ghost-x, 60vw) + var(--i, 0) * var(--gap, 62vw));
+  top: var(--ghost-y, 15vh);
+  width: var(--ghost-w, 30vw);
+  height: var(--ghost-h, 60vh);
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  background: #0d0d0d;
+  justify-content: flex-end;
+  font: 400 calc(var(--ghost-h, 60vh) * 0.98)/1 var(--display);
+  color: rgba(255, 255, 255, 0.06);
+  will-change: transform;
 }
-.work__slide video,
-.work__slide img { width: 100%; height: 100%; object-fit: cover; }
-/* Escurecer com uma camada preta (só opacidade, composta na GPU) em vez de filter: brightness no vídeo */
-.work__shade, .work__dim, .reel__dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; will-change: opacity; }
+/* Grão: pontinhos escuros sobre o título, a linha e o feltro (o cartão fica por cima, limpo) */
+.work__grain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--track-w, 100%);
+  z-index: 3;
+  pointer-events: none;
+  background-image: var(--speck);
+  background-size: 220px 220px;
+}
+
+/* Cartões ("fichas" de projeto) */
+.work__deck { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.pcard {
+  position: absolute;
+  left: calc(var(--card-x, 66vw) + var(--i, 0) * var(--gap, 62vw));
+  top: var(--card-y, 12vh);
+  width: var(--card-w, min(26vw, 52vh));
+  padding: clamp(12px, 1.05vw, 18px) clamp(12px, 1.05vw, 18px) clamp(16px, 1.5vw, 24px);
+  border-radius: 6px;
+  color: #070707;
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .32 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  box-shadow: 0 1px 0 rgba(7, 7, 7, 0.08), 0 34px 60px -30px rgba(0, 0, 0, 0.95), 0 12px 24px -16px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 70%;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+.pcard__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.9em;
+  align-items: baseline;
+  padding: 0.1em 0.15em 0.85em;
+  border-bottom: 1px solid rgba(7, 7, 7, 0.28);
+  font: 700 clamp(11px, 0.76vw, 13px)/1.25 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* Número e setor numa linha só; o tipo (no meio) quebra em duas linhas quando a ficha é estreita, sem cortar */
+.pcard__head span { min-width: 0; overflow-wrap: break-word; }
+.pcard__head span:first-child { white-space: nowrap; }
+.pcard__head span:last-child { text-align: end; }
+.pcard__head span:nth-child(2) { text-align: center; color: rgba(7, 7, 7, 0.62); }
+.pcard__frame { position: relative; margin-top: clamp(10px, 0.9vw, 16px); }
+.pcard__media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #120203;
+  /* Máscara em camada própria: o zoom do vídeo não vaza pelos cantos arredondados no Safari */
+  isolation: isolate;
+  -webkit-mask-image: linear-gradient(#000, #000);
+}
+.pcard__zoom { width: 100%; height: 100%; will-change: transform; }
+.pcard__media video,
+.pcard__media img { width: 100%; height: 100%; object-fit: cover; }
+.pcard__pause {
+  position: absolute;
+  right: clamp(-12px, -0.7vw, -8px);
+  bottom: clamp(-16px, -1vw, -10px);
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 3.3vw, 54px);
+  height: clamp(40px, 3.3vw, 54px);
+  border-radius: 50%;
+  color: #070707;
+  background: var(--paper);
+  box-shadow: 0 8px 16px -8px rgba(7, 7, 7, 0.6), inset 0 0 0 1px rgba(7, 7, 7, 0.08);
+  transition: transform 0.25s var(--ease-out-expo);
+}
+.pcard__pause svg { width: 38%; height: 38%; fill: currentColor; }
+.pcard__pause .i-play { display: none; }
+.work.is-paused .pcard__pause .i-play { display: block; }
+.work.is-paused .pcard__pause .i-pause { display: none; }
+.pcard__pause:active { transform: scale(0.92); }
+.pcard__pause:focus-visible { outline: 2px solid #070707; outline-offset: 3px; border-radius: 50%; }
+.pcard__name {
+  margin-top: clamp(14px, 1.4vw, 24px);
+  font: 400 clamp(26px, 2.5vw, 44px)/1 var(--display);
+  letter-spacing: 0.005em;
+  word-spacing: 0;
+  text-transform: uppercase;
+  /* Nome de uma palavra só e comprido: quebra dentro da ficha só quando não há espaço para quebrar */
+  overflow-wrap: anywhere;
+}
+.pcard__tag { margin-top: 0.45em; font-size: clamp(14px, 1.05vw, 18px); line-height: 1.4; color: rgba(7, 7, 7, 0.66); }
+.pcard__cta { margin-top: clamp(14px, 1.3vw, 22px); }
+/* Botão do cartão: a pílula vermelha do site; no hover enche de preto (no papel, encher de branco sumia) */
+.pcard .btn { height: clamp(44px, 3.3vw, 56px); padding: 0 clamp(18px, 1.5vw, 26px); gap: clamp(8px, 0.7vw, 12px); }
+.pcard .btn__ghost, .pcard .btn__text { font-size: clamp(15px, 1.1vw, 18px); font-weight: 500; }
+.pcard .btn__dot { width: clamp(6px, 0.45vw, 8px); height: clamp(6px, 0.45vw, 8px); }
+.pcard .btn--accent { --fill: #070707; }
+.pcard .btn--accent.is-hover { color: #fff; }
+.pcard .btn--accent.is-hover .btn__dot i { background: #fff; }
+.pcard .btn__arrow { width: 1.05em; height: 1.05em; margin-left: -0.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 20; }
+
+/* Tablet em pé: título e régua em cima, a ficha embaixo à direita e a linha atravessa a tela na altura dela */
+.work.is-stacked .work__left { justify-content: flex-start; padding: 11vh 0 0; }
+.work.is-stacked .work__ruler { margin-top: 2.4vh; }
+
+.work__dim, .reel__dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; will-change: opacity; }
 .work__dim { z-index: 50; }
 .reel__dim { z-index: 1; }
-.work__slide--phone video,
-.work__slide--phone img { object-fit: contain; }
 
 /* ===== Por que trabalhar comigo ===== */
 /* Sobe 60vh por cima do fim dos projetos: o topo é transparente e só o arco preto cobre o painel branco */
@@ -1133,15 +1268,6 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   .hero__tile { height: 45vw; }
 
 
-  .work { padding-top: min(30vw, 23vh); } /* aqui o arco sobe 50% e termina a 25vh */
-  .work { --row-h: min(8vw, calc(58vh / var(--rows, 6))); }
-  .work__sticky { gap: min(3rem, 4vh); padding: clamp(16px, 3vh, 32px) 5vw; }
-  .work__title { font-size: min(6.5vw, 8vh); }
-  .work__body { gap: 3vw; }
-  .work__list { width: 40%; flex-shrink: 0; }
-  .work__item h3 { font-size: min(2.6vw, calc(var(--row-h) * 0.32)); }
-  .work__item p { font-size: min(1.8vw, calc(var(--row-h) * 0.22)); }
-  .work__media { height: min(34vw, 52vh); border-radius: 0.5rem; }
 
   .why { padding-top: calc(60vh + 12vw); }
   .why__sub { font-size: 2.5vw; }
@@ -1243,21 +1369,6 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   .hero__photo { position: relative; left: auto; bottom: auto; transform: none; display: block; width: 100%; height: auto; }
   .hero__tile { height: 55vw; }
 
-  .work { --row-h: min(8vw, calc(38vh / var(--rows, 6))); }
-  .work__sticky { gap: min(8vw, 4vh); }
-  .work__title { font-size: 9vw; }
-  .work__body { flex-direction: column; align-items: flex-start; gap: min(8vw, 4vh); }
-  .work__list { width: 100%; }
-  .work__list { --dot-y: calc(var(--row-h) * 0.5); }
-  .work__item.is-current > div { transform: translateX(1.5vw); }
-  .work__item { gap: 4vw; }
-  .work__dot { margin-top: 0; }
-  .work__item h3 { font-size: min(4.6vw, calc(var(--row-h) * 0.6)); }
-  .work__item p { display: none; }
-  .work__media { height: auto; width: 100%; max-height: 34vh; }
-  .work__show { width: 100%; }
-  .work__caption h3 { font-size: 1rem; }
-  .work__caption p { font-size: 0.875rem; }
 
   .why__head { margin-bottom: 10vw; }
   .why__sub { font-size: 4.5vw; margin-top: 2vw; }
@@ -1351,31 +1462,24 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .is-flat .hero__stage { position: relative; height: 100svh; min-height: 560px; }
 .is-flat .hero__wall { display: none; }
 
-.is-flat .work { height: auto !important; padding: 0; margin-top: -1.75rem; z-index: 3; color: #070707; }
-.is-flat .work__arc { display: none; }
-.is-flat .work__sticky { position: relative; height: auto; padding: 3.5rem 5vw 0; border-radius: 1.75rem 1.75rem 0 0; overflow: visible; }
-.is-flat .work__body { display: none; }
-.is-flat .work__title { font-size: 9vw; }
-/* Arrastar para o lado (rolagem nativa com encaixe): o próximo cartão aparece na borda e convida a deslizar */
-.work__cards {
-  position: relative; display: flex; gap: 0.9rem; padding: 1.75rem 5vw 3.5rem; background: var(--paper);
+/* Projetos no celular: mesma ficha e mesma régua, sem prender a tela. Os cartões deslizam para o lado
+   (rolagem nativa com encaixe) e a régua acompanha o deslize */
+.is-flat .work { height: auto !important; padding: 0; margin-top: -1.75rem; z-index: 3; }
+.is-flat .work__arc, .is-flat .work__lane, .is-flat .work__ghost { display: none; }
+.is-flat .work__sticky { position: relative; height: auto; padding: 3.25rem 0 2.5rem; border-radius: 1.75rem 1.75rem 0 0; }
+.is-flat .work__track { position: relative; inset: auto; will-change: auto; }
+.is-flat .work__left { position: relative; left: auto; padding: 0 5vw; }
+.is-flat .work__eyebrow { margin-bottom: 0.9rem; font-size: 12px; }
+.is-flat .work__title { font-size: var(--title-fs, 15vw); }
+.is-flat .work__ruler { margin-top: 1.5rem; }
+.is-flat .work__cell { width: calc(90vw / var(--n)); max-width: 48px; height: 46px; font-size: 20px; }
+.is-flat .work__deck {
+  position: relative; inset: auto; display: flex; gap: 1rem; padding: 2.25rem 5vw 1.75rem;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 5vw;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; pointer-events: auto;
 }
-.work__cards::-webkit-scrollbar { display: none; }
-.wcard { position: relative; flex: 0 0 84%; scroll-snap-align: start; }
-.wcard__media { display: block; aspect-ratio: 16 / 10; border-radius: 0.75rem; overflow: hidden; background: #e6e6e3; box-shadow: 0 14px 30px -18px rgba(7, 7, 7, 0.5); }
-.wcard__media img { width: 100%; height: 100%; object-fit: cover; }
-.wcard__text { padding-top: 1rem; }
-.wcard h3 { font-size: 1.4rem; font-weight: 500; line-height: 1.2; }
-.wcard__kind { margin-top: 0.3rem; font-size: 0.8rem; letter-spacing: 0.02em; white-space: pre; color: rgba(7, 7, 7, 0.6); }
-.wcard__desc { margin-top: 0.7rem; font-size: 0.98rem; line-height: 1.5; color: rgba(7, 7, 7, 0.75); }
-.wcard__link {
-  display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.9rem; min-height: 44px;
-  font-size: 0.95rem; font-weight: 500; color: #070707;
-  text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: rgba(7, 7, 7, 0.3);
-}
-.wcard__link svg { width: 1rem; height: 1rem; fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.is-flat .work__deck::-webkit-scrollbar { display: none; }
+.is-flat .pcard { position: relative; left: auto; top: auto; flex: 0 0 84%; width: auto; max-width: 420px; scroll-snap-align: start; transform: rotate(var(--tilt, 0deg)); will-change: auto; }
 
 .is-flat .why { margin-top: -1.75rem; padding: 3.5rem 0 3rem; border-radius: 1.75rem 1.75rem 0 0; background: #070707; }
 .is-flat .why__arc, .is-flat .why__fill { display: none; }

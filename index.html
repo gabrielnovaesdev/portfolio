@@ -30,10 +30,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Fonte carregada sem bloquear a primeira pintura; só os pesos usados (400 e 500) -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&display=swap" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Host+Grotesk:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Host+Grotesk:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" /></noscript>
   <link rel="preload" as="image" href="assets/hero-loop-poster.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=80" />
+  <link rel="stylesheet" href="styles.css?v=85" />
 </head>
 <body>
   <!-- Tela de entrada: "Bem-vindo ao portfólio de" e o nome, que voa até o logo do cabeçalho
@@ -122,24 +122,27 @@
       </div>
     </section>
 
-    <!-- Projetos: arco laranja sobe, a lista avança com a rolagem e cada vídeo sobe por cima do anterior -->
-    <section class="work" id="projetos">
+    <!-- Projetos: o arco carmim sobe, o título fica à esquerda e os cartões chegam pela direita, um por vez,
+         enquanto o marcador rola pela linha tracejada. Cada projeto é uma volta da rolagem. -->
+    <section class="work" id="projetos" aria-labelledby="work-title">
       <div class="work__arc circle-clip"></div>
       <div class="work__sticky">
         <span class="work__dim" aria-hidden="true"></span>
-        <div class="reveal" data-reveal="chars" data-stagger="0.015">
-          <h2 class="work__title" data-i18n="work.title">Projetos selecionados</h2>
-        </div>
-        <div class="work__body">
-          <div class="work__list">
-            <div class="work__track"></div>
-            <div class="work__progress"></div>
-            <div class="work__items" data-work-list></div>
+        <div class="work__track" data-work-track>
+          <div class="work__ghost" aria-hidden="true" data-work-ghost></div>
+          <div class="work__left">
+            <p class="work__eyebrow" data-work-eyebrow></p>
+            <div class="reveal" data-reveal="chars" data-stagger="0.015">
+              <h2 class="work__title" id="work-title" data-i18n="work.title">Projetos<br />selecionados</h2>
+            </div>
+            <div class="work__ruler" data-work-ruler></div>
           </div>
-          <div class="work__show">
-            <div class="work__media" data-work-media></div>
-            <div class="work__caption" data-work-caption aria-live="polite"><h3></h3><p></p></div>
+          <div class="work__lane" aria-hidden="true">
+            <span class="work__dash"></span>
+            <span class="work__ball"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15.5" fill="#f4f4f2"/><circle cx="16" cy="16" r="5" fill="#e0141e"/><circle cx="16" cy="5.6" r="1.7" fill="#c9c4bd"/><circle cx="25" cy="21.5" r="1.7" fill="#c9c4bd"/><circle cx="7" cy="21.5" r="1.7" fill="#c9c4bd"/></svg></span>
           </div>
+          <div class="work__grain" aria-hidden="true"></div>
+          <div class="work__deck" data-work-deck></div>
         </div>
       </div>
     </section>
@@ -380,8 +383,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="projects.js?v=4"></script>
-  <script src="i18n.js?v=12"></script>
-  <script src="main.js?v=67"></script>
+  <script src="projects.js?v=5"></script>
+  <script src="i18n.js?v=15"></script>
+  <script src="main.js?v=74"></script>
 </body>
 </html>

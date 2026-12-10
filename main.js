@@ -834,199 +834,372 @@ function headerBehavior() {
   window.addEventListener("scroll", () => { if (zones.size) { last = window.scrollY; return; } guard(); }, { passive: true });
 }
 
-/* ---------- Projetos no celular: cartões em lista ---------- */
-function workCards(section) {
-  const host = document.createElement("div");
-  host.className = "work__cards";
-  host.innerHTML = PROJECTS.map((p) => `
-    <article class="wcard">
-      <a class="wcard__media" href="${linkOf(p)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img src="assets/projects/${p.slug}-sm.webp" alt="" width="720" height="450" loading="lazy" decoding="async" />
-      </a>
-      <div class="wcard__text">
-        <h3>${p.name}</h3>
-        <p class="wcard__kind">${I18N.kind(p).split(" · ").join("  •  ")}</p>
-        <p class="wcard__desc">${I18N.desc(p)}</p>
-        <a class="wcard__link" href="${linkOf(p)}" target="_blank" rel="noopener"><span data-wcard-visit>${t("work.visit")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg><span class="sr-only"> ${p.name}</span></a>
-      </div>
-    </article>`).join("");
-  section.querySelector(".work__sticky").after(host);
-  langHooks.push(() => host.querySelectorAll(".wcard").forEach((c, i) => {
-    const p = PROJECTS[i];
-    c.querySelector(".wcard__kind").textContent = I18N.kind(p).split(" · ").join("  •  ");
-    c.querySelector(".wcard__desc").textContent = I18N.desc(p);
-    c.querySelector("[data-wcard-visit]").textContent = t("work.visit");
-  }));
-}
+/* ---------- Projetos selecionados ----------
+   Trilho horizontal no preto do site: título enorme, régua numerada, linha tracejada e as fichas em fila.
+   A rolagem leva o trilho para a esquerda; cada ficha gira e assenta ao passar pelo foco, o número
+   fantasma anda mais devagar atrás dela, o marcador rola no lugar e o bloco da régua acompanha.
+   Celular: as mesmas fichas deslizam para o lado e a régua acompanha o deslize. */
+const pad2 = (n) => String(n).padStart(2, "0");
+// Dados dos projetos entram no HTML escapados: um nome com aspas ou < > não quebra o atributo nem vira tag
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const TILTS = [-1.6, 1.2, -1.1, 1.5, -1.3, 1, -1.5, 1.2];
+const tiltOf = (i) => TILTS[i % TILTS.length];
+const ARROW = '<svg class="btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-/* ---------- Projetos selecionados ---------- */
 function work() {
-  const list = document.querySelector("[data-work-list]");
-  const media = document.querySelector("[data-work-media]");
   const section = document.getElementById("projetos");
-  if (!list || !PROJECTS.length) return;
-  if (FLAT) { workCards(section); return; }
-  section.style.setProperty("--rows", PROJECTS.length);
-  // A altura de cada item (--row-h) vem do CSS e cabe na largura e na altura da tela
-  // +60vh no fim: é por onde a próxima seção sobe em arco por cima do painel
-  if (!reduced) section.style.height = `${Math.round((160 + (PROJECTS.length - 1) * 55) / 0.9)}vh`;
+  const deck = section?.querySelector("[data-work-deck]");
+  if (!deck || !PROJECTS.length) return;
+  const sticky = section.querySelector(".work__sticky");
+  const left = section.querySelector(".work__left");
+  const eyebrow = section.querySelector("[data-work-eyebrow]");
+  const ruler = section.querySelector("[data-work-ruler]");
+  const ghost = section.querySelector("[data-work-ghost]");
+  const track = section.querySelector("[data-work-track]");
+  const ball = section.querySelector(".work__ball");
+  const ballSvg = ball.querySelector("svg");
+  const dash = section.querySelector(".work__dash");
+  const n = PROJECTS.length;
+  const steps = n - 1;
+  section.style.setProperty("--n", n);
 
-  list.innerHTML = PROJECTS.map((p, i) => `
-    <div class="work__item" data-i="${i}" role="button" tabindex="0">
-      <span class="work__dot"></span>
-      <div>
-        <h3>${p.name}</h3>
-        <p>${I18N.kind(p).split(" · ").join("  •  ")}</p>
+  const fillEyebrow = () => { eyebrow.textContent = t("work.eyebrow", n); };
+  fillEyebrow();
+
+  // Régua: botões de verdade por baixo e, por cima, o bloco claro com a cópia dos números em carmim
+  ruler.innerHTML = PROJECTS.map((_, i) => `<button class="work__cell" type="button" data-i="${i}">${i + 1}</button>`).join("")
+    + `<span class="work__hi" aria-hidden="true"><span class="work__hi-row">${PROJECTS.map((_, i) => `<span class="work__cell">${i + 1}</span>`).join("")}</span></span>`;
+  const cells = [...ruler.querySelectorAll("button.work__cell")];
+  const hi = ruler.querySelector(".work__hi");
+  const hiRow = ruler.querySelector(".work__hi-row");
+  const labelRuler = () => {
+    ruler.setAttribute("role", "group");
+    ruler.setAttribute("aria-label", t("nav.projects"));
+    cells.forEach((b, i) => b.setAttribute("aria-label", t("work.jump", { n: i + 1, name: PROJECTS[i].name })));
+  };
+  labelRuler();
+  // x = posição do bloco em células (0 = primeiro projeto); números em %, sem medir nada
+  const setRuler = (x) => {
+    gsap.set(hi, { xPercent: x * 100 });
+    gsap.set(hiRow, { xPercent: (-x * 100) / n });
+  };
+
+  ghost.innerHTML = PROJECTS.map((_, i) => `<span style="--i:${i}">${i + 1}</span>`).join("");
+  const ghosts = [...ghost.children];
+
+  // Fichas
+  const kindParts = (p) => { const [type, sector = ""] = I18N.kind(p).split(" · "); return { type, sector }; };
+  deck.innerHTML = PROJECTS.map((p, i) => {
+    const { type, sector } = kindParts(p);
+    const link = linkOf(p);
+    // Prévia de cada projeto rodando (60 qps). Toque e celular recebem a versão leve (720 px)
+    const media = LITE
+      ? `<video data-src="assets/projects/${p.slug}-sm.mp4" poster="assets/projects/${p.slug}-sm.webp" muted loop playsinline preload="none"></video>`
+      : `<video data-src="${video(p)}" poster="${poster(p)}" muted loop playsinline preload="none"></video>`;
+    const pause = `<button class="pcard__pause" type="button" aria-pressed="${reduced}" aria-label="${t(reduced ? "work.play" : "work.pause")}">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+        </button>`;
+    return `
+    <article class="pcard" data-i="${i}" style="z-index:${i + 1};--i:${i};--tilt:${tiltOf(i)}deg">
+      <header class="pcard__head"><span data-pc="no">${t("work.no", { n: pad2(i + 1) })}</span><span data-pc="type">${esc(type)}</span><span data-pc="sector">${esc(sector)}</span></header>
+      <div class="pcard__frame">
+        ${link ? `<a class="pcard__media" href="${esc(link)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">` : `<div class="pcard__media">`}<div class="pcard__zoom">${media}</div>${link ? "</a>" : "</div>"}
+        ${pause}
       </div>
-    </div>`).join("");
+      <h3 class="pcard__name">${esc(p.name)}</h3>
+      <p class="pcard__tag"${I18N.tag(p) ? "" : " hidden"}>${esc(I18N.tag(p))}</p>
+      ${link ? `<div class="pcard__cta"><a class="btn btn--accent" href="${esc(link)}" target="_blank" rel="noopener" data-btn="${esc(t("work.visit"))}" aria-label="${esc(t("work.open", { name: p.name }))}"></a></div>` : ""}
+    </article>`;
+  }).join("");
+  const cards = [...deck.children];
+  const zooms = cards.map((c) => c.querySelector(".pcard__zoom"));
+  const ctas = cards.map((c) => c.querySelector(".btn")); // null quando o projeto não tem link
+  const makeCta = (b) => { buildButton(b); b.insertAdjacentHTML("beforeend", ARROW); };
+  ctas.forEach((b) => b && makeCta(b));
 
-  media.innerHTML = PROJECTS.map((p, i) => `
-    <a class="work__slide${p.device === "phone" ? " work__slide--phone" : ""}" style="z-index:${i + 1}" href="${linkOf(p)}" target="_blank" rel="noopener" aria-label="${t("work.open", { name: p.name })}">
-      ${LITE
-        ? `<img src="${poster(p)}" alt="" width="1280" height="800" loading="${i === 0 ? "eager" : "lazy"}" decoding="async" />`
-        : `<video data-src="${video(p)}" poster="${poster(p)}" muted loop playsinline preload="${i === 0 ? "auto" : "metadata"}"></video>`}
-      <span class="work__shade" aria-hidden="true"></span>
-    </a>`).join("");
-  // Os vídeos só são pedidos quando a seção está a uma tela e meia de distância
-  const lazyVideos = [...media.querySelectorAll("video[data-src]")];
-  if (lazyVideos.length) {
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      lazyVideos.forEach((v) => { v.src = v.dataset.src; v.removeAttribute("data-src"); });
-      io.disconnect();
-    }, { rootMargin: "150% 0px" });
-    io.observe(section);
-  }
-
-  // Legenda embaixo do vídeo: descrição do projeto que está na frente (troca junto com o vídeo)
-  const caption = document.querySelector("[data-work-caption]");
-  const capName = caption.querySelector("h3");
-  const capText = caption.querySelector("p");
-  let shown = 0;
-  const fillCaption = (i) => { capName.textContent = PROJECTS[i].name; capText.textContent = I18N.desc(PROJECTS[i]); };
-  fillCaption(0);
-  const showCaption = (i) => {
-    if (i === shown) return;
-    shown = i;
-    if (reduced) { fillCaption(i); return; }
-    gsap.killTweensOf(caption);
-    gsap.to(caption, {
-      opacity: 0, y: -6, duration: 0.18, ease: "power2.in",
-      onComplete: () => { fillCaption(i); gsap.fromTo(caption, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }); },
-    });
+  // Projeto da frente: só ele recebe foco e é lido pelo leitor de tela; a régua marca o número
+  let cur = -1;
+  const setCurrent = (i) => {
+    if (i === cur) return;
+    cur = i;
+    cards.forEach((c, k) => { c.inert = !FLAT && k !== i; });
+    cells.forEach((b, k) => { if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   };
 
-  langHooks.push(() => {
-    swapText(capText, I18N.desc(PROJECTS[shown]), { asText: true });
-    list.querySelectorAll(".work__item p").forEach((el, i) => swapText(el, I18N.kind(PROJECTS[i]).split(" · ").join("  •  "), { asText: true }));
-    media.querySelectorAll(".work__slide").forEach((a, i) => a.setAttribute("aria-label", t("work.open", { name: PROJECTS[i].name })));
+  /* ---- Tamanhos e posições (título, linha, marcador, ficha, número fantasma) ---- */
+  const measurer = document.createElement("span");
+  measurer.setAttribute("aria-hidden", "true");
+  measurer.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-family:Anton,Impact,sans-serif;font-size:100px;line-height:1;letter-spacing:0.004em;text-transform:uppercase";
+  document.body.appendChild(measurer);
+  const lineWidths = () => t("work.title").split(/<br\s*\/?>/i).map((line) => {
+    measurer.textContent = line.trim();
+    return measurer.getBoundingClientRect().width / 100;
   });
-  const slides = [...media.querySelectorAll(".work__slide")];
-  const videos = slides.map((s) => s.querySelector("video")).filter(Boolean);
-  const steps = PROJECTS.length - 1;
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: "#projetos",
-      start: "10% top",
-      end: () => `bottom-=${Math.round(window.innerHeight * 0.6)} bottom`,
-      invalidateOnRefresh: true,
-      scrub: true,
-      ...(reduced ? {} : { snap: { snapTo: 1 / steps, duration: { min: 0.2, max: 0.6 }, ease: "power1.inOut" } }),
-    },
-  });
-  const st = tl.scrollTrigger;
-  gsap.set(".work__progress", { scaleY: 0 });
-  // Trilha: um marcador vermelho corre na ponta da linha (--p vai de 0 a 1 junto com a rolagem);
-  // os projetos já vistos ficam marcados, o da frente ganha destaque e os próximos ficam apagados (CSS)
-  const items = [...list.querySelectorAll(".work__item")];
-  const rail = list.closest(".work__list");
-  if (!rail.querySelector(".work__marker")) rail.insertAdjacentHTML("beforeend", '<span class="work__marker" aria-hidden="true"></span>');
-  let marked = -1;
-  const markPath = (i) => {
-    if (i === marked) return;
-    marked = i;
-    items.forEach((it, k) => {
-      it.classList.toggle("is-done", k < i);
-      it.classList.toggle("is-current", k === i);
-      if (k === i) it.setAttribute("aria-current", "true"); else it.removeAttribute("aria-current");
-    });
+  const offsetIn = (el) => {
+    let x = 0, y = 0;
+    for (let e = el; e && e !== sticky; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    return { x, y };
   };
-  markPath(0);
-  const shades = slides.map((sl) => sl.querySelector(".work__shade"));
-  gsap.set(shades, { opacity: 0 });
-  slides.slice(1).forEach((s) => gsap.set(s, reduced ? { opacity: 0 } : { yPercent: 100 }));
-  tl.to(".work__progress", { scaleY: 1, ease: "none", duration: steps }, 0);
-  for (let i = 0; i < steps; i += 1) {
-    if (reduced) tl.to(slides[i + 1], { opacity: 1, ease: "none", duration: 1 }, i);
-    else tl.to(slides[i + 1], { yPercent: 0, ease: "power2.inOut", duration: 1 }, i);
-    tl.to(shades[i], { opacity: 0.7, ease: "power2.inOut", duration: 1 }, i);
-  }
+  const px = (v) => `${Math.round(v * 10) / 10}px`;
+  const geo = { ball: 30, offRight: 0, gap: 0, stacked: false };
+  const layout = () => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const widths = lineWidths();
+    const maxW = Math.max(...widths, 0.1);
+    const stacked = !FLAT && vw <= 1025 && vh > vw;
+    section.classList.toggle("is-stacked", stacked);
+    geo.stacked = stacked;
+    const fs = FLAT ? Math.min((vw * 0.9) / maxW, vw * 0.22)
+      : stacked ? Math.min((vw * 0.9) / maxW, vh * 0.12)
+      : Math.min((vw * 0.55) / maxW, vh * 0.22);
+    sticky.style.setProperty("--title-fs", px(fs));
+    if (FLAT) return;
 
-  // Destaque, legenda e marcador leem o progresso da própria animação que move os vídeos,
-  // então os três trocam juntos com o vídeo que está na frente
-  const onProgress = () => {
-    const p = tl.progress();
-    rail.style.setProperty("--p", p.toFixed(4));
-    const idx = Math.min(steps, Math.max(0, Math.round(p * steps)));
-    markPath(idx);
-    showCaption(idx);
+    const cardW = stacked ? Math.min(vw * 0.6, vh * 0.4) : Math.max(280, Math.min(vw * 0.26, vh * 0.54, 500));
+    sticky.style.setProperty("--card-w", px(cardW));
+    // A ficha mais alta manda: com frases de tamanhos diferentes, nenhuma passa do pé da tela
+    const cardH = Math.max(...cards.map((c) => c.offsetHeight));
+    geo.ball = ball.offsetWidth || 30;
+    const title = section.querySelector(".work__title");
+    const tPos = offsetIn(title);
+    const lh = fs * 0.9;
+    let laneY, ballX, cardX, cardY;
+    if (stacked) {
+      const r = offsetIn(ruler);
+      // Ficha centrada no espaço que sobra entre a régua e o pé da tela
+      const top = r.y + ruler.offsetHeight + vh * 0.04;
+      cardY = Math.max(top, top + (vh - top - cardH) / 2);
+      cardX = vw * 0.94 - cardW;
+      laneY = cardY + cardH * 0.62;
+      ballX = vw * 0.05 + geo.ball / 2;
+    } else {
+      // A linha passa na altura da linha mais curta do título e o marcador começa logo depois dela
+      const k = widths.indexOf(Math.min(...widths));
+      laneY = tPos.y + lh * (k + 0.5) + fs * 0.02;
+      ballX = tPos.x + widths[k] * fs + vw * 0.022 + geo.ball / 2;
+      cardX = vw * 0.93 - cardW;
+      // Ficha centrada um pouco acima do meio da tela (na referência: 12% a 81% da altura)
+      cardY = Math.min(Math.max(vh * 0.47 - cardH / 2, vh * 0.05), vh * 0.95 - cardH);
+    }
+    // Distância entre uma ficha e a próxima no trilho: com a ficha no foco, a próxima fica logo depois
+    // da borda direita (a linha segue para fora da tela, como na referência) e a anterior aparece à esquerda
+    geo.gap = Math.max(cardW * 1.6, vw - cardX + cardW * 0.2, vw * (stacked ? 0.78 : 0.64));
+    // Distância até fora da tela pela direita: as fichas chegam de lá em qualquer largura
+    geo.offRight = vw - cardX + vw * 0.06;
+    const gh = Math.min(cardH * 1.08, vh * 0.72);
+    const gRight = cardX + cardW * 0.16;
+    const s = sticky.style;
+    s.setProperty("--lane-y", px(laneY));
+    s.setProperty("--ball-x", px(ballX));
+    s.setProperty("--card-x", px(cardX));
+    s.setProperty("--card-y", px(cardY));
+    s.setProperty("--ghost-h", px(gh));
+    s.setProperty("--ghost-w", px(gh * 1.1));
+    s.setProperty("--ghost-x", px(gRight - gh * 1.1));
+    s.setProperty("--ghost-y", px(cardY + cardH / 2 - gh / 2));
+    s.setProperty("--gap", px(geo.gap));
+    // A linha e o grão vão até depois da última ficha
+    s.setProperty("--dash-w", px(steps * geo.gap + vw * 1.2));
+    s.setProperty("--track-w", px(steps * geo.gap + vw));
   };
-  tl.eventCallback("onUpdate", onProgress);
-  onProgress();
+  layout();
+  ScrollTrigger.addEventListener("refreshInit", layout);
+  // O Anton chega depois do primeiro desenho: mede de novo quando ele carregar
+  document.fonts?.load("100px Anton").then(() => { layout(); ScrollTrigger.refresh(); }).catch(() => {});
 
-  // Só tocam os vídeos que dá para ver: o da frente e, durante a troca, o que está subindo por cima dele.
-  // Fora da seção (ou com a aba em segundo plano) todos ficam pausados; ao voltar, retomam de onde pararam
+  /* ---- Vídeos: só toca o da frente (e o que está chegando); pausa geral pelo botão da ficha ---- */
+  const videos = cards.map((c) => c.querySelector("video"));
+  // Quem pede menos movimento vê o pôster; o vídeo só roda se apertar o play
+  let paused = reduced;
+  section.classList.toggle("is-paused", paused);
   let inView = false;
-  let playing = "";
+  let pos = 0; // posição contínua: 0..steps
+  const load = (v) => { if (v?.dataset.src) { v.src = v.dataset.src; v.removeAttribute("data-src"); v.preload = "auto"; } };
   const sync = () => {
-    const x = Math.min(steps, Math.max(0, tl.progress() * steps));
-    const lo = Math.floor(x + 0.001), hi = Math.min(steps, Math.ceil(x - 0.001));
-    const on = inView && !document.hidden;
-    const key = on ? `${lo}-${hi}` : "off";
-    if (key === playing) return;
-    playing = key;
+    if (!videos[0]) return;
+    const lo = Math.floor(pos + 0.001), hiI = Math.min(steps, Math.ceil(pos - 0.001));
+    const on = inView && !paused && !document.hidden;
+    if (inView) [lo, hiI, Math.min(steps, hiI + 1)].forEach((i) => load(videos[i]));
     videos.forEach((v, i) => {
-      if (on && (i === lo || i === hi)) { if (v.paused) v.play().catch(() => {}); }
+      if (!v) return;
+      if (on && (i === lo || i === hiI)) { if (v.paused && !v.dataset.src) v.play().catch(() => {}); }
       else if (!v.paused) v.pause();
     });
   };
-  ScrollTrigger.create({
-    trigger: "#projetos", start: "top bottom", end: "bottom top",
-    onToggle: (self) => { inView = self.isActive; sync(); },
-    onUpdate: sync,
-  });
+  section.querySelectorAll(".pcard__pause").forEach((b) => b.addEventListener("click", () => {
+    paused = !paused;
+    section.classList.toggle("is-paused", paused);
+    section.querySelectorAll(".pcard__pause").forEach((x) => {
+      x.setAttribute("aria-pressed", String(paused));
+      x.setAttribute("aria-label", t(paused ? "work.play" : "work.pause"));
+    });
+    sync();
+  }));
   document.addEventListener("visibilitychange", sync);
 
-  // Clicar num projeto da lista rola até ele
-  list.querySelectorAll(".work__item").forEach((item) => {
-    const go = () => {
-      const i = Number(item.dataset.i);
-      lenis.scrollTo(st.start + (st.end - st.start) * (i / steps), { duration: 1.2 });
-    };
-    item.addEventListener("click", go);
-    item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  langHooks.push(() => {
+    fillEyebrow();
+    labelRuler();
+    cards.forEach((c, i) => {
+      const p = PROJECTS[i];
+      const { type, sector } = kindParts(p);
+      swapText(c.querySelector('[data-pc="no"]'), t("work.no", { n: pad2(i + 1) }), { asText: true });
+      swapText(c.querySelector('[data-pc="type"]'), type, { asText: true });
+      swapText(c.querySelector('[data-pc="sector"]'), sector, { asText: true });
+      const tag = c.querySelector(".pcard__tag");
+      tag.hidden = !I18N.tag(p);
+      swapText(tag, I18N.tag(p), { asText: true });
+      const b = ctas[i];
+      if (b) {
+        b.dataset.btn = t("work.visit");
+        b.setAttribute("aria-label", t("work.open", { name: p.name }));
+        makeCta(b);
+      }
+      c.querySelector(".pcard__pause")?.setAttribute("aria-label", t(paused ? "work.play" : "work.pause"));
+    });
+    layout();
   });
+
+  /* ---- Celular: fichas lado a lado com encaixe; a régua segue o deslize ---- */
+  if (FLAT) {
+    setCurrent(0);
+    const stepW = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1);
+    // O evento de rolagem já chega no ritmo dos quadros: a régua anda junto com o dedo
+    deck.addEventListener("scroll", () => {
+      const x = Math.min(steps, Math.max(0, deck.scrollLeft / stepW()));
+      setRuler(x);
+      setCurrent(Math.round(x));
+      pos = x;
+      sync();
+    }, { passive: true });
+    // Só toca a prévia com a seção na tela
+    ScrollTrigger.create({
+      trigger: section, start: "top bottom", end: "bottom top",
+      onToggle: (self) => { inView = self.isActive; sync(); },
+    });
+    cells.forEach((b, i) => b.addEventListener("click", () => {
+      deck.scrollTo({ left: stepW() * i, behavior: reduced ? "auto" : "smooth" });
+    }));
+    return;
+  }
+
+  /* ---- Computador e tablet: a seção fica presa e a rolagem troca os projetos ---- */
+  const vw = () => window.innerWidth;
+  const vh = () => window.innerHeight;
+  const padTop = () => parseFloat(getComputedStyle(section).paddingTop) || 0;
+  // 80vh de rolagem por troca: cada movimento tem espaço para ser visto quadro a quadro
+  if (!reduced) section.style.height = `${steps * 80 + 175}vh`;
+  // Um projeto só: não há troca, só a entrada e a saída (sem linha do tempo, que dividiria por zero)
+  const single = steps === 0;
+
+  // Uma posição contínua (0 = primeiro projeto no foco, steps = último) desenha tudo:
+  // o trilho corre para a esquerda e cada ficha gira, afunda e se afasta conforme a distância até o foco
+  const state = { p: 0 };
+  const setTrack = gsap.quickSetter(track, "x", "px");
+  const setBall = gsap.quickSetter(ball, "x", "px");
+  const setLeft = gsap.quickSetter(left, "x", "px");
+  const setRoll = gsap.quickSetter(ballSvg, "rotation", "deg");
+  const cardSet = cards.map((c) => ({
+    x: gsap.quickSetter(c, "x", "px"), y: gsap.quickSetter(c, "y", "px"),
+    r: gsap.quickSetter(c, "rotation", "deg"), s: gsap.quickSetter(c, "scale"), o: gsap.quickSetter(c, "opacity"),
+  }));
+  const zoomSet = zooms.map((z) => gsap.quickSetter(z, "scale"));
+  const ghostSet = ghosts.map((g) => gsap.quickSetter(g, "x", "px"));
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  gsap.set(cards, { transformOrigin: "50% 70%" });
+  const render = () => {
+    const p = state.p;
+    const shift = p * geo.gap;
+    setTrack(-shift);
+    // O marcador fica parado na tela, rolando, enquanto a linha corre por baixo dele
+    setBall(shift);
+    setRoll((shift / (geo.ball / 2)) * (180 / Math.PI));
+    // No tablet em pé o título fica em cima e só as fichas andam
+    setLeft(geo.stacked ? shift : 0);
+    setRuler(p);
+    cards.forEach((c, i) => {
+      const d = i - p;
+      const a = Math.min(Math.abs(d), 1.6);
+      const set = cardSet[i];
+      if (reduced) { set.r(tiltOf(i)); return; }
+      // Na chegada a ficha vem levantada e girada; na saída cai um pouco e gira para o outro lado
+      set.r(tiltOf(i) + clamp(d, -1.6, 1.6) * 7);
+      set.y(a * a * window.innerHeight * 0.035);
+      set.x(-d * geo.gap * 0.08);
+      set.s(1 - Math.min(a, 1) * 0.07);
+      // Fora do foco a ficha recua um pouco: a da frente é a que manda
+      set.o(1 - Math.min(a, 1) * 0.4);
+      zoomSet[i](1 + Math.min(a, 1) * 0.16);
+      // O número fantasma anda mais devagar que a ficha: dá profundidade ao trilho
+      ghostSet[i](d * geo.gap * 0.22);
+    });
+  };
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: section,
+      start: () => `top+=${Math.round(padTop() + vh() * 0.12)} top`,
+      end: () => `bottom-=${Math.round(vh() * 0.6)} bottom`,
+      invalidateOnRefresh: true,
+      scrub: reduced ? true : 0.7,
+      ...(reduced || single ? {} : { snap: { snapTo: 1 / steps, delay: 0.08, duration: { min: 0.35, max: 0.9 }, ease: "power2.inOut" } }),
+    },
+  });
+  const st = tl.scrollTrigger;
+  // Cada troca tem duração 1 na linha do tempo; o movimento é linear e o scrub/encaixe dão a suavidade
+  tl.to(state, { p: single ? 0 : steps, duration: single ? 1 : steps, ease: "none", onUpdate: render }, 0);
+  render();
+  ScrollTrigger.addEventListener("refresh", render);
+
+  const onProgress = () => {
+    pos = single ? 0 : state.p;
+    setCurrent(Math.min(steps, Math.max(0, Math.round(pos))));
+    sync();
+  };
+  tl.eventCallback("onUpdate", onProgress);
+  onProgress();
+  ScrollTrigger.create({
+    trigger: section, start: "top bottom", end: "bottom top",
+    onToggle: (self) => { inView = self.isActive; sync(); },
+  });
+
+  // Clicar num número da régua leva até o projeto
+  cells.forEach((b, i) => b.addEventListener("click", () => {
+    lenis.scrollTo(st.start + (st.end - st.start) * (single ? 0 : i / steps), { duration: reduced ? 0 : 1.4 });
+  }));
 
   if (reduced) return;
-  // Na referência a seção tem 360vh e o arco termina em "30% bottom" = 1,08 tela de rolagem.
-  // Nossa seção é mais alta (8 projetos), então a distância é fixa para o arco subir no mesmo ritmo.
+
+  // Entrada: enquanto o arco carmim sobe, a primeira ficha chega girando, a linha se desenha a partir
+  // do marcador, que cai e quica no lugar, e a régua e o número fantasma aparecem
+  const intro = gsap.timeline({
+    defaults: { ease: "power3.out" },
+    scrollTrigger: { trigger: section, start: "top 72%", end: () => `top+=${Math.round(padTop())} top`, scrub: 0.7, invalidateOnRefresh: true },
+  });
+  intro
+    .fromTo(deck, { x: () => geo.offRight * 0.75, y: () => vh() * 0.08, rotation: 4, transformOrigin: "100% 50%" }, { x: 0, y: 0, rotation: 0, duration: 1 }, 0)
+    .fromTo(eyebrow, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, 0)
+    .fromTo(ruler, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power2.inOut" }, 0.15)
+    .fromTo(ghost, { autoAlpha: 0, y: () => vh() * 0.1 }, { autoAlpha: 1, y: 0, duration: 0.85, ease: "power2.inOut" }, 0.1)
+    .fromTo(ball, { y: () => -vh() * 0.22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.75, ease: "bounce.out" }, 0.2)
+    .fromTo(dash, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power2.inOut" }, 0.3);
+
+  // Entrada: o painel preto sobe sobre a parede do hero como uma onda. A borda nasce em cúpula,
+  // avança um pouco torta (o pico corre da esquerda para o centro) e assenta reta ao chegar, emendando
+  // no painel. Por baixo, a parede recua e escurece; o grão do painel corre junto, então nada parece
+  // uma imagem colada. O scrub com atraso dá inércia: o movimento continua um instante depois do dedo.
   const arcEnd = () => `top+=${Math.round(window.innerHeight * 1.08)} bottom`;
-  gsap.to(".circle-clip", {
-    yPercent: window.innerWidth > 1024 ? -70 : -50,
-    ease: "none",
-    scrollTrigger: { trigger: "#projetos", start: "top bottom", end: arcEnd, scrub: true, invalidateOnRefresh: true },
-  });
-  gsap.set(".work__arc", { clipPath: "ellipse(150% 100% at 50% 100%)" });
-  gsap.to(".work__arc", {
-    clipPath: "ellipse(60% 100% at 50% 100%)",
-    ease: "power2.out",
-    scrollTrigger: { trigger: "#projetos", start: "top bottom", end: arcEnd, scrub: true, invalidateOnRefresh: true },
-  });
+  const arcST = { trigger: "#projetos", start: "top bottom", end: arcEnd, scrub: 0.9, invalidateOnRefresh: true };
+  gsap.timeline({ scrollTrigger: arcST })
+    .fromTo(".circle-clip", { yPercent: 0 }, { yPercent: () => (window.innerWidth > 1024 ? -70 : -50), ease: "power1.inOut", duration: 1 }, 0)
+    .fromTo(".work__arc", { clipPath: "ellipse(56% 100% at 40% 100%)" }, { clipPath: "ellipse(64% 100% at 52% 100%)", ease: "sine.inOut", duration: 0.55 }, 0)
+    .to(".work__arc", { clipPath: "ellipse(170% 100% at 50% 100%)", ease: "power3.inOut", duration: 0.45 }, 0.55)
+    .fromTo(".work__arc", { backgroundPosition: "0px 0px, 0% 0%" }, { backgroundPosition: "0px -140px, 0% 0%", ease: "none", duration: 1 }, 0)
+    .fromTo(".hero__wall-sticky", { scale: 1, yPercent: 0, opacity: 1 }, { scale: 0.9, yPercent: -5, opacity: 0.3, ease: "power2.in", duration: 1, transformOrigin: "50% 0%" }, 0);
 
   // Saída: a próxima seção sobe em arco preto (o mesmo da entrada, ao contrário)
-  // enquanto o painel branco recua e escurece, como o hero faz ao encolher
-  // Mesmo movimento do arco de entrada: sobe 70% da altura e fecha a curva de 150% para 60%, em 1,08 tela
+  // enquanto o painel carmim recua e escurece, como o hero faz ao encolher
   const whyArc = { trigger: "#por-que", start: "top bottom", end: () => `top+=${Math.round(window.innerHeight * 1.08)} bottom`, scrub: true, invalidateOnRefresh: true };
   gsap.to(".why__arc", { yPercent: -70, ease: "none", scrollTrigger: whyArc });
   gsap.to(".why__fill", { scaleY: 1, ease: "none", scrollTrigger: whyArc });

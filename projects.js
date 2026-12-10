@@ -1,9 +1,11 @@
 // Projetos exibidos no portfólio, na ordem em que aparecem.
 // media: vídeo + pôster em assets/projects/<slug>.(mp4|jpg); device "phone" mostra a prévia num celular.
+// tag: frase curta do cartão (inglês e espanhol ficam em i18n.js).
 // repo: null quando o repositório é privado (o link vai para o site no ar).
 window.PROJECTS = [
   {
     slug: "hubclass",
+    tag: "Uma Black Friday feita para vender.",
     name: "HubClass",
     kind: "Página de vendas · Educação",
     description: "Landing da Black Friday da Hub Academy, a plataforma de cursos do mercado mobile, com vídeos da marca e chamadas diretas para a compra.",
@@ -13,6 +15,7 @@ window.PROJECTS = [
   },
   {
     slug: "rosazul",
+    tag: "O cuidado começa no site.",
     name: "Rosazul",
     kind: "Site institucional · Saúde",
     description: "Site da Rosazul, clínica multidisciplinar e escola inclusiva em Vila Isabel desde 1992, com as terapias, a escola e o contato pelo WhatsApp.",
@@ -22,6 +25,7 @@ window.PROJECTS = [
   },
   {
     slug: "pizzaria",
+    tag: "Desde 1990, agora também na tela.",
     name: "Pizzaria Cinthya",
     kind: "Site · Restaurante",
     description: "Landing do Restaurante e Pizzaria Cinthya, rodízio de massas desde 1990 em Nova Iguaçu, com a história da família e avaliações reais de clientes.",
@@ -31,6 +35,7 @@ window.PROJECTS = [
   },
   {
     slug: "bmw",
+    tag: "Uma volta inteira guiada pela rolagem.",
     name: "BMW M3",
     kind: "Página de produto · Automotivo",
     description: "Uma volta pela BMW M3 Competition guiada pela rolagem: o vídeo gira o carro, abre a porta e mostra cada detalhe com a ficha oficial.",
@@ -40,6 +45,7 @@ window.PROJECTS = [
   },
   {
     slug: "monolito",
+    tag: "Arquitetura em 3D, direto no navegador.",
     name: "Monólito",
     kind: "Site institucional · Arquitetura",
     description: "Site de um estúdio de arquitetura com a cena 3D modelada no Blender e renderizada ao vivo no navegador.",
@@ -49,6 +55,7 @@ window.PROJECTS = [
   },
   {
     slug: "novaestore",
+    tag: "Do catálogo ao Pix em poucos cliques.",
     name: "NovaeStore",
     kind: "Loja virtual · Games",
     description: "Loja virtual de games e ativações digitais com catálogo, carrinho e checkout via Pix.",
@@ -58,6 +65,7 @@ window.PROJECTS = [
   },
   {
     slug: "orbita",
+    tag: "Cada iPhone em movimento.",
     name: "Órbita",
     kind: "Vitrine de produto · Tecnologia",
     description: "Vitrine da linha iPhone 17 que apresenta cada aparelho em movimento, do jeito que a Apple faz.",
@@ -67,11 +75,22 @@ window.PROJECTS = [
   },
   {
     slug: "nebula",
+    tag: "Um orbe 3D sem nenhum framework.",
     name: "Nébula",
     kind: "Estúdio digital · Interativo",
     description: "Estúdio fictício de experiências digitais com um orbe 3D interativo, sem framework: só HTML, CSS e JavaScript.",
     stack: ["three.js", "GSAP", "Lenis"],
     live: "https://nebulaproject-nu.vercel.app",
     repo: "https://github.com/gabrielnovaesdev/Nebula",
+  },
+  {
+    slug: "oliverstore",
+    tag: "A live de Natal começa no site.",
+    name: "Oliver Store",
+    kind: "Página de evento · Varejo",
+    description: "Landing da Mega Live de Natal da Oliver Store, loja de iPhones no Rio, com contagem regressiva, um iPhone 3D para girar na mão e a entrada no Grupo VIP.",
+    stack: ["React", "Vite", "WebGL"],
+    live: "https://oliverstorerj.vercel.app/",
+    repo: null,
   },
 ];
