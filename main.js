@@ -1089,26 +1089,36 @@ function work() {
   const vh = () => window.innerHeight;
   const padTop = () => parseFloat(getComputedStyle(section).paddingTop) || 0;
   // 80vh de rolagem por troca: cada movimento tem espaço para ser visto quadro a quadro
-  if (!reduced) section.style.height = `${steps * 80 + 175}vh`;
+  // (+60vh do trecho em que o arco sobe por cima do hero; +HOLD de pausa no fim, com o último projeto parado,
+  // antes de a próxima seção começar a subir: a saída só vem se a pessoa rolar de novo)
+  const HOLD = 0.7;
+  if (!reduced) section.style.height = `${steps * 80 + 235 + HOLD * 100}vh`;
   // Um projeto só: não há troca, só a entrada e a saída (sem linha do tempo, que dividiria por zero)
   const single = steps === 0;
 
-  // Uma posição contínua (0 = primeiro projeto no foco, steps = último) desenha tudo:
-  // o trilho corre para a esquerda e cada ficha gira, afunda e se afasta conforme a distância até o foco
+  // Uma posição contínua (0 = primeiro projeto no foco, steps = último) move o trilho direto.
+  // As fichas não seguem a posição na hora: cada uma tem uma mola própria (um pouco frouxa), então
+  // chegam girando como uma porta, passam um pouco do ponto e assentam com um leve balanço; ao sair,
+  // giram para o outro lado e afundam. A velocidade da rolagem inclina as fichas (inércia), e tudo
+  // continua se acomodando por um instante depois que a rolagem para. Nenhuma ficha fica transparente.
   const state = { p: 0 };
   const setTrack = gsap.quickSetter(track, "x", "px");
   const setBall = gsap.quickSetter(ball, "x", "px");
   const setLeft = gsap.quickSetter(left, "x", "px");
   const setRoll = gsap.quickSetter(ballSvg, "rotation", "deg");
   const cardSet = cards.map((c) => ({
-    x: gsap.quickSetter(c, "x", "px"), y: gsap.quickSetter(c, "y", "px"),
-    r: gsap.quickSetter(c, "rotation", "deg"), s: gsap.quickSetter(c, "scale"), o: gsap.quickSetter(c, "opacity"),
+    y: gsap.quickSetter(c, "y", "px"), r: gsap.quickSetter(c, "rotation", "deg"),
+    ry: gsap.quickSetter(c, "rotationY", "deg"), s: gsap.quickSetter(c, "scale"),
   }));
-  const zoomSet = zooms.map((z) => gsap.quickSetter(z, "scale"));
+  const zoomSet = zooms.map((z) => ({ s: gsap.quickSetter(z, "scale"), x: gsap.quickSetter(z, "xPercent") }));
   const ghostSet = ghosts.map((g) => gsap.quickSetter(g, "x", "px"));
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  gsap.set(cards, { transformOrigin: "50% 70%" });
-  const render = () => {
+  gsap.set(cards, { transformOrigin: "50% 60%", transformPerspective: 1400 });
+  // Mola de cada ficha: posição exibida (dd) e velocidade dela
+  const springs = cards.map((_, i) => ({ dd: i, vel: 0 }));
+  let lastP = 0, speed = 0;
+  const K = 140, C = 10; // rigidez e amortecimento: passa um pouco do ponto e assenta
+  const render = (dt = 0) => {
     const p = state.p;
     const shift = p * geo.gap;
     setTrack(-shift);
@@ -1118,19 +1128,40 @@ function work() {
     // No tablet em pé o título fica em cima e só as fichas andam
     setLeft(geo.stacked ? shift : 0);
     setRuler(p);
+    const vh = window.innerHeight;
+    if (dt > 0) {
+      speed += ((p - lastP) / dt - speed) * Math.min(1, dt * 8);
+      lastP = p;
+    }
+    const lean = clamp(-speed * 2.6, -7, 7);
     cards.forEach((c, i) => {
       const d = i - p;
-      const a = Math.min(Math.abs(d), 1.6);
+      const sp = springs[i];
+      if (reduced || dt === 0) { sp.dd = d; sp.vel = 0; }
+      else {
+        // Passos curtos para a mola não explodir num quadro lento
+        let t = Math.min(dt, 0.05);
+        while (t > 0) {
+          const h = Math.min(t, 1 / 120);
+          sp.vel += (K * (d - sp.dd) - C * sp.vel) * h;
+          sp.dd += sp.vel * h;
+          t -= h;
+        }
+      }
       const set = cardSet[i];
       if (reduced) { set.r(tiltOf(i)); return; }
-      // Na chegada a ficha vem levantada e girada; na saída cai um pouco e gira para o outro lado
-      set.r(tiltOf(i) + clamp(d, -1.6, 1.6) * 7);
-      set.y(a * a * window.innerHeight * 0.035);
-      set.x(-d * geo.gap * 0.08);
-      set.s(1 - Math.min(a, 1) * 0.07);
-      // Fora do foco a ficha recua um pouco: a da frente é a que manda
-      set.o(1 - Math.min(a, 1) * 0.4);
-      zoomSet[i](1 + Math.min(a, 1) * 0.16);
+      const q = clamp(sp.dd, -1.8, 1.8);
+      const a = Math.abs(q);
+      const near = Math.max(0, 1 - Math.abs(d)); // 1 no foco, 0 a um passo
+      // Chegando (q > 0): vem de lado como uma porta abrindo e um pouco levantada.
+      // Saindo (q < 0): gira para o outro lado e afunda, como se caísse da mesa.
+      set.ry(-q * 24);
+      set.r(tiltOf(i) + q * (q > 0 ? 8 : 6) + lean * (0.4 + 0.6 * near));
+      set.y(q > 0 ? -q * vh * 0.035 + a * a * vh * 0.02 : a * a * vh * 0.05);
+      set.s(1 - Math.min(a, 1) * 0.08);
+      // A imagem dentro da ficha desliza um pouco ao contrário: parece uma janela, não um adesivo
+      zoomSet[i].s(1.04 + Math.min(a, 1) * 0.16);
+      zoomSet[i].x(clamp(q, -1, 1) * 6);
       // O número fantasma anda mais devagar que a ficha: dá profundidade ao trilho
       ghostSet[i](d * geo.gap * 0.22);
     });
@@ -1140,17 +1171,26 @@ function work() {
     scrollTrigger: {
       trigger: section,
       start: () => `top+=${Math.round(padTop() + vh() * 0.12)} top`,
-      end: () => `bottom-=${Math.round(vh() * 0.6)} bottom`,
+      end: () => `bottom-=${Math.round(vh() * (0.6 + (reduced ? 0 : HOLD)))} bottom`,
       invalidateOnRefresh: true,
-      scrub: reduced ? true : 0.7,
-      ...(reduced || single ? {} : { snap: { snapTo: 1 / steps, delay: 0.08, duration: { min: 0.35, max: 0.9 }, ease: "power2.inOut" } }),
+      // Rolagem livre: sem encaixe, a pessoa para onde quiser
+      scrub: reduced ? true : 0.6,
     },
   });
   const st = tl.scrollTrigger;
-  // Cada troca tem duração 1 na linha do tempo; o movimento é linear e o scrub/encaixe dão a suavidade
-  tl.to(state, { p: single ? 0 : steps, duration: single ? 1 : steps, ease: "none", onUpdate: render }, 0);
+  tl.to(state, { p: single ? 0 : steps, duration: single ? 1 : steps, ease: "none" }, 0);
   render();
-  ScrollTrigger.addEventListener("refresh", render);
+  // As molas rodam a cada quadro só com a seção na tela
+  let tickOn = false;
+  const tick = (_t, deltaMs) => render(deltaMs / 1000);
+  ScrollTrigger.create({
+    trigger: section, start: "top bottom", end: "bottom top",
+    onToggle: (self) => {
+      if (self.isActive && !tickOn && !reduced) { lastP = state.p; gsap.ticker.add(tick); tickOn = true; }
+      if (!self.isActive && tickOn) { gsap.ticker.remove(tick); tickOn = false; }
+    },
+  });
+  ScrollTrigger.addEventListener("refresh", () => render());
 
   const onProgress = () => {
     pos = single ? 0 : state.p;
@@ -1185,16 +1225,20 @@ function work() {
     .fromTo(ball, { y: () => -vh() * 0.22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.75, ease: "bounce.out" }, 0.2)
     .fromTo(dash, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power2.inOut" }, 0.3);
 
-  // Entrada: a própria seção sobe com o topo arredondado, levando o título junto, e a curva se desfaz
-  // até a borda ficar reta quando o painel encosta no topo. Enquanto isso, a parede do hero desfoca,
-  // recua e escurece um pouco mais a cada trecho de rolagem. O scrub com atraso dá inércia.
-  gsap.timeline({ scrollTrigger: { trigger: section, start: "top bottom", end: "top top", scrub: 0.6, invalidateOnRefresh: true } })
-    .fromTo(sticky,
-      { clipPath: "inset(0% 0% 0% 0% round 50% 50% 0% 0% / 16vh 16vh 0vh 0vh)" },
-      { clipPath: "inset(0% 0% 0% 0% round 0% 0% 0% 0% / 0vh 0vh 0vh 0vh)", ease: "power2.in", duration: 1 }, 0)
-    .fromTo(".hero__wall-sticky",
-      { filter: "blur(0px)", scale: 1, opacity: 1 },
-      { filter: "blur(18px)", scale: 0.92, opacity: 0.4, ease: "power1.in", duration: 1, transformOrigin: "50% 0%" }, 0);
+  // Entrada: a mesma da seção "Por que trabalhar comigo". O arco na cor do painel sobe 70% da própria
+  // altura enquanto a curva se abre, a faixa de baixo preenche o vão, e o hero recua, escurece e desfoca
+  // (a parede de projetos e o quadro com o rosto), um pouco mais a cada trecho de rolagem.
+  const workArc = { trigger: section, start: "top bottom", end: () => `top+=${Math.round(window.innerHeight * 1.08)} bottom`, scrub: true, invalidateOnRefresh: true };
+  gsap.to(".work__arc", { yPercent: -70, ease: "none", scrollTrigger: workArc });
+  gsap.to(".work__fill", { scaleY: 1, ease: "none", scrollTrigger: workArc });
+  gsap.fromTo(".work__arc", { clipPath: "ellipse(150% 100% at 50% 100%)" }, {
+    clipPath: "ellipse(60% 100% at 50% 100%)",
+    ease: "power2.out",
+    scrollTrigger: workArc,
+  });
+  const dimHero = { trigger: section, start: "top bottom", end: "top 40%", scrub: true };
+  gsap.fromTo(".hero__wall-sticky", { scale: 1 }, { scale: 0.92, ease: "power1.in", scrollTrigger: dimHero });
+  gsap.fromTo([".hero__wall-sticky", ".hero__stage"], { filter: "blur(0px) brightness(1)" }, { filter: "blur(16px) brightness(0.45)", ease: "power1.in", scrollTrigger: dimHero });
 
   // Saída: a próxima seção sobe em arco preto (o mesmo da entrada, ao contrário)
   // enquanto o painel carmim recua e escurece, como o hero faz ao encolher

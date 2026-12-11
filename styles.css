@@ -436,9 +436,40 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
   --display: Anton, "Host Grotesk", Impact, "Arial Narrow", sans-serif;
   --n: 8;
   position: relative;
+  z-index: 3;
   width: 100vw;
   height: 760vh;
+  /* Igual à seção "Por que": a seção sobe 60vh por cima do hero; nesse trecho só aparece o arco */
+  margin-top: -60vh;
+  padding-top: 60vh;
   color: var(--paper);
+}
+/* Arco na cor do painel: sobe 70% da própria altura enquanto a curva se abre (mesmos valores do .why__arc) */
+.work__arc,
+.work__fill {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background-color: var(--felt);
+  background-image: var(--felt-tex);
+  background-size: 260px 260px, 100vw 100%;
+}
+.work__arc {
+  top: 0;
+  z-index: 2;
+  /* 8px a mais embaixo: a base do arco sempre cobre a faixa abaixo, sem emenda visível */
+  height: calc(60vh + 8px);
+  clip-path: ellipse(150% 100% at 50% 100%);
+  will-change: clip-path, transform;
+}
+/* Preenche o vão entre o arco que sobe e o começo do painel */
+.work__fill {
+  z-index: 2;
+  top: calc(60vh + 2px - (60vh + 8px) * 0.7);
+  height: calc((60vh + 8px) * 0.7);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  will-change: transform;
 }
 .work__sticky {
   position: sticky;
@@ -1441,7 +1472,7 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 /* Projetos no celular: mesma ficha e mesma régua, sem prender a tela. Os cartões deslizam para o lado
    (rolagem nativa com encaixe) e a régua acompanha o deslize */
 .is-flat .work { height: auto !important; padding: 0; margin-top: -1.75rem; z-index: 3; }
-.is-flat .work__lane, .is-flat .work__ghost { display: none; }
+.is-flat .work__lane, .is-flat .work__ghost, .is-flat .work__arc, .is-flat .work__fill { display: none; }
 .is-flat .work__sticky { position: relative; height: auto; padding: 3.25rem 0 2.5rem; border-radius: 1.75rem 1.75rem 0 0; }
 .is-flat .work__track { position: relative; inset: auto; will-change: auto; }
 .is-flat .work__left { position: relative; left: auto; padding: 0 5vw; }
