@@ -1185,18 +1185,16 @@ function work() {
     .fromTo(ball, { y: () => -vh() * 0.22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.75, ease: "bounce.out" }, 0.2)
     .fromTo(dash, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power2.inOut" }, 0.3);
 
-  // Entrada: o painel preto sobe sobre a parede do hero como uma onda. A borda nasce em cúpula,
-  // avança um pouco torta (o pico corre da esquerda para o centro) e assenta reta ao chegar, emendando
-  // no painel. Por baixo, a parede recua e escurece; o grão do painel corre junto, então nada parece
-  // uma imagem colada. O scrub com atraso dá inércia: o movimento continua um instante depois do dedo.
-  const arcEnd = () => `top+=${Math.round(window.innerHeight * 1.08)} bottom`;
-  const arcST = { trigger: "#projetos", start: "top bottom", end: arcEnd, scrub: 0.9, invalidateOnRefresh: true };
-  gsap.timeline({ scrollTrigger: arcST })
-    .fromTo(".circle-clip", { yPercent: 0 }, { yPercent: () => (window.innerWidth > 1024 ? -70 : -50), ease: "power1.inOut", duration: 1 }, 0)
-    .fromTo(".work__arc", { clipPath: "ellipse(56% 100% at 40% 100%)" }, { clipPath: "ellipse(64% 100% at 52% 100%)", ease: "sine.inOut", duration: 0.55 }, 0)
-    .to(".work__arc", { clipPath: "ellipse(170% 100% at 50% 100%)", ease: "power3.inOut", duration: 0.45 }, 0.55)
-    .fromTo(".work__arc", { backgroundPosition: "0px 0px, 0% 0%" }, { backgroundPosition: "0px -140px, 0% 0%", ease: "none", duration: 1 }, 0)
-    .fromTo(".hero__wall-sticky", { scale: 1, yPercent: 0, opacity: 1 }, { scale: 0.9, yPercent: -5, opacity: 0.3, ease: "power2.in", duration: 1, transformOrigin: "50% 0%" }, 0);
+  // Entrada: a própria seção sobe com o topo arredondado, levando o título junto, e a curva se desfaz
+  // até a borda ficar reta quando o painel encosta no topo. Enquanto isso, a parede do hero desfoca,
+  // recua e escurece um pouco mais a cada trecho de rolagem. O scrub com atraso dá inércia.
+  gsap.timeline({ scrollTrigger: { trigger: section, start: "top bottom", end: "top top", scrub: 0.6, invalidateOnRefresh: true } })
+    .fromTo(sticky,
+      { clipPath: "inset(0% 0% 0% 0% round 50% 50% 0% 0% / 16vh 16vh 0vh 0vh)" },
+      { clipPath: "inset(0% 0% 0% 0% round 0% 0% 0% 0% / 0vh 0vh 0vh 0vh)", ease: "power2.in", duration: 1 }, 0)
+    .fromTo(".hero__wall-sticky",
+      { filter: "blur(0px)", scale: 1, opacity: 1 },
+      { filter: "blur(18px)", scale: 0.92, opacity: 0.4, ease: "power1.in", duration: 1, transformOrigin: "50% 0%" }, 0);
 
   // Saída: a próxima seção sobe em arco preto (o mesmo da entrada, ao contrário)
   // enquanto o painel carmim recua e escurece, como o hero faz ao encolher

@@ -430,39 +430,15 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 .work {
   /* Mesmo preto do resto do site, com um fio do vinho do hero à esquerda e grão fino */
   --felt: #070707;
-  --felt-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), linear-gradient(90deg, #1c0a0d 0%, #110809 30%, #070707 62%);
-  --speck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .03 0 0 0 0 .03 0 0 0 0 .03 0 0 0 16 -10.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --felt-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .2 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"), linear-gradient(90deg, #1c0a0d 0%, #110809 30%, #070707 62%);
+  --speck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .03 0 0 0 0 .03 0 0 0 0 .03 0 0 0 16 -12.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --display: Anton, "Host Grotesk", Impact, "Arial Narrow", sans-serif;
   --n: 8;
   position: relative;
   width: 100vw;
   height: 760vh;
-  /* O arco (50vh) sobe 70% e termina a 15vh do topo da seção; o painel começa logo abaixo dele */
-  padding-top: min(8vw, 13vh);
   color: var(--paper);
-}
-.work__arc {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 100%;
-  height: 50vh;
-  background-color: var(--felt);
-  background-image: var(--felt-tex);
-  background-size: 260px 260px, 100% 100%;
-  will-change: clip-path, transform;
-  clip-path: ellipse(56% 100% at 40% 100%);
-}
-/* O mesmo grão de pontinhos do painel: sem ele o arco virava uma faixa lisa e a emenda aparecia */
-.work__arc::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--speck);
-  background-size: 220px 220px;
-  pointer-events: none;
 }
 .work__sticky {
   position: sticky;
@@ -1465,7 +1441,7 @@ html.lg-refract :is(.btn--glass, .social, .channel, .round-btn, .faq__icon, .ser
 /* Projetos no celular: mesma ficha e mesma régua, sem prender a tela. Os cartões deslizam para o lado
    (rolagem nativa com encaixe) e a régua acompanha o deslize */
 .is-flat .work { height: auto !important; padding: 0; margin-top: -1.75rem; z-index: 3; }
-.is-flat .work__arc, .is-flat .work__lane, .is-flat .work__ghost { display: none; }
+.is-flat .work__lane, .is-flat .work__ghost { display: none; }
 .is-flat .work__sticky { position: relative; height: auto; padding: 3.25rem 0 2.5rem; border-radius: 1.75rem 1.75rem 0 0; }
 .is-flat .work__track { position: relative; inset: auto; will-change: auto; }
 .is-flat .work__left { position: relative; left: auto; padding: 0 5vw; }
