@@ -1,20 +1,13 @@
-# Tooling / local only
-.claude/
-.claude-flow/
-.swarm/
 node_modules/
+dist/
 .DS_Store
 Thumbs.db
+*.blend1
+.claude/
+__pycache__/
 
-# Material de referência para gerar vídeos (não vai para o site)
-referencias-flow/
-
-# Ferramentas locais (não fazem parte do projeto)
-.agents/
-.impeccable/
-CLAUDE.md
-AGENTS.md
-.mcp.json
-
-# Evidência do clone (reanimate)
-.reanimate/
+# Material local: Blender, versões anteriores, evidências e relatórios internos
+arquivos-editaveis/
+evidencias/
+RELATORIO.md
+remediation-plan.md

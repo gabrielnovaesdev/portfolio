@@ -1,0 +1,74 @@
+/* ---------- Palco: a sala muda de cor conforme o projeto em cena ---------- */
+.trilho { position:relative; color:#fff; --foco:#fff; }
+/* Fundo da página inteira. A cor lisa com luz aparece na primeira pintura e fica quando não há placa de vídeo; o desenho vivo (src/cena/fundo.js) acende por cima. */
+.fundo { --sala:var(--casa); position:fixed; z-index:-1; inset:0; height:100lvh; overflow:hidden; pointer-events:none; background:var(--sala); transition:background-color var(--t-cena) cubic-bezier(.4,0,.2,1); } .fundo.fora { visibility:hidden; }
+.fundo::before,.fundo::after { content:''; position:absolute; } .fundo::before { inset:-30%; background:radial-gradient(38% 46% at 62% 44%,rgb(255 255 255 / .26),rgb(255 255 255 / .10) 48%,transparent 100%); } .fundo::after { inset:0; background:linear-gradient(100deg,rgb(0 0 0 / .34),transparent 46%),linear-gradient(transparent 55%,rgb(0 0 0 / .34)); }
+.fundo canvas { position:absolute; z-index:1; inset:0; width:100%; height:100%; opacity:0; transition:opacity 1.1s linear; } .fundo canvas.on { opacity:1; }
+html:not(.cena) .fundo::before { background:radial-gradient(56% 34% at 50% 60%,rgb(255 255 255 / .26),rgb(255 255 255 / .08) 52%,transparent 100%); }
+.tela { display:block; border-radius:clamp(8px,1vw,14px); }
+.tela__m { position:relative; display:block; aspect-ratio:16/10; border-radius:inherit; overflow:hidden; background:var(--cor); box-shadow:0 0 0 1px rgb(255 255 255 / .10),0 24px 50px -18px rgb(0 0 0 / .55); }
+.tela__m img,.tela__m video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.tela__m video { opacity:0; transition:opacity 320ms var(--sai); } .tela__m video.on { opacity:1; }
+.celular { border-radius:clamp(14px,1.500vw,24px); border:clamp(3px,.32vw,5px) solid #0d0e12; background:#0d0e12; box-shadow:0 0 0 1px rgb(255 255 255 / .16),0 26px 50px -16px rgb(0 0 0 / .6); }
+.retrato { position:absolute; aspect-ratio:1120/880; pointer-events:none; } .retrato img,.retrato canvas { position:absolute; inset:0; width:100%; height:100%; } .retrato img { max-width:none; }
+.retrato.vivo img { visibility:hidden; }
+.cena-agora { display:flex; align-items:center; gap:8px; font-size:.95rem; } .cena-agora p { opacity:.9; } .cena-agora b { font-weight:600; }
+.abre__t p { max-width:34ch; margin:1.1em 0 1.7em; font-size:clamp(1.0625rem,1rem + .3vw,1.25rem); line-height:1.48; }
+.cliente h3 { font-size:var(--t2); font-weight:450; letter-spacing:-.026em; line-height:1.08; } .cliente .fino { color:inherit; opacity:.86; margin-top:.7em; } .cliente__d { margin:.7em 0 1.5em; max-width:36ch; }
+
+/* A abertura não depende do JavaScript: retrato e texto já nascem no lugar certo; telas e clientes, que ele posiciona, só aparecem depois.
+   O texto não anima na primeira pintura: uma camada a mais ali atrasava a página inteira em 0,25 s. */
+.cena:not(.pronto) :is(.clientes,.tela) { visibility:hidden; }
+
+/* Cena presa: computador */
+.cena .trilho { height:515vh; }
+.cena .palco { position:sticky; top:0; height:100vh; overflow:clip; isolation:isolate; }
+.cena .abre,.cena .clientes { position:absolute; inset:0; pointer-events:none; } .cena .palco :is(a,button) { pointer-events:auto; }
+.cena .abre__telas { display:contents; }
+.cena .tela { position:absolute; left:0; top:0; width:var(--tw,800px); z-index:3; will-change:transform; } .cena .tela--fundo { z-index:1; width:var(--tf,320px); } .cena .tela--fundo[data-abrir=jefinho] { display:none; }
+.cena .cliente .celular { position:absolute; left:0; top:0; z-index:4; width:var(--tc,170px); height:auto; will-change:transform; }
+.cena .palco .retrato { z-index:2; left:calc(68.5% - 82vh*1120/880/2); bottom:-1px; height:82vh; will-change:transform; }
+.cena .abre__t { position:absolute; z-index:5; left:var(--m); top:50%; width:min(40vw,640px); transform:translateY(-46%); } .cena .abre__t > * { will-change:transform; }
+.cena .cena-agora { position:absolute; z-index:5; left:calc(var(--m) - 10px); bottom:26px; }
+.cena .clientes > h2 { position:absolute; z-index:5; left:var(--m); top:104px; width:27vw; font-size:var(--t3); line-height:1.25; letter-spacing:-.012em; font-weight:500; }
+.cena .cliente__t { position:absolute; z-index:5; left:var(--m); top:50%; width:25vw; transform:translateY(-50%); }
+.cena .cliente:nth-of-type(even) .cliente__t { left:auto; right:var(--m); }
+.cena .cliente__d { max-width:31ch; }
+.cena .escolha { position:absolute; z-index:5; left:var(--m); bottom:30px; display:flex; gap:4px 22px; }
+.escolha button { position:relative; min-height:44px; padding:14px 0 6px; font-size:.95rem; opacity:.7; transition:opacity var(--t-toque) var(--sai); } .escolha button:hover,.escolha .on { opacity:1; }
+.escolha i { position:absolute; inset:6px 0 auto; height:2px; border-radius:2px; background:rgb(255 255 255 / .3); overflow:hidden; } .escolha i::after { content:''; position:absolute; inset:0; background:#fff; transform:scaleX(var(--p,0)); transform-origin:0 0; }
+.longe,.longe * { pointer-events:none !important; }
+@media (max-height:720px) { .cena .clientes > h2 { top:84px; } .cena .escolha { bottom:12px; } .cena .cliente__d { margin-bottom:1em; } }
+
+/* amostra de desenhos para a placa de vídeo (src/cena/ensaio.js) */
+.semente { position:fixed; left:0; bottom:0; width:270px; height:366px; z-index:60; overflow:hidden; contain:strict; opacity:.006; will-change:opacity; pointer-events:none; }
+
+/* Em fluxo: celular, tablet e menos movimento */
+html:not(.cena) .abre { position:relative; min-height:max(100svh,var(--piso,640px)); overflow:clip; isolation:isolate; padding:calc(96px + env(safe-area-inset-top)) var(--m) 0; }
+html:not(.cena) .palco { position:relative; }
+html:not(.cena) .abre__t { position:relative; z-index:4; } html:not(.cena) .abre__t p { margin:.9em 0 1.3em; }
+/* o retrato ocupa o que sobra abaixo dos botões: sem vão entre o texto e a pessoa */
+html:not(.cena) .palco .retrato { z-index:2; left:50%; bottom:-1px; height:min(max(100svh,var(--piso,640px)) - var(--texto,364px),132vw); transform:translateX(-50%); }
+html:not(.cena) .abre .tela { position:absolute; z-index:1; width:40vw; max-width:300px; }
+html:not(.cena) .abre .tela:nth-child(1) { right:-11vw; bottom:39svh; } html:not(.cena) .abre .tela:nth-child(2) { left:-13vw; bottom:33svh; } html:not(.cena) .abre .tela:nth-child(3) { right:-15vw; bottom:21svh; } html:not(.cena) .abre .tela:nth-child(4) { left:-18vw; bottom:16svh; }
+html:not(.cena) .cena-agora { position:absolute; z-index:5; left:calc(var(--m) - 10px); right:var(--m); bottom:calc(12px + env(safe-area-inset-bottom)); }
+html:not(.cena) .cena-agora p { background:rgb(14 14 18 / .74); padding:5px 12px; border-radius:10px; opacity:1; } html:not(.cena) .cena-agora .ib { background:rgb(14 14 18 / .74); }
+html:not(.cena) .clientes > h2 { padding:72px var(--m) 40px; }
+html:not(.cena) .cliente { position:relative; padding:clamp(40px,9vw,96px) var(--m) clamp(48px,10vw,104px); }
+html:not(.cena) .cliente .tela { width:100%; } html:not(.cena) .cliente .celular { position:relative; z-index:2; width:min(31vw,210px); height:auto; margin:-24vw 0 0 auto; right:4vw; }
+html:not(.cena) .cliente__t { margin-top:clamp(-150px,-19vw,-60px); padding-right:0; } html:not(.cena) .cliente__t h3,html:not(.cena) .cliente__t .fino { max-width:48vw; }
+html:not(.cena) .escolha { display:none; }
+@media (min-width:700px) {
+  html:not(.cena) .palco .retrato { --texto:392px; height:min(max(100svh,var(--piso,640px)) - var(--texto),92vw); } html:not(.cena) .abre__t { max-width:640px; } html:not(.cena) .abre .tela { width:30vw; }
+  html:not(.cena) .cliente { display:grid; grid-template-columns:1fr 1.7fr; gap:0 48px; align-items:center; } html:not(.cena) .cliente .tela { grid-area:1/2; } html:not(.cena) .cliente .celular { grid-area:1/2; align-self:end; justify-self:start; width:14vw; margin:0 0 -40px -28px; right:0; }
+  html:not(.cena) .cliente__t { grid-area:1/1; margin:0; } html:not(.cena) .cliente__t h3,html:not(.cena) .cliente__t .fino { max-width:none; }
+}
+@media (min-width:1000px) { html:not(.cena) .abre .tela { width:20vw; } html:not(.cena) .abre .tela:nth-child(1) { right:3vw; bottom:44svh; } html:not(.cena) .abre .tela:nth-child(2) { left:3vw; bottom:24svh; } html:not(.cena) .abre .tela:nth-child(3) { right:9vw; bottom:14svh; } html:not(.cena) .abre .tela:nth-child(4) { display:none; } }
+/* celular deitado e janela baixa (notebook com zoom de 150%): texto de um lado, retrato do outro */
+@media (max-width:374px) { html:not(.cena) .palco { --texto:366px; --piso:600px; } html:not(.cena) .abre { padding-top:80px; } html:not(.cena) .abre h1 { font-size:2rem; } html:not(.cena) .abre__t p { font-size:1rem; margin:.7em 0 1em; } html:not(.cena) .abre .acoes { gap:4px 20px; } html:not(.cena) .abre .tela:nth-child(1) { bottom:26svh; } html:not(.cena) .abre .tela:nth-child(2) { bottom:22svh; } html:not(.cena) .abre .tela:nth-child(3) { bottom:10svh; } html:not(.cena) .abre .tela:nth-child(4) { bottom:7svh; } }
+@media (max-height:719px) and (min-aspect-ratio:5/4) {
+  html:not(.cena) .abre { min-height:max(100svh,370px); height:auto; } html:not(.cena) .abre { padding-top:78px; padding-bottom:70px; }
+  html:not(.cena) .abre__t { max-width:50vw; } html:not(.cena) .abre h1 { font-size:clamp(2.1rem,4vw,3.4rem); } html:not(.cena) .palco .retrato { left:74%; height:88svh; } html:not(.cena) .abre .tela { display:none; }
+}
+/* sombras grandes custam caro em telas densas: no fluxo do celular fica só o fio de luz */
+@media (max-width:999px) { .tela__m { box-shadow:0 0 0 1px rgb(255 255 255 / .10); } .celular { border:0; background:none; box-shadow:0 0 0 3.5px #0d0e12,0 0 0 4.5px rgb(255 255 255 / .2); } }

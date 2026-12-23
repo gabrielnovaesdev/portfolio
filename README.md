@@ -1,136 +1,69 @@
-<div align="center">
+# Portfólio de Gabriel Novaes
 
-<img src=".github/readme/banner.svg" alt="Portfólio de Gabriel Novaes: Developer & AI" width="100%">
+Redesenho completo do portfólio, em português, inglês e espanhol. A versão anterior está no histórico desta branch e na `main`.
 
-<br>
-
-<p>Meu portfólio em uma página: <b>design, código e movimento</b>. Vídeo em loop no topo, projetos em vídeo que sobem um sobre o outro e o site inteiro em três idiomas.</p>
-
-<a href="https://gabrielnovaesdev.github.io/portfolio/"><img src="https://img.shields.io/badge/ver_ao_vivo-gabrielnovaesdev.github.io/portfolio-e0141e?style=for-the-badge&labelColor=0b0b0c" alt="Ver o site ao vivo"></a>
-
-<img src="https://img.shields.io/badge/HTML5-1a1a1c?style=for-the-badge&logo=html5&logoColor=e0141e" alt="HTML5">
-<img src="https://img.shields.io/badge/CSS3-1a1a1c?style=for-the-badge&logo=css&logoColor=e0141e" alt="CSS3">
-<img src="https://img.shields.io/badge/GSAP-3.13-1a1a1c?style=for-the-badge&labelColor=0b0b0c&logo=greensock&logoColor=e0141e" alt="GSAP 3.13">
-<img src="https://img.shields.io/badge/Lenis-1.1-1a1a1c?style=for-the-badge&labelColor=0b0b0c" alt="Lenis 1.1">
-<img src="https://img.shields.io/badge/Sem_build-1a1a1c?style=for-the-badge" alt="Sem build">
-
-<br>
-
-<sub>
-
-**[Sobre](#-sobre)** &nbsp;·&nbsp; **[Projetos](#-projetos)** &nbsp;·&nbsp; **[Seções](#-seções)** &nbsp;·&nbsp; **[Rodando localmente](#-rodando-localmente)** &nbsp;·&nbsp; **[Adicionar um projeto](#-adicionar-um-projeto)** &nbsp;·&nbsp; **[Estrutura](#-estrutura)**
-
-</sub>
-
-</div>
-
-<br>
-
-<a href="https://gabrielnovaesdev.github.io/portfolio/"><img src=".github/readme/preview.webp" alt="Topo do portfólio: Transformo ideias em experiências inesquecíveis, com o retrato do Gabriel sobre fundo vermelho" width="100%"></a>
-
-<br>
-
-## ◆ Sobre
-
-Meu portfólio em uma página, em preto, branco e vermelho. O topo traz um **vídeo em loop com fundo transparente**, que encolhe ao rolar e revela uma parede com os projetos atrás. Logo abaixo, cada **projeto aparece em vídeo** e vai subindo por cima do anterior conforme a rolagem. As seções se ligam por **transições em arco**.
-
-Feito com HTML, CSS e JavaScript puros, sem build e sem framework. **GSAP** (ScrollTrigger e SplitText) cuida das animações, e o **Lenis** da rolagem suave.
-
-O site está em **português, inglês e espanhol**: o idioma vem do navegador, de `?lang=pt|en|es` na URL ou da escolha no cabeçalho, que fica salva.
-
-No celular e no tablet o site não roda vídeo nenhum: o topo mostra a foto e os projetos mostram os pôsteres. No celular não há tela de entrada nem animação de rolagem: o conteúdo aparece na primeira pintura, o reel fica de fora e os projetos usam imagens leves (`<slug>-sm.webp`). Ele também respeita a preferência de sistema por menos movimento (`prefers-reduced-motion`): as animações viram transições simples e o topo mostra a foto.
-
-## ◆ Projetos
-
-Os projetos aparecem na ordem de `projects.js`. Cada um tem uma prévia em vídeo de 12,5 s a 30 fps, gravada do site no ar, e uma capa.
-
-| Projeto | O que é | Stack |
-| --- | --- | --- |
-| [HubClass](https://hubclasss.vercel.app/) | Landing da Black Friday da Hub Academy, plataforma de cursos do mercado mobile | Vite, GSAP, ScrollTrigger |
-| [Rosazul](https://siterosazul.vercel.app/) | Site da clínica multidisciplinar e escola inclusiva em Vila Isabel | GSAP, SplitText, Supabase |
-| [Pizzaria Cinthya](https://pizzaria-cinthya.vercel.app/) | Landing do rodízio de massas em Nova Iguaçu, desde 1990 | HTML, CSS, JavaScript |
-| [BMW M3](https://github.com/gabrielnovaesdev/BMW-Landingpage) | Volta pela BMW M3 Competition guiada pela rolagem | GSAP, ScrollTrigger, vídeo H.264 |
-| [Monólito](https://github.com/gabrielnovaesdev/monolito) | Estúdio de arquitetura com cena 3D modelada no Blender | three.js, GSAP, Blender |
-| [NovaeStore](https://github.com/gabrielnovaesdev/NovaeStore) | Loja de games com catálogo, carrinho e checkout via Pix | React, TypeScript, Supabase |
-| [Órbita](https://github.com/gabrielnovaesdev/Iphone) | Vitrine da linha iPhone 17 com os aparelhos em movimento | GSAP, Lenis, vídeo WebM |
-| [Nébula](https://github.com/gabrielnovaesdev/Nebula) | Estúdio fictício com orbe 3D interativo | three.js, GSAP, Lenis |
-
-## ◆ Seções
-
-| Seção | O que acontece |
-| --- | --- |
-| Entrada | "Bem-vindo ao portfólio de" e o nome, que voa até o logo enquanto uma cortina em arco revela o site, sempre que a página é carregada |
-| Topo | Vídeo em loop que segue o mouse; passar o mouse no rosto imprime pontos brancos e vermelhos (halftone). Ao rolar, encolhe e revela a parede de projetos |
-| Projetos selecionados | Arco branco sobe, a lista avança com a rolagem e cada vídeo entra por cima do anterior |
-| Por que trabalhar comigo | Arco preto cobre os projetos; linhas vermelhas acendem ao passar o mouse |
-| Do código à entrega | O reel (sem som) começa como um cartão entre as duas frases e se abre até ocupar a tela, sem nada por cima |
-| Serviços | Cartões correm na horizontal; o ativo se enche de branco |
-| Ferramentas | Logos voam em profundidade |
-| Processo | Carrossel com as etapas de um projeto |
-| Perguntas frequentes | Acordeão |
-| Rodapé | Cartão de contato e formulário em modal |
-
-## ◆ Rodando localmente
-
-Não precisa instalar nada. Abra o `index.html` no navegador, ou, se preferir um servidor local:
+## Rodar
 
 ```bash
-python -m http.server 5500   # http://localhost:5500
+npm install
+npm run dev                        # http://127.0.0.1:5180
+npm run build && npm run preview   # http://127.0.0.1:5181, versão final
+npm test                           # testes no Brave, com o preview aberto; o envio do formulário é sempre simulado
 ```
 
-GSAP, ScrollTrigger, SplitText e Lenis vêm de CDN, então é preciso estar online.
+O build sai em `dist/`, só arquivos estáticos com caminhos relativos. Use uma hospedagem com gzip ou brotli.
 
-O formulário de contato envia as mensagens pelo [Web3Forms](https://web3forms.com). Coloque a sua chave de acesso em `WEB3FORMS_KEY`, no começo do `main.js`, e elas chegam no e-mail cadastrado na chave. Enquanto ela estiver vazia, o formulário abre o GitHub.
+**Endereço público.** `canonical`, `og:url`, `og:image` e `twitter:image` usam `SITE_URL`, no topo de `vite.config.js`. O valor atual é a publicação da Vercel, provisória. Com domínio próprio, troque ali ou passe na hora do build. Endereço local é recusado.
 
-## ◆ Adicionar um projeto
-
-1. Coloque o vídeo e a capa em `assets/projects/<slug>.mp4` e `assets/projects/<slug>.jpg`, em 1280×800 (16:10)
-   e gere a versão leve do celular: `ffmpeg -i <slug>.jpg -vf scale=720:-2 -c:v libwebp -q:v 72 <slug>-sm.webp`
-2. Acrescente um objeto em `projects.js`:
-
-```js
-{
-  slug: "meu-projeto",
-  name: "Meu projeto",
-  kind: "Landing page · Segmento",
-  description: "Uma frase sobre o que é.",
-  stack: ["HTML", "CSS"],
-  live: "https://...",      // ou null
-  repo: "https://github.com/gabrielnovaesdev/...",  // ou null se for privado
-}
+```powershell
+$env:SITE_URL = 'https://seu-dominio.com/'; npm run build
 ```
 
-3. Em `i18n.js`, acrescente o tipo do projeto em inglês e espanhol em `kinds` (pela `slug`). Sem isso, aparece o tipo em português.
+## A ideia
 
-A lista e a altura da seção de projetos se ajustam sozinhas à quantidade de itens.
+Um só fundo vivo, em WebGL, atrás da página inteira. Topo, "Por que trabalhar comigo" e contato são aberturas para ele; as outras seções são folhas opacas que passam por cima. A cor, a luz e as dobras mudam conforme o projeto em cena.
 
-## ◆ Estrutura
+1. **Topo e clientes:** a tela da HubClass sai do topo e abre a sequência com Rosazul, Pizzaria Cinthya e Jefinho do Corte.
+2. **Mais projetos:** cinco autorais, em leque.
+3. **Serviços:** seis demonstrações que funcionam. Loja, painel e atendimento são o mesmo negócio fictício: o pedido feito na loja aparece no painel, e o atendimento responde com o andamento.
+4. **Reel:** a entrada pelos óculos 3D. Depois o vídeo fica sozinho, com controles.
+5. **Por que trabalhar comigo:** o botão "Pedir orçamento" passa por quatro etapas (escuto, desenho, programo, testo) e no fim é o botão de verdade. Depois, os celulares com sites reais.
+6. **Ferramentas, processo, dúvidas, contato e rodapé.**
+
+## Estrutura
 
 ```text
-├── index.html       Estrutura de todas as seções
-├── styles.css       Cores, tipografia, layout e responsivo
-├── main.js          Animações, rolagem, vídeos, carrossel, FAQ e contato
-├── i18n.js          Textos em português, inglês e espanhol e o seletor de idioma
-├── projects.js      Lista de projetos exibidos
-├── privacidade.html Política de privacidade (formulário de contato e serviços de terceiros)
-└── assets/
-    ├── hero-loop-poster.webp       Primeiro quadro do vídeo: foto do topo (Safari, celular, menos movimento)
-    ├── hero-loop.webm              Vídeo do topo com fundo transparente (VP9 + alfa)
-    ├── reel-720.mp4                Reel da seção "Do código à entrega" (sem áudio)
-    ├── projects/                   Prévia em vídeo e capa de cada projeto
-    └── stack/                      Logos das ferramentas
+index.html, privacidade.html
+src/
+  main.js        ciclo único de animação, rolagem, navegação e tema
+  env.js         capacidades do aparelho e matemática de movimento (molas)
+  data.js        projetos, ferramentas, serviços e contato
+  moldes.js      HTML gerado a partir dos dados
+  i18n/          pt.json, en.json, es.json
+  cena/          fundo (o fundo vivo), retrato (poses com fluxo óptico), palco, leque, reel, oculos, oculos.worker e ensaio (prepara a placa de vídeo com a página parada)
+  ui/            visor, servicos, demos, radio (o 3D), contato, blocos
+  estilo/        base, controles, palco, secoes, demos, janelas, privacidade
+public/fontes/   Google Sans (SIL OFL 1.1), com a licença junto
+tools/           estatico (HTML do build), test, ver (capturas), perf (quadros), entrada (só a travessia dos óculos), sobreposicao (tela sobre texto), rastro (causa de travadas), abertura (saltos de layout), repouso (clientes legíveis ao parar), programas (o que a placa compila e onde), contraste (texto sobre o fundo vivo, medido nos pixels), gravar (grava um site real quadro a quadro), previa (cartão das redes)
 ```
 
-<br>
+Os arquivos do Blender, as versões antigas e as medições (`arquivos-editaveis/`, `evidencias/`, `RELATORIO.md`) ficam fora do repositório.
 
-<div align="center"><sub>Feito por <a href="https://github.com/gabrielnovaesdev">Gabriel Novaes</a></sub></div>
+**Novo projeto:** acrescente em `src/data.js`, escreva os textos nos três JSON de `src/i18n/` e ponha em `public/media/projetos/`: `slug.webp` (1920x1200), `slug-sm.webp` (960), `slug-xs.webp` (520), `slug-2.webp` e `slug-3.webp` (1600x1000), `slug.mp4` (1280x800), `slug-m.mp4` (640) e, se houver, `slug-cel1.webp` a `slug-cel3.webp` (585x1266).
 
-<br>
+## Versões do mesmo site
 
----
+| Situação | O que muda |
+|---|---|
+| Computador (a partir de 1000 px) | Cenas presas à rolagem e óculos 3D |
+| Celular e tablet | Página em fluxo, projetos empilhados, reel direto com controles |
+| Menos movimento | Página em fluxo, retrato parado, nada toca sozinho |
+| Sem WebGL | Foto no lugar do retrato animado; reel direto |
+| Sem JavaScript | Todo o conteúdo em português |
 
-<div align="center">
+## Limites conhecidos
 
-<sub>Feito por <a href="https://github.com/gabrielnovaesdev"><b>Gabriel Novaes</b></a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/gabrielnovaesdev">LinkedIn</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/gb__novaes/">Instagram</a> &nbsp;·&nbsp; <a href="https://gabrielnovaesdev.github.io/portfolio/">Portfólio</a></sub>
-
-</div>
+- NovaeStore aponta para https://novaestore.vercel.app/, que está no ar com a mesma loja das imagens. O repositório responde 404 e ficou sem link.
+- Celular e tablet foram testados por emulação. Safari, aparelho real e leitor de tela não foram testados.
+- A prévia social existe só em português: redes sociais não executam o JavaScript que troca o idioma.
+- O retrato vem de um original de 1120x880 e o reel de 1280x720. Em telas muito grandes, esse é o limite da nitidez.

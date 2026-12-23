@@ -1,392 +1,271 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gabriel Novaes — Developer &amp; AI</title>
-  <meta name="description" content="Portfólio de Gabriel Novaes: sites, lojas virtuais e aplicativos com movimento, da primeira conversa ao site no ar." />
-  <meta name="theme-color" content="#070707" />
-  <meta name="author" content="Gabriel Novaes" />
-  <!-- Compartilhamento. Faltam og:url, og:image e canonical: precisam do domínio definitivo (URL absoluta) -->
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="pt_BR" />
-  <meta property="og:site_name" content="Gabriel Novaes" />
-  <meta property="og:title" content="Gabriel Novaes — Developer &amp; AI" />
-  <meta property="og:description" content="Portfólio de Gabriel Novaes: sites, lojas virtuais e aplicativos com movimento, da primeira conversa ao site no ar." />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Gabriel Novaes — Developer &amp; AI" />
-  <meta name="twitter:description" content="Portfólio de Gabriel Novaes: sites, lojas virtuais e aplicativos com movimento, da primeira conversa ao site no ar." />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gabriel Novaes | Desenvolvedor e web designer</title>
+  <meta name="description" content="Portfólio de Gabriel Novaes: sites, lojas virtuais e aplicativos com movimento, 3D e IA, da primeira conversa ao site no ar.">
+  <meta name="theme-color" content="#b3241a">
+  <meta name="color-scheme" content="light dark">
+  <meta name="author" content="Gabriel Novaes">
+  <link rel="canonical" href="%site%">
+  <meta property="og:url" content="%site%">
+  <meta property="og:image" content="%site%media/previa.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gabriel Novaes, desenvolvedor e web designer, em retrato preto e branco sobre fundo vermelho.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:site_name" content="Gabriel Novaes">
+  <meta property="og:title" content="Gabriel Novaes | Desenvolvedor e web designer">
+  <meta property="og:description" content="Portfólio de Gabriel Novaes: sites, lojas virtuais e aplicativos com movimento, 3D e IA, da primeira conversa ao site no ar.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="%site%media/previa.jpg">
+  <meta name="twitter:title" content="Gabriel Novaes | Desenvolvedor e web designer">
+  <meta name="twitter:description" content="Portfólio de Gabriel Novaes: sites, lojas virtuais e aplicativos com movimento, 3D e IA, da primeira conversa ao site no ar.">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Gabriel Novaes",
-    "jobTitle": "Desenvolvedor",
-    "description": "Cria sites para empresas, páginas de venda, lojas virtuais e aplicativos.",
-    "sameAs": ["https://github.com/gabrielnovaesdev", "https://instagram.com/gb__novaes"]
-  }
+  {"@context":"https://schema.org","@type":"Person","name":"Gabriel Novaes","jobTitle":"Desenvolvedor e web designer","description":"Cria sites para empresas, páginas de venda, lojas virtuais e aplicativos.","sameAs":["https://github.com/gabrielnovaesdev","https://instagram.com/gb__novaes"]}
   </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23E0141E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='17' fill='%23ffffff'%3EG%3C/text%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Fonte carregada sem bloquear a primeira pintura; só os pesos usados (400 e 500) -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Host+Grotesk:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Host+Grotesk:wght@400;500&family=JetBrains+Mono:wght@500;700&display=swap" /></noscript>
-  <link rel="preload" as="image" href="assets/hero-loop-poster.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=88" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <!-- Tema antes da primeira pintura: sem piscar a cor errada -->
+  <script>(function(d,t){try{t=localStorage.getItem('gn-tema')}catch(e){}d.className='js';d.dataset.tema=t==='claro'||t==='escuro'?t:matchMedia('(prefers-color-scheme:dark)').matches?'escuro':'claro';var c=matchMedia('(prefers-reduced-motion:reduce)').matches;if(c)d.classList.add('calmo');else if(d.clientWidth>=1000&&innerHeight>=560&&d.clientWidth/innerHeight>1.2)d.classList.add('cena');
+  addEventListener('error',function(e){if(e.target.tagName==='SCRIPT')d.classList.remove('cena','js')},true)})(document.documentElement)</script>
+  <link rel="preload" as="image" href="/media/retrato.webp" fetchpriority="high" media="(min-width: 700px)">
+  <link rel="preload" as="image" href="/media/retrato-m.webp" fetchpriority="high" media="(max-width: 699px)">
+  <link rel="preload" as="font" type="font/woff2" href="/fontes/google-sans-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="/src/estilo/main.css">
+  <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <!-- Tela de entrada: "Bem-vindo ao portfólio de" e o nome, que voa até o logo do cabeçalho
-       enquanto a cortina sobe em arco e revela o hero. Aparece a cada carregamento; main.js controla tudo. -->
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader__bg"></div>
-    <!-- O retrato do hero desenhado em pontos, no lugar exato da foto: os pontos sobem enquanto a página carrega -->
-    <canvas class="loader__dots" data-loader-dots></canvas>
-    <div class="loader__inner">
-      <p class="loader__hello" data-loader-hello data-i18n="loader.hello">Bem-vindo ao portfólio de</p>
-      <p class="loader__name" data-loader-name><span>GABRIEL</span><span class="logo__muted">NOVAES</span></p>
-    </div>
-  </div>
-  <!-- Filtro do vidro líquido: um mapa de deslocamento empurra o fundo nas bordas do botão, como uma lente.
-       Só o Chrome/Edge aplicam filtro SVG no backdrop-filter; main.js liga a classe lg-refract neles. -->
-  <svg class="sr-only" aria-hidden="true" focusable="false">
-    <filter id="liquid-glass" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
-      <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r'%3E%3Cstop offset='0' stop-color='%23f00'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230f0'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23r)'/%3E%3Crect width='100' height='100' fill='url(%23g)' style='mix-blend-mode:screen'/%3E%3Crect x='16' y='16' width='68' height='68' rx='26' fill='%23808080' filter='url(%23b)'/%3E%3C/svg%3E" />
-      <feDisplacementMap in="SourceGraphic" in2="map" scale="0.12" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
+  <svg class="sprite" aria-hidden="true" width="0" height="0">
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-fora" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-certo" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-tocar" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
+    <symbol id="i-cheia" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z"/></symbol>
+    <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></symbol>
   </svg>
+  <a class="pular" href="#clientes" data-t="skip"></a>
+  <!-- Uma só superfície viva atrás da página inteira. Topo, motivos e contato são aberturas para ela. -->
+  <div class="fundo" data-fundo aria-hidden="true"><canvas></canvas></div>
 
-  <!-- Atalho de teclado: aparece só ao receber foco (Tab) -->
-  <a class="skip" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
-
-  <!-- Cabeçalho fixo: some ao rolar para baixo, volta ao rolar para cima -->
-  <header class="header" id="header">
-    <a class="logo" href="#hero" aria-label="Gabriel Novaes, início" data-i18n-attr="aria-label: logo.home">
-      <span>GABRIEL</span> <span class="logo__muted">NOVAES</span>
-    </a>
-    <!-- Menu no lugar esperado (lei de Jakob): só no computador -->
-    <nav class="nav" aria-label="Seções" data-i18n-attr="aria-label: nav.label">
-      <a class="nav__link" href="#projetos" data-i18n="nav.projects">Projetos</a>
-      <a class="nav__link" href="#servicos" data-i18n="nav.services">Serviços</a>
-      <a class="nav__link" href="#processo" data-i18n="nav.process">Processo</a>
-      <a class="nav__link" href="#faq" data-i18n="nav.faq">Dúvidas</a>
+  <header class="topo" data-topo>
+    <a class="marca" href="#inicio" data-t-attr="aria-label:logo.home">Gabriel Novaes</a>
+    <nav class="menu" id="menu" data-t-attr="aria-label:nav.label">
+      <a href="#projetos" data-t="nav.projects"></a>
+      <a href="#servicos" data-t="nav.services"></a>
+      <a href="#processo" data-t="nav.process"></a>
+      <a href="#duvidas" data-t="nav.faq"></a>
+      <button class="bt bt--claro menu__cta" type="button" data-contato><span class="bt__t" data-t="hero.cta"></span><i-seta/></button>
+      <i class="menu__marca" aria-hidden="true"></i>
     </nav>
-    <!-- Idioma: só as bandeiras (o nome do idioma fica no aria-label). O círculo branco desliza até a escolhida (main.js) -->
-    <div class="lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label: lang.label">
-      <span class="lang__pill" aria-hidden="true"></span>
-      <button type="button" data-lang="pt" lang="pt-BR" aria-label="Português">
-        <span class="lang__flag" aria-hidden="true"><svg viewBox="4 0 20 20" preserveAspectRatio="xMidYMid slice"><rect x="0" width="12" height="20" fill="#046A38"/><rect x="12" width="18" height="20" fill="#DA291C"/><circle cx="12" cy="10" r="4.4" fill="none" stroke="#FFE900" stroke-width="1.5"/><path d="M10.1 7.4h3.8v3.6a1.9 1.9 0 0 1-3.8 0z" fill="#fff" stroke="#DA291C" stroke-width=".7"/><circle cx="12" cy="9.6" r=".7" fill="#0b3b8c"/></svg></span>
-      </button>
-      <button type="button" data-lang="en" lang="en" aria-label="English">
-        <span class="lang__flag" aria-hidden="true"><svg viewBox="0 0 20 20" preserveAspectRatio="xMidYMid slice"><rect width="20" height="20" fill="#fff"/><g fill="#B31942"><rect y="0" width="20" height="1.54"/><rect y="3.08" width="20" height="1.54"/><rect y="6.15" width="20" height="1.54"/><rect y="9.23" width="20" height="1.54"/><rect y="12.31" width="20" height="1.54"/><rect y="15.38" width="20" height="1.54"/><rect y="18.46" width="20" height="1.54"/></g><rect width="10" height="10.77" fill="#0A3161"/><g fill="#fff"><circle cx="2" cy="2" r=".6"/><circle cx="5" cy="2" r=".6"/><circle cx="8" cy="2" r=".6"/><circle cx="3.5" cy="4.3" r=".6"/><circle cx="6.5" cy="4.3" r=".6"/><circle cx="2" cy="6.6" r=".6"/><circle cx="5" cy="6.6" r=".6"/><circle cx="8" cy="6.6" r=".6"/><circle cx="3.5" cy="8.9" r=".6"/><circle cx="6.5" cy="8.9" r=".6"/></g></svg></span>
-      </button>
-      <button type="button" data-lang="es" lang="es" aria-label="Español">
-        <span class="lang__flag" aria-hidden="true"><svg viewBox="0 0 20 20" preserveAspectRatio="xMidYMid slice"><rect width="20" height="20" fill="#AA151B"/><rect y="5" width="20" height="10" fill="#F1BF00"/><rect x="4.2" y="7.3" width="3.4" height="4.6" rx="1.2" fill="#AA151B"/><rect x="4.9" y="8.1" width="2" height="1.4" fill="#F1BF00"/></svg></span>
-      </button>
+    <div class="ajustes">
+      <div class="idiomas" role="group" data-t-attr="aria-label:lang.label">
+        <button type="button" data-lang="pt" aria-pressed="true" aria-label="PT, português" lang="pt-BR">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="EN, English" lang="en">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false" aria-label="ES, español" lang="es">ES</button>
+      </div>
+      <button class="ib tema" type="button" data-tema-b data-t-attr="aria-label:theme.dark"><i-sol/><i-lua/></button>
+      <button class="ib menu-b" type="button" data-menu aria-expanded="false" aria-controls="menu" data-t-attr="aria-label:menu.open"><i></i><i></i></button>
+      <button class="bt bt--topo" type="button" data-contato><span class="bt__t" data-t="contact"></span><i-seta/></button>
     </div>
   </header>
 
-  <main id="conteudo" tabindex="-1">
-    <!-- Hero: fica preso por 300vh, encolhe pela metade e revela a vitrine atrás -->
-    <section class="hero" id="hero">
-      <div class="hero__stage">
-        <div class="hero__copy">
-          <div class="hero__title-wrap">
-            <div class="reveal" data-reveal="chars" data-stagger="0.015" data-manual="title">
-              <h1 class="hero__title" data-i18n="hero.title">Transformo ideias<br /> em experiências<br /> inesquecíveis</h1>
+  <script>/^(#projeto\/.*)?$/.test(location.hash)&&document.querySelector('.topo').classList.add('em-cor','solto')</script>
+  <main>
+    <!-- Palco: topo e clientes dividem o mesmo cenário. A cor da sala vem do projeto em cena. -->
+    <div class="trilho" data-trilho>
+      <div class="palco" data-palco>
+        <section class="abre" id="inicio" data-sec="inicio" aria-labelledby="t-inicio">
+          <div class="abre__telas"><!--telas--></div>
+          <div class="retrato" data-retrato-casa="topo"><picture><source media="(max-width: 699px)" srcset="/media/retrato-m.webp"><img src="/media/retrato.webp" width="1120" height="880" alt="" fetchpriority="high"></picture></div>
+          <div class="abre__t" data-abre-t>
+            <h1 id="t-inicio" data-t="hero.title"></h1>
+            <p data-t="hero.lead"></p>
+            <div class="acoes">
+              <button class="bt bt--claro" type="button" data-contato data-sorriso><span class="bt__t" data-t="hero.cta"></span><i-seta/></button>
+              <a class="elo" href="#projetos" data-t="hero.work"></a>
             </div>
-            <!-- Uma única ação principal, perto do título (lei de Fitts) -->
-            <div class="hero__cta" data-hero-cta>
-              <a class="btn" href="#contato" data-open-contact data-btn="Pedir orçamento" data-i18n-btn="hero.cta"></a>
-            </div>
           </div>
-          <div class="hero__side">
-            <div class="reveal" data-reveal="lines" data-manual="side"><p data-i18n="hero.side1">Design, código<br />e movimento</p></div>
-            <div class="reveal" data-reveal="lines" data-manual="side"><p>Developer<br />&amp; AI</p></div>
+          <div class="cena-agora" data-agora>
+            <button class="ib" type="button" data-pausa data-t-attr="aria-label:motion.pause"><i-pausa/><i-tocar/></button>
+            <p aria-hidden="true"><span data-t="hero.now"></span> <b data-agora-n>Gabriel Novaes</b></p>
           </div>
-        </div>
-        <div class="hero__portrait">
-          <div class="hero__portrait-inner">
-            <img class="hero__photo" src="assets/hero-loop-poster.webp" alt="Gabriel Novaes" width="1120" height="880" draggable="false" fetchpriority="high" />
-            <!-- Loop com fundo transparente (VP9 + alfa). main.js só liga onde o navegador suporta; senão fica a foto -->
-            <video class="hero__video" muted playsinline preload="none" aria-hidden="true" data-src="assets/hero-loop.webm"></video>
-          </div>
-        </div>
+        </section>
+        <section class="clientes" id="clientes" data-sec="clientes" aria-labelledby="t-clientes">
+          <span id="projetos" class="ancora"></span><h2 id="t-clientes" data-t="work.title"></h2>
+          <!--clientes-->
+          <div class="escolha" role="group" data-t-attr="aria-label:work.list"><!--escolha--></div>
+        </section>
       </div>
-      <div class="hero__wall" aria-hidden="true">
-        <div class="hero__wall-sticky">
-          <div class="hero__col hero__col--1" data-wall="1"></div>
-          <div class="hero__col hero__col--2" data-wall="2"></div>
+    </div>
+
+    <section class="autorais" id="autorais" data-sec="autorais" aria-labelledby="t-autorais">
+      <header class="dupla"><h2 id="t-autorais" data-entra data-t="own.title"></h2><p data-t="own.text"></p></header>
+      <ul class="leque" data-leque><!--autorais--></ul>
+      <div class="leque__c"><i aria-hidden="true"><b data-leque-t></b></i><span data-leque-n aria-hidden="true">1 / 5</span><button class="ib" type="button" data-leque-ant data-t-attr="aria-label:own.prev"><i-seta/></button><button class="ib" type="button" data-leque-prox data-t-attr="aria-label:own.next"><i-seta/></button></div>
+    </section>
+
+    <section class="servicos" id="servicos" data-sec="servicos" aria-labelledby="t-servicos">
+      <header class="dupla"><h2 id="t-servicos" data-entra data-t="services.title"></h2><p data-t="services.text"></p></header>
+      <div class="servicos__g">
+        <div class="abas" role="tablist" data-abas data-t-attr="aria-label:services.list"><!--abas--><i class="abas__marca" aria-hidden="true"></i></div>
+        <div class="paineis" data-paineis><!--paineis--></div>
+      </div>
+    </section>
+
+    <section class="reel" id="reel" data-sec="reel" aria-labelledby="t-reel">
+      <div class="reel__p" data-reel-p>
+        <div class="reel__q" data-reel-q>
+          <video data-reel muted loop playsinline preload="none" data-t-attr="aria-label:reel.aria"></video>
+          <p class="reel__erro" data-reel-erro hidden data-t="reel.fail"></p>
+        </div>
+        <canvas class="reel__c" data-reel-c aria-hidden="true"></canvas>
+        <div class="reel__t" data-reel-t><h2 id="t-reel" data-t="reel.title"></h2></div>
+        <div class="reel__b" data-reel-b>
+          <button class="ib" type="button" data-reel-tocar data-t-attr="aria-label:reel.pause"><i-pausa/><i-tocar/></button>
+          <span class="fita"><i aria-hidden="true"></i><input type="range" min="0" max="1000" value="0" step="1" data-reel-pos data-t-attr="aria-label:reel.seek"></span>
+          <p data-t="reel.sub"></p>
+          <button class="ib" type="button" data-reel-cheia data-t-attr="aria-label:reel.full"><i-cheia/></button>
         </div>
       </div>
     </section>
 
-    <!-- Projetos: o arco carmim sobe, o título fica à esquerda e os cartões chegam pela direita, um por vez,
-         enquanto o marcador rola pela linha tracejada. Cada projeto é uma volta da rolagem. -->
-    <section class="work" id="projetos" aria-labelledby="work-title">
-      <!-- Arco que sobe por cima do hero (a mesma entrada da seção "Por que trabalhar comigo") -->
-      <div class="work__arc" aria-hidden="true"></div>
-      <div class="work__fill" aria-hidden="true"></div>
-      <div class="work__sticky">
-        <span class="work__dim" aria-hidden="true"></span>
-        <div class="work__track" data-work-track>
-          <div class="work__ghost" aria-hidden="true" data-work-ghost></div>
-          <div class="work__left">
-            <p class="work__eyebrow" data-work-eyebrow></p>
-            <div class="reveal" data-reveal="chars" data-stagger="0.015">
-              <h2 class="work__title" id="work-title" data-i18n="work.title">Projetos<br />selecionados</h2>
-            </div>
-            <div class="work__ruler" data-work-ruler></div>
+    <section class="motivos" id="motivos" data-sec="motivos" aria-labelledby="t-motivos">
+      <!-- Um botão deste site passa por quatro etapas, todas com a mesma pessoa. É o botão de verdade: no fim, ele abre o contato. -->
+      <div class="oficio" data-oficio data-etapa="1">
+        <div class="oficio__p">
+          <div class="oficio__t">
+            <h2 id="t-motivos" data-entra data-t="why.title"></h2>
+            <p class="oficio__l"><b data-t="why.4t"></b> <span data-t="why.4p"></span></p>
+            <ol class="oficio__s"><!--oficio--></ol>
+            <p class="oficio__n" data-t="why.link"></p>
           </div>
-          <div class="work__lane" aria-hidden="true">
-            <span class="work__dash"></span>
-            <span class="work__ball"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15.5" fill="#f4f4f2"/><circle cx="16" cy="16" r="5" fill="#e0141e"/><circle cx="16" cy="5.6" r="1.7" fill="#c9c4bd"/><circle cx="25" cy="21.5" r="1.7" fill="#c9c4bd"/><circle cx="7" cy="21.5" r="1.7" fill="#c9c4bd"/></svg></span>
+          <div class="oficina" data-oficina>
+            <div class="of of--1" data-of="1"><p class="of__v"><small data-t="process.you"></small><span data-t="why.s1a"></span></p><p class="of__g"><img src="/media/gabriel-perfil.webp" width="144" height="144" alt="" loading="lazy"><small>Gabriel</small><span data-t="why.s1b"></span></p></div>
+            <div class="of of--2" data-of="2" aria-hidden="true"><i class="of__h1"></i><i class="of__h2"></i><i class="of__v1"></i><i class="of__v2"></i><p class="of__m of__m--a"><b>88 px</b><span data-t="why.s2a"></span></p><p class="of__m of__m--b"><b>27 px</b><span data-t="why.s2b"></span></p><p class="of__m of__m--c"><b>18,1:1</b><span data-t="why.s2c"></span></p></div>
+            <div class="of of--3" data-of="3" aria-hidden="true"><svg viewBox="0 0 400 90" preserveAspectRatio="none"><path data-of-onda d="M0 45H400"/></svg><pre><code>const x = v - alvo, e = Math.exp(-f * dt);
+const k = s + f * x;
+v = alvo + (x + k * dt) * e;</code></pre></div>
+            <div class="of of--4" data-of="4" aria-hidden="true"><span class="of__a of__a--pc"><i></i><i></i><i></i><b></b></span><span class="of__a of__a--tab"><i></i><i></i><i></i><b></b></span><span class="of__a of__a--cel"><i></i><i></i><i></i><b></b></span><p><span><i-certo/><span data-t="why.s4a"></span></span><span><i-certo/><span data-t="why.s4b"></span></span><span><i-certo/><span data-t="why.s4c"></span></span></p></div>
+            <div class="peca" data-peca><svg class="peca__r" aria-hidden="true"><rect/></svg><button class="peca__b" type="button" data-contato><span data-t="hero.cta"></span><i-seta/></button></div>
           </div>
-          <div class="work__grain" aria-hidden="true"></div>
-          <div class="work__deck" data-work-deck></div>
         </div>
       </div>
-    </section>
-
-    <!-- Por que trabalhar comigo -->
-    <section class="why" id="por-que">
-      <!-- Arco preto que sobe por cima dos projetos (espelha o arco branco da entrada) -->
-      <div class="why__arc" aria-hidden="true"></div>
-      <div class="why__fill" aria-hidden="true"></div>
-      <div class="why__head">
-        <div class="reveal" data-reveal="chars" data-stagger="0.015">
-          <h2 class="h-section" data-i18n="why.title">Por que trabalhar comigo?</h2>
-        </div>
-        <div class="reveal" data-reveal="lines">
-          <p class="why__sub" data-i18n="why.sub">Do mesmo jeito que fiz para a Rosazul e a Pizzaria Cinthya</p>
-        </div>
-      </div>
-      <div class="why__grid">
-        <article class="why__card">
-          <div>
-            <svg class="why__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
-            <h3 data-i18n="why.1t">Prazo em dias</h3>
-            <p data-i18n="why.1p">Página de venda no ar em poucos dias. Você acompanha tudo por um link, desde o primeiro rascunho.</p>
-          </div>
-          <div class="why__line"><span></span></div>
+      <article class="maos" data-maos>
+        <div class="maos__t"><h3 data-entra data-t="why.1t"></h3><p data-t="why.1p"></p></div>
+        <div class="maos__c" aria-hidden="true"><i class="maos__luz"></i><span class="fone fone--jefinho" data-prof=".28"><img src="/media/celulares/jefinho.webp" srcset="/media/celulares/jefinho-p.webp 210w, /media/celulares/jefinho.webp 430w" sizes="(min-width: 1000px) 19vw, 33vw" width="430" height="732" alt="" loading="lazy" decoding="async"></span><span class="fone fone--hubclass" data-prof=".46"><img src="/media/celulares/hubclass.webp" srcset="/media/celulares/hubclass-p.webp 242w, /media/celulares/hubclass.webp 496w" sizes="(min-width: 1000px) 22vw, 38vw" width="496" height="872" alt="" loading="lazy" decoding="async"></span><span class="fone fone--rosazul" data-prof=".7"><img src="/media/celulares/rosazul.webp" srcset="/media/celulares/rosazul-p.webp 267w, /media/celulares/rosazul.webp 548w" sizes="(min-width: 1000px) 24vw, 42vw" width="548" height="991" alt="" loading="lazy" decoding="async"></span><span class="fone fone--pizzaria" data-prof="1.25"><img src="/media/celulares/pizzaria.webp" srcset="/media/celulares/pizzaria-p.webp 346w, /media/celulares/pizzaria.webp 710w" sizes="(min-width: 1000px) 31vw, 54vw" width="710" height="1270" alt="" loading="lazy" decoding="async"></span></div>
+      </article>
+      <div class="motivos__f">
+      <div class="motivos__g">
+        <article class="veloz">
+          <h3 data-t="why.2t"></h3>
+          <p class="veloz__n" data-veloz hidden><b data-veloz-n></b> <span data-t="why.2p"></span></p>
+          <p data-t="why.2x"></p>
+          <p class="fino" data-veloz-nota data-t="why.2u"></p>
         </article>
-        <article class="why__card">
-          <div>
-            <svg class="why__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>
-            <h3 data-i18n="why.2t">Movimento que não pesa</h3>
-            <p data-i18n="why.2p">Animações que deixam o site marcante e continuam abrindo rápido no celular, mesmo com internet lenta.</p>
-          </div>
-          <div class="why__line"><span></span></div>
-        </article>
-        <article class="why__card">
-          <div>
-            <svg class="why__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
-            <h3 data-i18n="why.3t">IA trabalhando por você</h3>
-            <p data-i18n="why.3p">Uso IA para entregar mais rápido e com menos erros, e coloco atendimento automático no seu site quando isso trouxer cliente.</p>
-          </div>
-          <div class="why__line"><span></span></div>
+        <article class="prazo">
+          <h3 data-t="why.3t"></h3>
+          <dl>
+            <div style="--de:0;--ate:.18"><dt data-t="why.page"></dt><dd data-t="why.pageT"></dd><i aria-hidden="true"></i></div>
+            <div style="--de:.5;--ate:1"><dt data-t="why.site"></dt><dd data-t="why.siteT"></dd><i aria-hidden="true"></i></div>
+          </dl>
+          <p class="fino" data-t="why.3n"></p>
         </article>
       </div>
-    </section>
-
-    <!-- Reel: o vídeo começa como um cartão entre "Do código" e "à entrega" e se abre até ocupar a tela, limpo -->
-    <section class="reel" id="reel" aria-label="Reel de Gabriel Novaes" data-i18n-attr="aria-label: reel.aria">
-      <div class="reel__sticky">
-        <h2 class="sr-only" data-i18n="reel.h">Do código à entrega</h2>
-        <div class="reel__word reel__word--l" aria-hidden="true"><div class="reveal" data-reveal="chars" data-stagger="0.015"><p data-i18n="reel.l">Do código</p></div></div>
-        <div class="reel__word reel__word--r" aria-hidden="true"><div class="reveal" data-reveal="chars" data-stagger="0.015"><p data-i18n="reel.r">à entrega</p></div></div>
-        <div class="reel__frame" data-reel-frame>
-          <!-- Vídeo sem som (o arquivo não tem faixa de áudio) e sem nada por cima -->
-          <span class="reel__dim" aria-hidden="true"></span>
-          <video class="reel__video" data-src="assets/reel-720.mp4" data-poster="assets/reel.jpg" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
-        </div>
+      <div class="ferramentas" id="ferramentas" data-ferramentas>
+        <div class="ferramentas__l"><header><h2 data-entra data-t="tools.title"></h2><p data-t="tools.text"></p></header>
+        <div class="ferramentas__g"><!--ferramentas--></div></div>
+        <div class="usos" data-usos><p role="status" aria-live="polite" data-usos-t></p><div><!--usos--></div></div>
+      </div>
       </div>
     </section>
 
-    <!-- Serviços: os cartões correm na horizontal enquanto a seção fica presa -->
-    <section class="services" id="servicos">
-      <div class="services__intro">
-        <div class="reveal" data-reveal="chars" data-stagger="0.015">
-          <h2 class="h-section h-section--tight" data-i18n="services.title">Do rascunho ao site<br />em dias, não meses</h2>
-        </div>
-        <div class="services__text">
-          <div class="reveal" data-reveal="lines">
-            <p data-i18n="services.text">Páginas de venda prontas em poucos dias, sites e lojas com Pix em duas a quatro semanas. Animação, 3D e IA entram quando ajudam a vender, nunca só para enfeitar.</p>
-          </div>
-        </div>
-      </div>
-      <div class="services__sticky">
-        <div class="services__center">
-          <div class="services__row" data-services></div>
-        </div>
+    <section class="processo" id="processo" data-sec="processo" aria-labelledby="t-processo">
+      <h2 id="t-processo" data-entra data-t="process.title"></h2>
+      <div class="processo__g">
+        <div class="obra" data-obra aria-hidden="true"><div class="obra__q">
+          <div class="obra__foto"><img src="/media/projetos/monolito-2.webp" srcset="/media/projetos/monolito-2-p.webp 900w, /media/projetos/monolito-2.webp 1600w" sizes="(min-width: 1000px) 50vw, 92vw" width="1600" height="1000" alt="" loading="lazy"></div>
+          <div class="obra__papel"></div>
+          <div class="obra__linhas"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="obra__cores"><i style="background:#c98a55"></i><i style="background:#8a5a37"></i><i style="background:#3a2517"></i><i style="background:#f3e3cf"></i><b>Aa</b></div>
+          <p class="obra__titulo"><span>Toda forma</span><span>começa fechada.</span></p>
+          <div class="obra__falas"><p><i-certo/><span data-t="process.b1"></span></p><p><i-certo/><span data-t="process.b2"></span></p><p><i-certo/><span data-t="process.b3"></span></p></div>
+          <div class="obra__nota"><i>1</i><span data-t="process.note"></span></div>
+          <div class="obra__barra"><i></i><i></i><i></i><span>monolito-three.vercel.app</span></div>
+        </div><p class="fino" data-t="process.demo"></p></div>
+        <div class="passos" data-passos><i class="passos__l" aria-hidden="true"></i><ol><!--passos--></ol></div>
       </div>
     </section>
 
-    <!-- Ferramentas: os logos voam em profundidade enquanto o título fica parado -->
-    <section class="stack" id="ferramentas">
-      <div class="stack__title">
-        <div class="stack__title-inner">
-          <div class="reveal" data-reveal="chars" data-stagger="0.015">
-            <h2 data-i18n="stack.title">O que roda por trás de cada animação.</h2>
-          </div>
-        </div>
-      </div>
-      <div class="stack__fly">
-        <div class="stack__grid" data-stack></div>
-      </div>
+    <section class="duvidas" id="duvidas" data-sec="duvidas" aria-labelledby="t-duvidas">
+      <div class="duvidas__l"><h2 id="t-duvidas" data-entra data-t="faq.title"></h2><p data-t="faq.more"></p><a class="bt bt--linha" data-wa href="%whatsapp%" target="_blank" rel="noopener"><span class="bt__t" data-t="process.wa"></span><i-fora/></a></div>
+      <div class="duvidas__r" data-faq><!--faq--></div>
     </section>
 
-    <!-- Processo: carrossel com as etapas de um projeto -->
-    <!-- Processo contado como uma conversa: as etapas chegam como respostas do Gabriel enquanto a pessoa rola,
-         e a última mensagem é dela: a caixa de texto abre o formulário de contato -->
-    <section class="process" id="processo">
-      <div class="process__wrap">
-        <div class="reveal" data-reveal="chars" data-stagger="0.015">
-          <h2 class="process__title" data-i18n="process.title">Do primeiro papo ao site no&nbsp;ar, passo a passo</h2>
+    <section class="contato" id="contato" data-sec="contato" aria-labelledby="t-contato">
+      <div class="contato__g" data-contato-g>
+        <div class="contato__t">
+          <h2 id="t-contato" data-entra data-t="contact.title"></h2>
+          <p data-t="contact.text"></p>
+          <button class="bt bt--claro" type="button" data-contato><span class="bt__t" data-t="hero.cta"></span><i-seta/></button>
         </div>
-        <ol class="chat" data-chat></ol>
-        <div class="chat__end">
-          <p class="chat__status"><span class="chat__live" aria-hidden="true"></span><span data-i18n="process.status">Respondo em até um dia útil</span></p>
-          <a class="chat__composer" href="#contato" data-open-contact data-focus="message">
-            <span class="chat__field"><span data-i18n="process.input">Conte sua ideia…</span><span class="chat__caret" aria-hidden="true"></span></span>
-            <span class="chat__send" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
-          <p class="chat__alt"><span data-i18n="process.alt">Prefere falar agora?</span> <span data-contact-link="whatsapp"><a target="_blank" rel="noopener" data-i18n="process.wa">Chamar no WhatsApp</a></span></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Perguntas frequentes -->
-    <section class="faq" id="faq">
-      <div class="reveal" data-reveal="chars" data-stagger="0.015">
-        <h2 class="faq__title" data-i18n="faq.title">Perguntas frequentes</h2>
-      </div>
-      <div class="faq__list" data-faq></div>
-    </section>
-  </main>
-
-  <!-- Celular: atalho fixo para pedir orçamento (main.js mostra depois do hero) -->
-  <a class="btn mcta" href="#contato" data-open-contact data-mcta data-btn="Pedir orçamento" data-i18n-btn="hero.cta"></a>
-
-  <footer class="footer" id="contato">
-    <svg class="footer__bg" viewBox="0 0 1920 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <filter id="fblur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="90" /></filter>
-      </defs>
-      <g filter="url(#fblur)">
-        <path d="M-380 420C-120 360 180 380 330 470C600 640 960 610 1100 470C1260 310 1700 230 2010 400C2240 530 2290 590 2280 600L2020 1240H-220Z" fill="#262626" />
-        <path d="M2280 600C2290 590 2240 530 2010 400C1700 230 1260 310 1100 470C960 610 600 640 330 470C180 380 -120 360 -380 420" fill="none" stroke="#E0141E" stroke-width="62" />
-        <path d="M2280 555C2290 545 2240 485 2010 355C1700 185 1260 265 1100 425C850 690 600 590 330 425C180 335 -120 315 -380 375" fill="none" stroke="#8a8a8a" stroke-width="62" opacity=".35" />
-      </g>
-    </svg>
-    <div class="footer__inner">
-      <div class="footer__card" data-footer-card>
-        <div class="footer__top">
-          <a class="logo logo--big" href="#hero" aria-label="Gabriel Novaes, voltar ao início" data-i18n-attr="aria-label: logo.top"><span>GABRIEL</span> <span class="logo__muted">NOVAES</span></a>
-          <div class="footer__cta">
-            <p data-i18n="footer.cta">Pronto para tirar sua ideia do papel?</p>
-            <a class="btn btn--light" href="#contato" data-open-contact data-btn="Fale comigo" data-i18n-btn="contact"></a>
-          </div>
-        </div>
-        <div class="footer__bottom">
-          <ul class="footer__social">
-            <li data-contact-link="whatsapp">
-              <a class="social social--line" target="_blank" rel="noopener" aria-label="WhatsApp">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-4.65A9 9 0 1 1 7.6 19.4z"/><path transform="translate(7.4 7.4) scale(.38)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span class="social__fill"></span>
-              </a>
-            </li>
-            <li data-contact-link="instagram">
-              <a class="social social--line" target="_blank" rel="noopener" aria-label="Instagram">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>
-                <span class="social__fill"></span>
-              </a>
-            </li>
-            <li>
-              <a class="social" href="https://github.com/gabrielnovaesdev" target="_blank" rel="noopener" aria-label="GitHub">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                <span class="social__fill"></span>
-              </a>
-            </li>
+        <div class="contato__l"><h3 data-t="contact.direct"></h3>
+          <ul>
+            <li><a data-wa href="%whatsapp%" target="_blank" rel="noopener"><b>WhatsApp</b><i></i><span>(21) 96658-8725</span><i-fora/><span class="so-leitor" data-t="newtab"></span></a></li>
+            <li><a href="https://instagram.com/gb__novaes" target="_blank" rel="noopener"><b>Instagram</b><i></i><span>@gb__novaes</span><i-fora/><span class="so-leitor" data-t="newtab"></span></a></li>
+            <li><a href="https://github.com/gabrielnovaesdev" target="_blank" rel="noopener"><b>GitHub</b><i></i><span>gabrielnovaesdev</span><i-fora/><span class="so-leitor" data-t="newtab"></span></a></li>
           </ul>
         </div>
       </div>
-      <div class="footer__legal">
-        <p>Copyright © Gabriel Novaes 2026</p>
-        <!-- Idioma no fim da página: nomes por extenso, cada um no próprio idioma, para quem chegou até aqui não precisar voltar ao topo -->
-        <div class="footer__langs" role="group" aria-label="Idioma" data-i18n-attr="aria-label: lang.label">
-          <button type="button" data-lang="pt" lang="pt-BR">Português</button>
-          <button type="button" data-lang="en" lang="en">English</button>
-          <button type="button" data-lang="es" lang="es">Español</button>
-        </div>
-        <a class="footer__privacy" href="privacidade.html" data-i18n="privacy">Política de privacidade</a>
-      </div>
-    </div>
-  </footer>
+      <footer class="rodape">
+        <p class="rodape__n">Gabriel Novaes</p>
+        <nav data-t-attr="aria-label:footer.nav"><a href="#projetos" data-t="nav.projects"></a><a href="#servicos" data-t="nav.services"></a><a href="#processo" data-t="nav.process"></a><a href="#duvidas" data-t="nav.faq"></a><a href="privacidade.html" data-t="privacy"></a></nav>
+        <a class="rodape__s" href="#inicio"><span data-t="footer.top"></span><i-seta/></a>
+      </footer>
+    </section>
+  </main>
 
-  <!-- Modal de contato -->
-  <div class="modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title" hidden>
-    <div class="modal__overlay" data-close-contact></div>
-    <div class="modal__panel" data-lenis-prevent>
-      <!-- Mesmo fundo do rodapé (curvas cinza e vermelha desfocadas), para o formulário ter exatamente a mesma cor -->
-      <svg class="modal__bg" viewBox="0 0 1920 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <filter id="mblur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="90" /></filter>
-      </defs>
-      <g filter="url(#mblur)">
-        <path d="M-380 420C-120 360 180 380 330 470C600 640 960 610 1100 470C1260 310 1700 230 2010 400C2240 530 2290 590 2280 600L2020 1240H-220Z" fill="#262626" />
-        <path d="M2280 600C2290 590 2240 530 2010 400C1700 230 1260 310 1100 470C960 610 600 640 330 470C180 380 -120 360 -380 420" fill="none" stroke="#E0141E" stroke-width="62" />
-        <path d="M2280 555C2290 545 2240 485 2010 355C1700 185 1260 265 1100 425C850 690 600 590 330 425C180 335 -120 315 -380 375" fill="none" stroke="#8a8a8a" stroke-width="62" opacity=".35" />
-      </g>
-    </svg>
-      <button class="modal__close" type="button" data-close-contact aria-label="Fechar" data-i18n-attr="aria-label: modal.close"><span></span><span></span></button>
-      <div class="modal__grid">
-        <div class="modal__intro">
-          <div>
-            <h2 class="modal__title" id="contact-title" data-i18n="contact">Fale comigo</h2>
-            <p class="modal__sub" data-i18n="modal.sub">Conte sua ideia em poucas linhas. Respondo em até um dia útil.</p>
-          </div>
-          <div class="modal__channels">
-            <p class="modal__channels-label" data-i18n="modal.channels">Prefere falar direto?</p>
-            <ul>
-              <li data-contact-link="whatsapp"><a class="channel" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-4.65A9 9 0 1 1 7.6 19.4z"/><path transform="translate(7.4 7.4) scale(.38)" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span>WhatsApp</span></a></li>
-              <li data-contact-link="instagram"><a class="channel" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>
-                <span>Instagram</span></a></li>
-              <li><a class="channel" href="https://github.com/gabrielnovaesdev" target="_blank" rel="noopener">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-                <span>GitHub</span></a></li>
-            </ul>
-          </div>
-        </div>
-        <form class="contact-form" data-contact-form novalidate>
-          <div class="contact-form__row">
-            <label><span data-i18n="form.name">Seu nome*</span><input name="name" type="text" required autocomplete="name" placeholder="Seu nome*" data-i18n-attr="placeholder: form.name" /></label>
-            <label><span data-i18n="form.email">E-mail*</span><input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="E-mail*" data-i18n-attr="placeholder: form.email" /></label>
-          </div>
-          <label><span data-i18n="form.subject">Assunto*</span><input name="subject" type="text" required placeholder="Assunto*" data-i18n-attr="placeholder: form.subject" /></label>
-          <label class="contact-form__grow"><span data-i18n="form.message">Mensagem*</span><textarea name="message" required placeholder="Mensagem*" data-i18n-attr="placeholder: form.message"></textarea></label>
-          <!-- Armadilha para robôs: invisível para pessoas, o Web3Forms descarta o envio se vier marcada -->
-          <input class="contact-form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <div class="contact-form__foot">
-            <button class="btn btn--accent" type="submit" data-btn="Enviar" data-i18n-btn="form.send"></button>
-            <p class="contact-form__status" id="contact-status" data-contact-status role="status" aria-live="polite"></p>
-          </div>
-          <p class="contact-form__note"><span data-i18n="form.note">Seus dados servem só para responder à sua mensagem.</span> <a href="privacidade.html" data-i18n="privacy">Política de privacidade</a></p>
-        </form>
+  <dialog class="visor" data-visor aria-labelledby="v-nome">
+    <div class="visor__f"></div>
+    <div class="visor__s" data-visor-s>
+      <div class="visor__b">
+        <div><button class="ib" type="button" data-v-ant data-t-attr="aria-label:case.prev"><i-seta/></button><button class="ib" type="button" data-v-prox data-t-attr="aria-label:case.next"><i-seta/></button></div>
+        <button class="ib" type="button" data-v-fechar data-t-attr="aria-label:case.close"><i-fechar/></button>
       </div>
+      <p class="so-leitor" role="status" data-v-voz></p>
+      <div class="visor__c" data-visor-c></div>
     </div>
-  </div>
+  </dialog>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="projects.js?v=5"></script>
-  <script src="i18n.js?v=15"></script>
-  <script src="main.js?v=80"></script>
+  <dialog class="modal" data-modal aria-labelledby="t-modal">
+    <div class="modal__f" data-modal-f>
+      <header><div><h2 id="t-modal" data-t="modal.title"></h2><p data-t="modal.sub"></p></div><button class="ib" type="button" data-modal-fechar data-t-attr="aria-label:modal.close"><i-fechar/></button></header>
+      <form data-form novalidate>
+        <fieldset><legend data-t="form.pick"></legend><div class="fichas" data-fichas></div></fieldset>
+        <div class="campo"><label for="f-assunto" data-t="form.subject"></label><input id="f-assunto" name="subject" required maxlength="120" autocomplete="off" aria-describedby="e-assunto"><p class="campo__e" id="e-assunto"></p></div>
+        <div class="campo campo--m"><label for="f-nome" data-t="form.name"></label><input id="f-nome" name="name" required maxlength="80" autocomplete="name" aria-describedby="e-nome"><p class="campo__e" id="e-nome"></p></div>
+        <div class="campo campo--m"><label for="f-email" data-t="form.email"></label><input id="f-email" name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email" aria-describedby="e-email"><p class="campo__e" id="e-email"></p></div>
+        <div class="campo"><label for="f-mensagem" data-t="form.message"></label><textarea id="f-mensagem" name="message" rows="4" required maxlength="3000" aria-describedby="e-mensagem"></textarea><p class="campo__e" id="e-mensagem"></p></div>
+        <input class="isca" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="modal__fim">
+          <button class="bt" type="submit" data-enviar><span class="bt__t" data-t="form.send"></span><i-seta/></button>
+          <a class="elo" data-wa href="%whatsapp%" target="_blank" rel="noopener"><span data-t="process.wa"></span><i-fora/></a>
+        </div>
+        <p class="modal__status" data-status role="status" aria-live="polite"></p>
+        <p class="fino"><span data-t="form.note"></span> <a class="elo" href="privacidade.html" data-t="privacy"></a></p>
+      </form>
+    </div>
+  </dialog>
+  <div class="cursor" data-cursor aria-hidden="true"><span data-t="work.open"></span></div>
 </body>
 </html>
