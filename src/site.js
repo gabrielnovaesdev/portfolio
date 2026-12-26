@@ -45,10 +45,6 @@ const top = (el) => el.getBoundingClientRect().top + window.scrollY;
 function measure() {
   vh = innerHeight; fundo.measure(); palco.measure(); leque.measure(); reel.measure(); servicos.measure(); motivos.measure();
   for (const el of $$('[data-sec],[data-trilho]')) sec[el.dataset.sec || 'trilho'] = { top: top(el), h: el.offsetHeight };
-  // o eclipse do final abraça a lista de contatos (no celular, também o título): lugar e tamanho saem do próprio conteúdo
-  { const l = $('.contato__l').getBoundingClientRect(), a = env.stage ? l : $('#t-contato').getBoundingClientRect(), m = env.stage ? l.width / 2 : innerWidth / 2 - 14, meia = (l.bottom - a.top) / 2; Object.assign(sec.contato, { cx: env.stage ? (l.left + l.width / 2) / innerWidth : .5, cy: a.top + scrollY + meia - sec.contato.top, pe: (sec.contato.h - $('.rodape').offsetHeight) / vh, r: Math.max(env.stage ? .405 : .3, (Math.hypot(m, meia) + (env.stage ? 16 : 38)) / vh) }); }
-  // autorais: a sombra do fundo segue a altura real do título e do texto, que muda com a proporção da tela
-  { const r = $$('.autorais .dupla > *').map((e) => e.getBoundingClientRect()), a = Math.min(...r.map((q) => q.top)) + scrollY - sec.autorais.top, z = Math.max(...r.map((q) => q.bottom)) + scrollY - sec.autorais.top, meia = (z - a) / 2 / vh; Object.assign(sec.autorais, { ty: (a + z) / 2 / vh - meia * .5 - .015, th: Math.max(.06, meia * 1.82) }); }
   tops = $$('[data-cliente]').map(top); processo.measure(); navMark(true); tone = null;
 }
 
@@ -124,14 +120,10 @@ function frame(now) {
   palco.update(dt, y - sec.trilho.top, near(sec.trilho));
   // o fundo só trabalha quando uma abertura está na tela; o final sobe um pouco mais devagar que a folha que o descobre
   const palcoOn = near(sec.trilho), fim = near(sec.contato), meio = !palcoOn && !fim && motivos.aberto(y);
-  const autos = near(sec.autorais) && y > sec.autorais.top - vh * .55, palcoM = () => { if (palcoOn) fundo.veste(palco.sala); };
-  // no final volta o eclipse da entrada, e o contato mora dentro dele
-  if (fim) { fundo.veste('fim'); fundo.mira(env.stage ? { x: sec.contato.cx, y: Math.min(.525, sec.contato.pe + .03 - sec.contato.r), r: sec.contato.r, calma: [.2, .5, .32, .7, .66] } : { x: .5, y: (sec.contato.top + sec.contato.cy - y) / vh, r: sec.contato.r, calma: [.5, .92, 1.1, .17, .82], gruda: true }); if (env.stage) { const s = ((1 - ease(clamp((y + vh - sec.contato.top) / Math.min(vh, sec.contato.h)))) * -vh * .16).toFixed(1); if (s !== subida) { subida = s; final.style.transform = `translate3d(0,${s}px,0)`; } } else if (subida) { subida = ''; final.style.transform = ''; } }
-  else if (meio) { fundo.veste('estudio'); fundo.mira(motivos.luz()); }
-  else if (autos) { const d = (sec.autorais.top - y) / vh; fundo.veste(leque.slug); fundo.mira(env.stage ? { x: .49, y: d + .67, r: .44, calma: [.42, d + sec.autorais.ty, .68, sec.autorais.th, .92], gruda: true } : { x: .66, y: d + .36, r: .27, gruda: true, calma: [.4, d + .20, 1.3, .24, .9] }); }
-  else palcoM();
+  if (fim) { fundo.veste('fim'); fundo.luz(.74, .3, env.stage ? .2 : .5, .8); if (env.stage) { const s = ((1 - ease(clamp((y + vh - sec.contato.top) / Math.min(vh, sec.contato.h)))) * -vh * .16).toFixed(1); if (s !== subida) { subida = s; final.style.transform = `translate3d(0,${s}px,0)`; } } else if (subida) { subida = ''; final.style.transform = ''; } }
+  else if (meio) { fundo.veste('estudio'); fundo.luz(...motivos.luz()); }
   const coberta = entrada?.coberta && !molhada; if (molhada) molhada--;                       // atrás da viagem nada precisa ser desenhado
-  fundo.sobe(env.reduced ? 0 : y / vh * .11, y); if (!coberta) fundo.step(dt, palcoOn || fim || meio || autos || near(sec.autorais));
+  fundo.sobe(env.reduced ? 0 : y / vh * .11); if (!coberta) fundo.step(dt, palcoOn || fim || meio);
   if (y < sec.trilho.top + vh * .96 && !coberta) retrato.step(dt);
   leque.update(dt, y, near(sec.autorais, .1)); servicos.update(dt, now, near(sec.servicos)); reel.update(dt, now, y, near(sec.reel, .9), near(sec.reel)); motivos.update(dt, y, near(sec.motivos)); processo.update(dt, y, near(sec.processo));
   if (Math.abs(y - scrollAt) > 3) visor.cursor(null); scrollAt = y; visor.step(dt);
@@ -170,12 +162,12 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let abrindo = null; const abreVideos = () => (abrindo ||= (async () => { if (!env.stage || lenta || env.saveData) return; for (const s of ORDEM) { while (!parada(120)) await espera(80); await Promise.race([palco.carrega(s), espera(4000)]); await espera(90); } })());
 // depois do retrato, espera um instante sem rolagem para preparar os óculos do reel
 let quieto = 0; addEventListener('scroll', () => { quieto = performance.now(); }, { passive: true }); const parada = (ms) => performance.now() - quieto > ms && !document.hidden && !locks.size;
-const calma = () => { if (env.saveData || env.reduced) return; if (performance.now() - quieto > 900 && !document.hidden && !entrada?.viva) { palco.prepare(); reel.prepare(); $$('.grupo img').forEach((i) => { i.loading = 'eager'; }); $$('.fone img').forEach((i) => { i.loading = 'eager'; i.decode().catch(() => {}); });  setTimeout(async () => { await abreVideos(); await fundo.prepara(() => parada(200)); if (!/sem-ensaio/.test(location.search)) await ensaio(() => parada(400)); if (!lenta) leque.prepara(() => parada(300)); }, 300); } else setTimeout(calma, 400); };
+const calma = () => { if (env.saveData || env.reduced) return; if (performance.now() - quieto > 900 && !document.hidden && !entrada?.viva) { palco.prepare(); reel.prepare(); $$('.grupo img').forEach((i) => { i.loading = 'eager'; }); $$('.fone img').forEach((i) => { i.loading = 'eager'; i.decode().catch(() => {}); });  setTimeout(async () => { await abreVideos(); if (!/sem-ensaio/.test(location.search)) await ensaio(() => parada(400)); if (!lenta) leque.prepara(() => parada(300)); }, 300); } else setTimeout(calma, 400); };
 const vivo = () => (env.gl && !env.saveData && !env.reduced ? retrato.load().catch((e) => console.info('Retrato parado:', e.message)) : Promise.reject());
 if (entrada?.viva) {
-  lock('entrada', true); fundo.monta(); entrada.cheia.then(() => { baixa(); fundo.prepara(); });   // primeiro os mundos da entrada, depois os vídeos e os mesmos mundos no fundo do site
+  lock('entrada', true); fundo.monta(); entrada.cheia.then(baixa);                          // primeiro os mundos da entrada, depois os vídeos
   aquece().then(() => entrada.liga({
-    revela() { fundo.nasce(); }, chega() { palco.entra(); lock('entrada', false); },
+    revela() { fundo.clarao(2.4); }, chega() { palco.entra(); lock('entrada', false); },
     fim() { quieto = performance.now(); setTimeout(abreVideos, 1250); setTimeout(() => idle(() => servicos.prepare(), { timeout: 1200 }), 500); },
   }));
   vivo().then(calma, () => {});

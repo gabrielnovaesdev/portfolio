@@ -28,7 +28,7 @@
 
 ## ◆ Sobre
 
-Meu portfólio: quem eu sou, o que eu faço e os projetos que já estão no ar. A entrada é uma viagem pelo espaço e o site continua nela: **um só fundo vivo, em WebGL**, fica atrás da página, e cada projeto tem o seu mundo. O topo, "Por que trabalhar comigo" e o contato são aberturas para esse fundo, e as outras seções são folhas opacas que passam por cima. Trocar de projeto é viajar até o mundo dele, e o eclipse da entrada volta no contato.
+Meu portfólio: quem eu sou, o que eu faço e os projetos que já estão no ar. A entrada é uma viagem pelo espaço, com um planeta para cada cliente. Depois dela, o site inteiro tem **um só fundo vivo, em WebGL**, atrás da página. O topo, "Por que trabalhar comigo" e o contato são aberturas para esse fundo, e as outras seções são folhas opacas que passam por cima. A cor, a luz e as dobras mudam conforme o projeto em cena.
 
 A versão anterior continua na branch [`versao-anterior`](https://github.com/gabrielnovaesdev/portfolio/tree/versao-anterior).
 
@@ -37,9 +37,9 @@ A versão anterior continua na branch [`versao-anterior`](https://github.com/gab
 | Seção | O que acontece |
 | --- | --- |
 | **Topo e clientes** | A tela da HubClass sai do topo e abre a sequência com Rosazul, Pizzaria Cinthya e Jefinho do Corte |
-| **Mais mundos para explorar** | Cinco projetos autorais, em leque |
+| **Mais projetos** | Cinco projetos autorais, em leque |
 | **Serviços** | Seis demonstrações que funcionam. Loja, painel e atendimento são o mesmo negócio fictício: o pedido feito na loja aparece no painel |
-| **Reel** | A entrada passa por óculos 3D, no espaço, e termina no vídeo, com controles |
+| **Reel** | A entrada passa por óculos 3D e termina no vídeo, com controles |
 | **Por que trabalhar comigo** | O botão "Pedir orçamento" passa por quatro etapas e no fim é o botão de verdade |
 | **Fechamento** | Ferramentas, processo, dúvidas, contato e rodapé |
 
@@ -98,7 +98,7 @@ $env:SITE_URL = 'https://seu-dominio.com/'; npm run build
 <br>
 
 1. Acrescente o projeto em `src/data.js` e os textos nos três arquivos de `src/i18n/`.
-2. Dê um mundo a ele em `src/cena/fundo.js`: uma linha em `MUNDOS` (planeta, luz e giro) e o `slug` em `ORDEM`. A cor vem de `src/data.js`.
+2. Dê um movimento ao fundo dele em `src/cena/fundo.js`: uma linha em `FORMA` (direção, quantidade e velocidade das dobras). A cor vem de `src/data.js`.
 3. Coloque em `public/media/projetos/`:
    - `slug.webp` (1920×1200), `slug-sm.webp` (960) e `slug-xs.webp` (520)
    - `slug-2.webp` e `slug-3.webp` (1600×1000)

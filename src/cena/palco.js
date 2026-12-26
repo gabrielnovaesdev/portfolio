@@ -16,7 +16,7 @@ export function createPalco({ retrato, fundo, frozen }) {
   const h2 = $('#t-clientes'), pick = $('.escolha'), picks = $$('.escolha button'), arts = $$('[data-cliente]');
   const telas = [...$$('.tela--fundo'), ...$$('.tela--cliente')].map((b) => ({ el: b, slug: b.dataset.abrir, client: b.classList.contains('tela--cliente'), over: spring(0, 14), lead: spring(0, 5), video: null, z: Math.random() * 6 }));
   const cenas = telas.filter((t) => t.client), texts = $$('.cliente__t'), phones = $$('.cliente .celular');
-  let topos = [], meios = [], alto = 1, vw = 1, vh = 1, tw = 800, tf = 320, tc = 170, hover = null, cycle = 0, last = 0, room = '', active = -1, prevStage = false;
+  let topos = [], alto = 1, vw = 1, vh = 1, tw = 800, tf = 320, tc = 170, hover = null, cycle = 0, last = 0, room = '', active = -1, prevStage = false;
   const mx = spring(0, 6), my = spring(0, 6), any = spring(0, 8), lx = spring(0, 4), ly = spring(0, 4), enter = spring(0, 3.2); let yAnt = 0, rolou = 0, px = 0, py = 0, seen = -9, time = 0;
   // Quatro montagens: a primeira sobe pela direita, a segunda atravessa a sala e para à esquerda, a terceira vem do fundo e chega maior,
   // a quarta entra pela esquerda e empurra a terceira para fora. Nenhuma passa por trás do índice.
@@ -37,12 +37,12 @@ export function createPalco({ retrato, fundo, frozen }) {
     tw = Math.round(Math.min(vw * .6, (vh - 210) * 1.6, 1240)); tf = Math.round(vw * .22); tc = Math.round(clamp(vh * .175, 108, 210));
     el.style.setProperty('--tw', tw + 'px'); el.style.setProperty('--tf', tf + 'px'); el.style.setProperty('--tc', tc + 'px');
     const m = clamp(vw * .05, 20, 88), dir = vw - Math.max(vw * .05, 40) - tw / 2; const esq = [m + tw / 2, Math.min(m + tw - tc * .1, vw * .75 - m - 28 - tc / 2), 1]; lugar = [[dir, Math.max(dir - tw / 2 - tc * .06, m + vw * .25 + 22 + tc / 2), 1], esq, [dir - tw * .03, dir + tw / 2 - tc * .35, 1.06], esq];
-    topos = arts.map((a) => a.getBoundingClientRect().top + scrollY); meios = cenas.map((t) => { const r = t.el.getBoundingClientRect(); return [r.top + r.height / 2 + scrollY, (r.left + r.width / 2) / innerWidth, r.width]; }); alto = $('.abre__p').offsetHeight || vh;
+    topos = arts.map((a) => a.getBoundingClientRect().top + scrollY); alto = $('.abre__p').offsetHeight || vh;
     if (prevStage !== env.stage) { prevStage = env.stage; if (!env.stage) for (const n of [...telas.map((t) => t.el), ...phones, ...texts, ...intro, face, h2, pick, now]) { n.style.transform = n.style.opacity = n.style.visibility = ''; n.classList.remove('longe'); } pu = -1; telas.forEach((t) => { t.g = null; }); }
   }
-  function setRoom(slug, d) {
+  function setRoom(slug) {
     const key = slug || 'casa'; if (key === room) return; room = key; const c = slug ? by[slug] : CASA;
-    fundo.veste(key, d); retrato.light(rgb(c.luz)); nowName.textContent = slug ? by[slug].name : 'Gabriel Novaes';
+    fundo.veste(key); retrato.light(rgb(c.luz)); nowName.textContent = slug ? by[slug].name : 'Gabriel Novaes';
     document.querySelector('meta[name=theme-color]').content = c.cor;
   }
   // Vídeo dentro da tela: prévia leve no topo, versão nítida quando o cliente está em cena
@@ -102,8 +102,8 @@ export function createPalco({ retrato, fundo, frozen }) {
     if (hero && enter.to && !frozen() && !env.reduced && !hover && time - last > 4.4 && idle) { last = time; cycle = (cycle + 1) % seq.length; }
     if (y !== yAnt) { yAnt = y; rolou = performance.now(); } const cur = Math.round(clamp(c, 0, CLIENTS.length - 1));
     const stage = env.stage && c > -.45; const emFluxo = env.stage ? -1 : topos.findLastIndex((t) => t < y + vh * .62);
-    setRoom(stage ? CLIENTS[cur].slug : emFluxo >= 0 ? CLIENTS[emFluxo].slug : !env.stage && u > .1 ? CLIENTS[0].slug : hero ? (hover ? hover.slug : seq[cycle]) : null, stage || emFluxo >= 0 || !hero ? 0 : 1);
-    if (!env.stage) { const f = passa(y); if (emFluxo < 0) fundo.mira({ x: .5, y: .62 - f * .10, r: .30, calma: [.5, .25, 1, .36, .92 * (1 - f)], forca: 1 + f * .5 }); else { const [my, mx, ml] = meios[emFluxo], a = clamp((my - y) / vh, -.4, 1.2); fundo.mira({ x: mx, y: a, r: Math.min(.36, ml * .62 / vh), calma: mx > .58 ? [.2, a, .26, .5, .85] : [.5, a + .42, 1.2, .24, .85], gruda: true }); } }
+    setRoom(stage ? CLIENTS[cur].slug : emFluxo >= 0 ? CLIENTS[emFluxo].slug : !env.stage && u > .1 ? CLIENTS[0].slug : hero ? (hover ? hover.slug : seq[cycle]) : null);
+    if (!env.stage) { const f = passa(y); fundo.luz(.5, (emFluxo < 0 ? .6 : .35) - f * .12, .5, (emFluxo < 0 ? .8 : .55) + f * .5); }
     if (hero || c < -.2) {
       const slug = hover?.slug || (idle ? seq[cycle] : null), look = !env.fine || idle || hover ? (slug ? (env.stage ? clamp((POS[slug][0] - .685) * 4.4, -.95, .95) : HERO.indexOf(slug) % 2 ? -.75 : .75) : 0) : clamp((px - vw * .685) / (vw * .34), -1, 1);
       if (!frozen()) retrato.look(env.reduced ? 0 : look);
@@ -112,9 +112,8 @@ export function createPalco({ retrato, fundo, frozen }) {
     mx.to = env.fine ? (px / vw) * 2 - 1 : 0; my.to = env.fine ? (py / vh) * 2 - 1 : 0; const X = mx.step(dt), Y = my.step(dt), a = clamp(c + 1), out = smooth(.0, .8, a), th = tw / 1.6;
     const cy = vh * .5 + 18, E = enter.v, lit = hero ? (hover?.slug || (idle ? seq[cycle] : null)) : null, foco = stage ? pose(cur, cur - c).x / vw : lit ? POS[lit][0] : .685 + X * .12;
     any.to = hero && hover ? 1 : 0; any.step(dt); lx.to = foco - .62; ly.to = stage ? 0 : lit ? (POS[lit][1] - .44) * .5 : Y * .06; lx.step(dt); ly.step(dt);
-    // o mundo fica atrás de quem está em cena; do lado do texto a luz se recolhe
-    if (stage) fundo.mira({ x: .62 + (lugar[cur][0] / vw - .62) * .86, y: .575, r: .54, calma: [cur % 2 ? .85 : .14, .46, .25, .62, .97], titulo: 1 }); else fundo.mira({ x: .685 + (lit ? (POS[lit][0] - .685) * .12 : 0), y: .45 + ly.v * .3, r: .345, calma: [.16, .5, .30, .7, .8] });
-    fundo.olha(X, Y);
+    // a luz do fundo segue quem está em cena; do lado do texto ela se recolhe
+    fundo.luz(.62 + lx.v * .8, .44 + ly.v, stage ? (cur % 2 ? .84 : .14) : .16, stage ? .9 : 1);
 
     for (const t of telas) {
       const [hx, hy, l, f] = POS[t.slug], o = t.over.step(dt), float = Math.sin(time * .7 + t.z) * 5 * (1 - a);
@@ -145,7 +144,7 @@ export function createPalco({ retrato, fundo, frozen }) {
     if (want !== active) { cenas.forEach((t, i) => { if (i === want) play(t, true); else if (hover !== t) stop(t); }); active = want; }
   }
   return {
-    measure, update, telas, get sala() { return room; }, entra() { enter.to = 1; cycle = 0; last = time; },
+    measure, update, telas, entra() { enter.to = 1; cycle = 0; last = time; },
     // abre o vídeo de um projeto, dá a primeira partida sem mostrar (é ela que custa um quadro longo) e o deixa parado no começo.
     // A promessa avisa quando ele já pode tocar.
     async carrega(slug) {

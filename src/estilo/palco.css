@@ -1,10 +1,10 @@
 /* ---------- Palco: a sala muda de cor conforme o projeto em cena ---------- */
 .trilho { position:relative; color:#fff; --foco:#fff; }
-/* Fundo da página inteira. A cor do projeto, um disco de luz e estrelas aparecem na primeira pintura e ficam quando não há placa de vídeo; o desenho vivo (src/cena/fundo.js) acende por cima. */
+/* Fundo da página inteira. A cor lisa com luz aparece na primeira pintura e fica quando não há placa de vídeo; o desenho vivo (src/cena/fundo.js) acende por cima. */
 .fundo { --sala:var(--casa); position:fixed; z-index:-1; inset:0; height:100lvh; overflow:hidden; pointer-events:none; background:var(--sala); transition:background-color var(--t-cena) cubic-bezier(.4,0,.2,1); } .fundo.fora { visibility:hidden; }
-.fundo::before,.fundo::after { content:''; position:absolute; } .fundo::before { inset:0; background:radial-gradient(circle 37vh at 68.5% 45%,rgb(255 255 255 / .20) 98%,rgb(255 255 255 / .10) 100%,transparent 160%); } .fundo::after { inset:0; background:radial-gradient(90% 100% at 70% 45%,transparent 20%,rgb(4 4 10 / .84) 100%),url(/media/estrelas.svg); }
+.fundo::before,.fundo::after { content:''; position:absolute; } .fundo::before { inset:-30%; background:radial-gradient(38% 46% at 62% 44%,rgb(255 255 255 / .26),rgb(255 255 255 / .10) 48%,transparent 100%); } .fundo::after { inset:0; background:linear-gradient(100deg,rgb(0 0 0 / .34),transparent 46%),linear-gradient(transparent 55%,rgb(0 0 0 / .34)); }
 .fundo canvas { position:absolute; z-index:1; inset:0; width:100%; height:100%; opacity:0; transition:opacity 1.1s linear; } .fundo canvas.on { opacity:1; }
-html:not(.cena) .fundo::before { background:radial-gradient(circle 30vh at 50% 62%,rgb(255 255 255 / .20) 98%,rgb(255 255 255 / .10) 100%,transparent 160%); }
+html:not(.cena) .fundo::before { background:radial-gradient(56% 34% at 50% 60%,rgb(255 255 255 / .26),rgb(255 255 255 / .08) 52%,transparent 100%); }
 .tela { display:block; border-radius:clamp(8px,1vw,14px); }
 .tela__m { position:relative; display:block; aspect-ratio:16/10; border-radius:inherit; overflow:hidden; background:var(--cor); box-shadow:0 0 0 1px rgb(255 255 255 / .10),0 24px 50px -18px rgb(0 0 0 / .55); }
 .tela__m img,.tela__m video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -30,7 +30,7 @@ html:not(.cena) .fundo::before { background:radial-gradient(circle 30vh at 50% 6
 .cena .palco .retrato { z-index:2; left:calc(68.5% - 82vh*1120/880/2); bottom:-1px; height:82vh; will-change:transform; }
 .cena .abre__t { position:absolute; z-index:5; left:var(--m); top:50%; width:min(40vw,640px); transform:translateY(-46%); } .cena .abre__t > * { will-change:transform; }
 .cena .cena-agora { position:absolute; z-index:5; left:calc(var(--m) - 10px); bottom:26px; }
-.cena .clientes > h2 { position:absolute; z-index:5; left:var(--m); top:104px; white-space:nowrap; font-size:var(--t3); line-height:1.25; letter-spacing:-.012em; font-weight:500; }
+.cena .clientes > h2 { position:absolute; z-index:5; left:var(--m); top:104px; width:27vw; font-size:var(--t3); line-height:1.25; letter-spacing:-.012em; font-weight:500; }
 .cena .cliente__t { position:absolute; z-index:5; left:var(--m); top:50%; width:25vw; transform:translateY(-50%); }
 .cena .cliente:nth-of-type(even) .cliente__t { left:auto; right:var(--m); }
 .cena .cliente__d { max-width:31ch; }
