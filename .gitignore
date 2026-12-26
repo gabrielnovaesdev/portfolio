@@ -11,3 +11,12 @@ arquivos-editaveis/
 evidencias/
 RELATORIO.md
 remediation-plan.md
+
+# Ferramentas locais (não fazem parte do projeto)
+.agents/
+.impeccable/
+.claude-flow/
+.swarm/
+CLAUDE.md
+AGENTS.md
+.mcp.json

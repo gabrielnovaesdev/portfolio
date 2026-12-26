@@ -1,71 +1,126 @@
-# Portfólio de Gabriel Novaes
+<div align="center">
 
-Redesenho completo do portfólio, em português, inglês e espanhol. A versão anterior está na branch `versao-anterior`.
+<img src=".github/readme/banner.svg" alt="Portfólio de Gabriel Novaes: sites que as pessoas lembram" width="100%">
 
-## Rodar
+<br>
+
+<p>Meu portfólio: <b>sites, lojas e aplicativos com movimento, 3D e IA</b>, sobre um único fundo vivo em WebGL. Em português, inglês e espanhol.</p>
+
+<a href="https://gabrielnovaesdev.vercel.app/"><img src="https://img.shields.io/badge/ver_ao_vivo-gabrielnovaesdev.vercel.app-ff5a48?style=for-the-badge&labelColor=0b0b0c" alt="Ver ao vivo"></a>
+
+<img src="https://img.shields.io/badge/three.js-0.188-1a1a1c?style=for-the-badge&labelColor=0b0b0c&logo=threedotjs&logoColor=ff5a48" alt="three.js 0.188">
+<img src="https://img.shields.io/badge/Lenis-1.3-1a1a1c?style=for-the-badge&labelColor=0b0b0c" alt="Lenis 1.3">
+<img src="https://img.shields.io/badge/Vite-8-1a1a1c?style=for-the-badge&labelColor=0b0b0c&logo=vite&logoColor=ff5a48" alt="Vite 8">
+<img src="https://img.shields.io/badge/JavaScript-1a1a1c?style=for-the-badge&logo=javascript&logoColor=ff5a48" alt="JavaScript">
+<img src="https://img.shields.io/badge/WebGL-1a1a1c?style=for-the-badge&logo=webgl&logoColor=ff5a48" alt="WebGL">
+
+<br>
+
+<sub>
+
+**[Sobre](#-sobre)** &nbsp;·&nbsp; **[A página](#-a-página)** &nbsp;·&nbsp; **[Uma versão para cada situação](#-uma-versão-para-cada-situação)** &nbsp;·&nbsp; **[Rodando localmente](#-rodando-localmente)** &nbsp;·&nbsp; **[Publicação](#-publicação)** &nbsp;·&nbsp; **[Estrutura](#-estrutura)** &nbsp;·&nbsp; **[Limites conhecidos](#-limites-conhecidos)**
+
+</sub>
+
+</div>
+
+<br>
+
+<a href="https://gabrielnovaesdev.vercel.app/"><img src=".github/readme/preview.webp" alt="Topo do portfólio: Eu crio sites que as pessoas lembram, com o retrato do Gabriel cercado por telas dos projetos" width="100%"></a>
+
+<br>
+
+## ◆ Sobre
+
+Meu portfólio: quem eu sou, o que eu faço e os projetos que já estão no ar. O site inteiro tem **um só fundo vivo, em WebGL**, atrás da página. O topo, "Por que trabalhar comigo" e o contato são aberturas para esse fundo, e as outras seções são folhas opacas que passam por cima. A cor, a luz e as dobras mudam conforme o projeto em cena.
+
+A versão anterior continua na branch [`versao-anterior`](https://github.com/gabrielnovaesdev/portfolio/tree/versao-anterior).
+
+## ◆ A página
+
+| Seção | O que acontece |
+| --- | --- |
+| **Topo e clientes** | A tela da HubClass sai do topo e abre a sequência com Rosazul, Pizzaria Cinthya e Jefinho do Corte |
+| **Mais projetos** | Cinco projetos autorais, em leque |
+| **Serviços** | Seis demonstrações que funcionam. Loja, painel e atendimento são o mesmo negócio fictício: o pedido feito na loja aparece no painel |
+| **Reel** | A entrada passa por óculos 3D e termina no vídeo, com controles |
+| **Por que trabalhar comigo** | O botão "Pedir orçamento" passa por quatro etapas e no fim é o botão de verdade |
+| **Fechamento** | Ferramentas, processo, dúvidas, contato e rodapé |
+
+## ◆ Uma versão para cada situação
+
+| Situação | O que muda |
+| --- | --- |
+| Computador (a partir de 1000 px) | Cenas presas à rolagem e óculos 3D |
+| Celular e tablet | Página em fluxo, projetos empilhados e reel direto, com controles |
+| Menos movimento | Página em fluxo, retrato parado, nada toca sozinho |
+| Sem WebGL | Foto no lugar do retrato animado e reel direto |
+| Sem JavaScript | Todo o conteúdo em português |
+
+## ◆ Rodando localmente
 
 ```bash
 npm install
 npm run dev                        # http://127.0.0.1:5180
 npm run build && npm run preview   # http://127.0.0.1:5181, versão final
-npm test                           # testes no Brave, com o preview aberto; o envio do formulário é sempre simulado
+npm test                           # testes no Brave, com o preview aberto
 ```
 
-O build sai em `dist/`, só arquivos estáticos com caminhos relativos. Use uma hospedagem com gzip ou brotli.
+O build sai em `dist/`, só com arquivos estáticos e caminhos relativos. O envio do formulário é sempre simulado nos testes.
 
-**Publicação.** Todo push na `main` compila e publica sozinho, na Vercel (`vercel.json`) e no GitHub Pages (`.github/workflows/publicar.yml`).
+## ◆ Publicação
 
-**Endereço público.** `canonical`, `og:url`, `og:image` e `twitter:image` usam `SITE_URL`, no topo de `vite.config.js`. O valor atual é https://gabrielnovaesdev.vercel.app/. Com domínio próprio, troque ali ou passe na hora do build. Endereço local é recusado.
+Todo push na `main` compila e publica sozinho, na Vercel (`vercel.json`) e no GitHub Pages (`.github/workflows/publicar.yml`).
+
+O endereço público usado em `canonical`, `og:url` e nas imagens de compartilhamento é `SITE_URL`, no topo de `vite.config.js`. Para trocar, edite ali ou passe na hora do build:
 
 ```powershell
 $env:SITE_URL = 'https://seu-dominio.com/'; npm run build
 ```
 
-## A ideia
-
-Um só fundo vivo, em WebGL, atrás da página inteira. Topo, "Por que trabalhar comigo" e contato são aberturas para ele; as outras seções são folhas opacas que passam por cima. A cor, a luz e as dobras mudam conforme o projeto em cena.
-
-1. **Topo e clientes:** a tela da HubClass sai do topo e abre a sequência com Rosazul, Pizzaria Cinthya e Jefinho do Corte.
-2. **Mais projetos:** cinco autorais, em leque.
-3. **Serviços:** seis demonstrações que funcionam. Loja, painel e atendimento são o mesmo negócio fictício: o pedido feito na loja aparece no painel, e o atendimento responde com o andamento.
-4. **Reel:** a entrada pelos óculos 3D. Depois o vídeo fica sozinho, com controles.
-5. **Por que trabalhar comigo:** o botão "Pedir orçamento" passa por quatro etapas (escuto, desenho, programo, testo) e no fim é o botão de verdade. Depois, os celulares com sites reais.
-6. **Ferramentas, processo, dúvidas, contato e rodapé.**
-
-## Estrutura
+## ◆ Estrutura
 
 ```text
-index.html, privacidade.html
-src/
-  main.js        ciclo único de animação, rolagem, navegação e tema
-  env.js         capacidades do aparelho e matemática de movimento (molas)
-  data.js        projetos, ferramentas, serviços e contato
-  moldes.js      HTML gerado a partir dos dados
-  i18n/          pt.json, en.json, es.json
-  cena/          fundo (o fundo vivo), retrato (poses com fluxo óptico), palco, leque, reel, oculos, oculos.worker e ensaio (prepara a placa de vídeo com a página parada)
-  ui/            visor, servicos, demos, radio (o 3D), contato, blocos
-  estilo/        base, controles, palco, secoes, demos, janelas, privacidade
-public/fontes/   Google Sans (SIL OFL 1.1), com a licença junto
-tools/           estatico (HTML do build), test, ver (capturas), perf (quadros), entrada (só a travessia dos óculos), sobreposicao (tela sobre texto), rastro (causa de travadas), abertura (saltos de layout), repouso (clientes legíveis ao parar), programas (o que a placa compila e onde), contraste (texto sobre o fundo vivo, medido nos pixels), gravar (grava um site real quadro a quadro), previa (cartão das redes)
+├── index.html, privacidade.html
+├── src/
+│   ├── main.js       Ciclo único de animação, rolagem, navegação e tema
+│   ├── env.js        Capacidades do aparelho e matemática de movimento (molas)
+│   ├── data.js       Projetos, ferramentas, serviços e contato
+│   ├── moldes.js     HTML gerado a partir dos dados
+│   ├── i18n/         Textos em português, inglês e espanhol
+│   ├── cena/         Fundo vivo, retrato, palco, leque, reel e óculos 3D
+│   ├── ui/           Visor de projetos, demonstrações, rádio 3D e contato
+│   └── estilo/       Folhas de estilo por área
+├── public/           Fonte Google Sans (OFL 1.1), projetos, ícones e vídeos
+└── tools/            HTML estático do build, testes, medições e gravação dos vídeos
 ```
 
-Os arquivos do Blender, as versões antigas e as medições (`arquivos-editaveis/`, `evidencias/`, `RELATORIO.md`) ficam fora do repositório.
+<details>
+<summary><b>Como acrescentar um projeto</b></summary>
 
-**Novo projeto:** acrescente em `src/data.js`, escreva os textos nos três JSON de `src/i18n/` e ponha em `public/media/projetos/`: `slug.webp` (1920x1200), `slug-sm.webp` (960), `slug-xs.webp` (520), `slug-2.webp` e `slug-3.webp` (1600x1000), `slug.mp4` (1280x800), `slug-m.mp4` (640) e, se houver, `slug-cel1.webp` a `slug-cel3.webp` (585x1266).
+<br>
 
-## Versões do mesmo site
+1. Acrescente o projeto em `src/data.js` e os textos nos três arquivos de `src/i18n/`.
+2. Coloque em `public/media/projetos/`:
+   - `slug.webp` (1920×1200), `slug-sm.webp` (960) e `slug-xs.webp` (520)
+   - `slug-2.webp` e `slug-3.webp` (1600×1000)
+   - `slug.mp4` (1280×800) e `slug-m.mp4` (640)
+   - se houver telas de celular, `slug-cel1.webp` a `slug-cel3.webp` (585×1266)
 
-| Situação | O que muda |
-|---|---|
-| Computador (a partir de 1000 px) | Cenas presas à rolagem e óculos 3D |
-| Celular e tablet | Página em fluxo, projetos empilhados, reel direto com controles |
-| Menos movimento | Página em fluxo, retrato parado, nada toca sozinho |
-| Sem WebGL | Foto no lugar do retrato animado; reel direto |
-| Sem JavaScript | Todo o conteúdo em português |
+</details>
 
-## Limites conhecidos
+## ◆ Limites conhecidos
 
-- NovaeStore aponta para https://novaestore.vercel.app/, que está no ar com a mesma loja das imagens. O repositório responde 404 e ficou sem link.
-- Celular e tablet foram testados por emulação. Safari, aparelho real e leitor de tela não foram testados.
-- A prévia social existe só em português: redes sociais não executam o JavaScript que troca o idioma.
-- O retrato vem de um original de 1120x880 e o reel de 1280x720. Em telas muito grandes, esse é o limite da nitidez.
+- Celular e tablet foram testados por emulação. Safari, aparelho real e leitor de tela ainda não.
+- A prévia social existe só em português, porque as redes sociais não executam o JavaScript que troca o idioma.
+- O retrato vem de um original de 1120×880 e o reel, de 1280×720. Em telas muito grandes, esse é o limite da nitidez.
+
+<br>
+
+---
+
+<div align="center">
+
+<sub>Feito por <a href="https://github.com/gabrielnovaesdev"><b>Gabriel Novaes</b></a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/gabrielnovaesdev">LinkedIn</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/gb__novaes/">Instagram</a> &nbsp;·&nbsp; <a href="https://gabrielnovaesdev.vercel.app/">Portfólio</a></sub>
+
+</div>
