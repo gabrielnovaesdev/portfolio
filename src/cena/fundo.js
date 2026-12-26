@@ -39,7 +39,7 @@ export function createFundo({ frozen }) {
   const m = { r: 0, g: 1, b: 2 }, C = [0, 1, 2].map((i) => spring(lin(CASA.cor)[i], 4.2)), L = [0, 1, 2].map((i) => spring(lin(CASA.luz)[i], 4.2)), F = FORMA.casa.map((v) => spring(v, 2.6)), fx = spring(.68, 3.2), fy = spring(.44, 3.2), tx = spring(.2, 3.2), fo = spring(1, 4), so = spring(0, 6);
   let gl = null, U = {}, key = 'casa', fase = 0, escala = 1, lento = 0, quadros = 0, dirty = true, pulo = 0, oculto = false;
   function monta() {
-    if (!env.gl) return; gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) return;
+    if (!env.gl || gl) return; gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) return;
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram(), par = gl.getExtension('KHR_parallel_shader_compile'); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
     // espera a placa compilar sem travar a página; até lá, a cor lisa com a luz em CSS
     const pronto = () => { if (par && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) return setTimeout(pronto, 30); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.info('Fundo parado:', gl.getProgramInfoLog(p)); gl = null; return; } gl.useProgram(p); for (const n of ['R', 'foco', 'cor', 'luz', 'forma', 'fase', 'sobe', 'texto', 'forca']) U[n] = gl.getUniformLocation(p, n); S.on = true; measure(); };
@@ -54,6 +54,7 @@ export function createFundo({ frozen }) {
     // veste o cenário de um projeto. texto: onde o texto está (0 a 1); foco: de onde vem a luz
     veste(k) { if (k === key || !COR[k]) return; key = k; const c = lin(COR[k].cor), l = lin(COR[k].luz); C.forEach((s, i) => { s.to = c[i]; }); L.forEach((s, i) => { s.to = l[i]; }); F.forEach((s, i) => { s.to = FORMA[k][i]; }); el.style.setProperty('--sala', COR[k].cor); if (env.reduced || oculto) todas.forEach((s) => s.jump(s.to)); dirty = true; },
     luz(x, y, texto = tx.to, forca = 1) { fx.to = x; fy.to = y; tx.to = texto; fo.to = forca; }, sobe(v) { so.to = v; },
+    clarao(v) { fo.v = v; dirty = true; },                       // um lampejo que volta sozinho à força normal
     step(dt, on) {
       if (on === oculto) { oculto = !on; el.classList.toggle('fora', oculto); if (on) { todas.forEach((s) => s.jump(s.to)); dirty = true; } } if (!S.on) return; if (!on) { lento = quadros = 0; return; }
       const anda = !frozen() && !env.reduced, mexe = todas.some((s) => Math.abs(s.to - s.v) > .0012 || Math.abs(s.s) > .002); if (!mexe) todas.forEach((s) => s.jump(s.to)); if (!anda && !mexe && !dirty) return; if (env.reduced) todas.forEach((s) => s.jump(s.to));

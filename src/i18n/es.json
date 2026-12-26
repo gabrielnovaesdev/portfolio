@@ -1,6 +1,7 @@
 {
   "t": {
     "skip": "Saltar al contenido",
+    "intro.skip": "Saltar",
     "lang.label": "Idioma",
     "nav.label": "Secciones",
     "nav.projects": "Proyectos",

@@ -83,7 +83,8 @@ $env:SITE_URL = 'https://seu-dominio.com/'; npm run build
 ```text
 ├── index.html, privacidade.html
 ├── src/
-│   ├── main.js       Ciclo único de animação, rolagem, navegação e tema
+│   ├── main.js       Liga a entrada (tecido de luz) e chama o site
+│   ├── site.js       Ciclo único de animação, rolagem, navegação e tema
 │   ├── env.js        Capacidades do aparelho e matemática de movimento (molas)
 │   ├── data.js       Projetos, ferramentas, serviços e contato
 │   ├── moldes.js     HTML gerado a partir dos dados

@@ -1,6 +1,7 @@
 {
   "t": {
     "skip": "Skip to content",
+    "intro.skip": "Skip",
     "lang.label": "Language",
     "nav.label": "Sections",
     "nav.projects": "Work",

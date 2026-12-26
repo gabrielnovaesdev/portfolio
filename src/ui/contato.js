@@ -21,10 +21,18 @@ export function createContato({ lock }) {
 
   function open(from, service) {
     clearTimeout(closing); closing = 0; if (!modal.open) { back = from || document.activeElement; modal.showModal(); lock('modal', true); openedAt = Date.now(); sheet.scrollTop = 0; } if (said?.key === 'form.ok') { say(null); reset(); }
-    if (service != null) choose(service); requestAnimationFrame(() => modal.classList.add('aberto'));
+    if (service != null) choose(service); modal.style.removeProperty('--puxa'); void sheet.offsetWidth; modal.classList.add('aberto');   // a posição inicial é calculada antes: a primeira abertura também anima
     const first = service != null ? form.elements.namedItem('name') : buttons[0]; if (env.fine) first.focus({ preventScroll: true }); else $('[data-modal-fechar]').focus({ preventScroll: true });
   }
-  function close() { if (closing || !modal.open) return; modal.classList.remove('aberto'); closing = setTimeout(() => { closing = 0; modal.close(); lock('modal', false); back?.focus?.({ preventScroll: true }); }, env.reduced ? 0 : 400); }
+  // só fecha de fato quando a folha terminou de sair; reabrir no meio inverte o movimento de onde ele está
+  const fim = () => { clearTimeout(closing); closing = 0; if (modal.classList.contains('aberto')) return; modal.close(); lock('modal', false); back?.focus?.({ preventScroll: true }); };
+  function close() { if (closing || !modal.open) return; modal.classList.remove('aberto', 'puxando'); closing = setTimeout(fim, env.reduced ? 0 : 1400); }
+  sheet.addEventListener('transitionend', (e) => { if (e.target === sheet && e.propertyName === 'transform' && closing) fim(); });
+  // celular: arrastar o topo da folha para baixo fecha; solto no meio, volta
+  let puxa = null; const alca = [$('[data-puxa]'), $('header', sheet)];
+  alca.forEach((a) => { a.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || innerWidth >= 700) return; puxa = { y: e.clientY, t: e.timeStamp, d: 0, v: 0 }; a.setPointerCapture(e.pointerId); });
+    a.addEventListener('pointermove', (e) => { if (!puxa) return; const d = e.clientY - puxa.y, n = d > 0 ? d : d * .12; puxa.v = (n - puxa.d) / Math.max(1, e.timeStamp - puxa.t); puxa.d = n; puxa.t = e.timeStamp; modal.classList.add('puxando'); modal.style.setProperty('--puxa', n.toFixed(1) + 'px'); });
+    for (const ev of ['pointerup', 'pointercancel']) a.addEventListener(ev, () => { if (!puxa) return; const { d, v } = puxa; puxa = null; modal.classList.remove('puxando'); void sheet.offsetWidth; if (d > 130 || v > .6) close(); else modal.style.setProperty('--puxa', '0px'); }); });
   modal.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
   $('[data-modal-fechar]').addEventListener('click', close);
   $$('[data-contato]').forEach((b) => b.addEventListener('click', () => open(b, b.dataset.contato === '' ? null : +b.dataset.contato)));

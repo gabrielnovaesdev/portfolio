@@ -1,0 +1,16 @@
+/* Entrada: o tecido de luz. A folha nasce escura no HTML e some sozinha se o script falhar. */
+.entrada { display:none; }
+.entrada-on .entrada { display:block; position:fixed; inset:0; z-index:90; background:#08070a; color:#fff; contain:strict; animation:entrada-teto 1ms 9s forwards; }
+@keyframes entrada-teto { to { visibility:hidden; } }
+.entrada-on .semente { z-index:91; }   /* o preparo da placa de vídeo só conta se for desenhado: fica à frente da folha escura, a 0,6% */
+.entrada canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; } .entrada canvas.on { opacity:1; }
+.entrada__n { position:absolute; z-index:1; left:var(--m); bottom:26px; margin:0; font-size:.95rem; line-height:44px; opacity:0; transition:opacity 220ms; } .entrada__n span { opacity:.8; } .entrada__n b { font-weight:600; } .entrada__n.on { opacity:1; }
+.entrada__p { position:absolute; z-index:1; right:calc(var(--m) - 14px); bottom:26px; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:none; color:inherit; font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; transition:opacity 160ms,background-color 160ms; } .entrada__p:hover { background:rgb(255 255 255 / .14); }
+/* aberta: o próprio pano já cobre tudo, então a folha escura sai de trás dele com a luz ainda apagada; por baixo já está o site */
+.entrada-on .entrada.aberta { background:none; } .entrada-on .entrada.puxa { background:none; pointer-events:none; } .entrada.puxa :is(.entrada__n,.entrada__p) { opacity:0; }
+.entrada-on .entrada.some { opacity:0; transition:opacity 320ms ease-out; pointer-events:none; }
+/* o retrato não faz parte da entrada: espera o pano sair e sobe na luz */
+.entrada-puxa .palco .retrato > * { opacity:0; }
+.entrada-chega .palco .retrato > * { animation:entrada-eu 1.15s cubic-bezier(.16,.84,.3,1) both; }
+@keyframes entrada-eu { from { opacity:0; transform:translateY(9%); } 40% { opacity:1; } to { opacity:1; transform:none; } }
+@media (max-width:699px) { .entrada__n,.entrada__p { bottom:calc(12px + env(safe-area-inset-bottom)); } }

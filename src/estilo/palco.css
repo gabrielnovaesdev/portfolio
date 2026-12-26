@@ -44,8 +44,15 @@ html:not(.cena) .fundo::before { background:radial-gradient(56% 34% at 50% 60%,r
 .semente { position:fixed; left:0; bottom:0; width:270px; height:366px; z-index:60; overflow:hidden; contain:strict; opacity:.006; will-change:opacity; pointer-events:none; }
 
 /* Em fluxo: celular, tablet e menos movimento */
-html:not(.cena) .abre { position:relative; min-height:max(100svh,var(--piso,640px)); overflow:clip; isolation:isolate; padding:calc(96px + env(safe-area-inset-top)) var(--m) 0; }
+html:not(.cena) .abre__p { position:relative; min-height:max(100svh,var(--piso,640px)); overflow:clip; isolation:isolate; padding:calc(96px + env(safe-area-inset-top)) var(--m) 0; }
 html:not(.cena) .palco { position:relative; }
+.cena .abre__p { display:contents; }
+/* Passagem do topo para os clientes no celular: a cena fica presa por mais 60% da tela enquanto se desfaz (src/cena/palco.js, passa) e os clientes
+   sobem por cima. Nada é cortado na borda: quando a página volta a andar, o retrato já afundou na luz. */
+.js:not(.cena):not(.calmo) .palco { --fica:60svh; } .js:not(.cena):not(.calmo) .abre { height:calc(max(100svh,var(--piso,640px)) + var(--fica)); } .js:not(.cena):not(.calmo) .abre__p { position:sticky; top:calc(100svh - max(100svh,var(--piso,640px))); }
+.js:not(.cena):not(.calmo) .clientes { position:relative; z-index:1; margin-top:calc(var(--fica)*-1); overflow-x:clip; pointer-events:none; } .js:not(.cena):not(.calmo) .clientes > :not(h2) { pointer-events:auto; }
+.js:not(.cena):not(.calmo) .abre :is(.retrato,.abre__t,.tela,.cena-agora) { will-change:transform,opacity; } .js:not(.cena):not(.calmo) .cliente :is(.tela,.celular) { transform-origin:50% 100%; }
+.calmo:not(.cena) .palco .retrato,html:not(.js) .palco .retrato { -webkit-mask:linear-gradient(#000 80%,transparent); mask:linear-gradient(#000 80%,transparent); }
 html:not(.cena) .abre__t { position:relative; z-index:4; } html:not(.cena) .abre__t p { margin:.9em 0 1.3em; }
 /* o retrato ocupa o que sobra abaixo dos botões: sem vão entre o texto e a pessoa */
 html:not(.cena) .palco .retrato { z-index:2; left:50%; bottom:-1px; height:min(max(100svh,var(--piso,640px)) - var(--texto,364px),132vw); transform:translateX(-50%); }
@@ -53,7 +60,7 @@ html:not(.cena) .abre .tela { position:absolute; z-index:1; width:40vw; max-widt
 html:not(.cena) .abre .tela:nth-child(1) { right:-11vw; bottom:39svh; } html:not(.cena) .abre .tela:nth-child(2) { left:-13vw; bottom:33svh; } html:not(.cena) .abre .tela:nth-child(3) { right:-15vw; bottom:21svh; } html:not(.cena) .abre .tela:nth-child(4) { left:-18vw; bottom:16svh; }
 html:not(.cena) .cena-agora { position:absolute; z-index:5; left:calc(var(--m) - 10px); right:var(--m); bottom:calc(12px + env(safe-area-inset-bottom)); }
 html:not(.cena) .cena-agora p { background:rgb(14 14 18 / .74); padding:5px 12px; border-radius:10px; opacity:1; } html:not(.cena) .cena-agora .ib { background:rgb(14 14 18 / .74); }
-html:not(.cena) .clientes > h2 { padding:72px var(--m) 40px; }
+html:not(.cena) .clientes > h2 { padding:clamp(56px,9svh,96px) var(--m) 36px; }
 html:not(.cena) .cliente { position:relative; padding:clamp(40px,9vw,96px) var(--m) clamp(48px,10vw,104px); }
 html:not(.cena) .cliente .tela { width:100%; } html:not(.cena) .cliente .celular { position:relative; z-index:2; width:min(31vw,210px); height:auto; margin:-24vw 0 0 auto; right:4vw; }
 html:not(.cena) .cliente__t { margin-top:clamp(-150px,-19vw,-60px); padding-right:0; } html:not(.cena) .cliente__t h3,html:not(.cena) .cliente__t .fino { max-width:48vw; }
@@ -65,9 +72,9 @@ html:not(.cena) .escolha { display:none; }
 }
 @media (min-width:1000px) { html:not(.cena) .abre .tela { width:20vw; } html:not(.cena) .abre .tela:nth-child(1) { right:3vw; bottom:44svh; } html:not(.cena) .abre .tela:nth-child(2) { left:3vw; bottom:24svh; } html:not(.cena) .abre .tela:nth-child(3) { right:9vw; bottom:14svh; } html:not(.cena) .abre .tela:nth-child(4) { display:none; } }
 /* celular deitado e janela baixa (notebook com zoom de 150%): texto de um lado, retrato do outro */
-@media (max-width:374px) { html:not(.cena) .palco { --texto:366px; --piso:600px; } html:not(.cena) .abre { padding-top:80px; } html:not(.cena) .abre h1 { font-size:2rem; } html:not(.cena) .abre__t p { font-size:1rem; margin:.7em 0 1em; } html:not(.cena) .abre .acoes { gap:4px 20px; } html:not(.cena) .abre .tela:nth-child(1) { bottom:26svh; } html:not(.cena) .abre .tela:nth-child(2) { bottom:22svh; } html:not(.cena) .abre .tela:nth-child(3) { bottom:10svh; } html:not(.cena) .abre .tela:nth-child(4) { bottom:7svh; } }
+@media (max-width:374px) { html:not(.cena) .palco { --texto:366px; --piso:600px; } html:not(.cena) .abre__p { padding-top:80px; } html:not(.cena) .abre h1 { font-size:2rem; } html:not(.cena) .abre__t p { font-size:1rem; margin:.7em 0 1em; } html:not(.cena) .abre .acoes { gap:4px 20px; } html:not(.cena) .abre .tela:nth-child(1) { bottom:26svh; } html:not(.cena) .abre .tela:nth-child(2) { bottom:22svh; } html:not(.cena) .abre .tela:nth-child(3) { bottom:10svh; } html:not(.cena) .abre .tela:nth-child(4) { bottom:7svh; } }
 @media (max-height:719px) and (min-aspect-ratio:5/4) {
-  html:not(.cena) .abre { min-height:max(100svh,370px); height:auto; } html:not(.cena) .abre { padding-top:78px; padding-bottom:70px; }
+  html:not(.cena) .palco { --piso:370px; } html:not(.cena) .abre__p { min-height:max(100svh,370px); padding-top:78px; padding-bottom:70px; }
   html:not(.cena) .abre__t { max-width:50vw; } html:not(.cena) .abre h1 { font-size:clamp(2.1rem,4vw,3.4rem); } html:not(.cena) .palco .retrato { left:74%; height:88svh; } html:not(.cena) .abre .tela { display:none; }
 }
 /* sombras grandes custam caro em telas densas: no fluxo do celular fica só o fio de luz */

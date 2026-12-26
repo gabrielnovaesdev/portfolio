@@ -15,8 +15,8 @@ export function createPalco({ retrato, fundo, frozen }) {
   const el = $('[data-palco]'), face = $('[data-retrato-casa=topo]'), intro = $$('[data-abre-t] > *'), now = $('[data-agora]'), nowName = $('[data-agora-n]');
   const h2 = $('#t-clientes'), pick = $('.escolha'), picks = $$('.escolha button'), arts = $$('[data-cliente]');
   const telas = [...$$('.tela--fundo'), ...$$('.tela--cliente')].map((b) => ({ el: b, slug: b.dataset.abrir, client: b.classList.contains('tela--cliente'), over: spring(0, 14), lead: spring(0, 5), video: null, z: Math.random() * 6 }));
-  const texts = $$('.cliente__t'), phones = $$('.cliente .celular');
-  let topos = [], vw = 1, vh = 1, tw = 800, tf = 320, tc = 170, hover = null, cycle = 0, last = 0, room = '', active = -1, prevStage = false;
+  const cenas = telas.filter((t) => t.client), texts = $$('.cliente__t'), phones = $$('.cliente .celular');
+  let topos = [], alto = 1, vw = 1, vh = 1, tw = 800, tf = 320, tc = 170, hover = null, cycle = 0, last = 0, room = '', active = -1, prevStage = false;
   const mx = spring(0, 6), my = spring(0, 6), any = spring(0, 8), lx = spring(0, 4), ly = spring(0, 4), enter = spring(0, 3.2); let yAnt = 0, rolou = 0, px = 0, py = 0, seen = -9, time = 0;
   // Quatro montagens: a primeira sobe pela direita, a segunda atravessa a sala e para à esquerda, a terceira vem do fundo e chega maior,
   // a quarta entra pela esquerda e empurra a terceira para fora. Nenhuma passa por trás do índice.
@@ -37,8 +37,8 @@ export function createPalco({ retrato, fundo, frozen }) {
     tw = Math.round(Math.min(vw * .6, (vh - 210) * 1.6, 1240)); tf = Math.round(vw * .22); tc = Math.round(clamp(vh * .175, 108, 210));
     el.style.setProperty('--tw', tw + 'px'); el.style.setProperty('--tf', tf + 'px'); el.style.setProperty('--tc', tc + 'px');
     const m = clamp(vw * .05, 20, 88), dir = vw - Math.max(vw * .05, 40) - tw / 2; const esq = [m + tw / 2, Math.min(m + tw - tc * .1, vw * .75 - m - 28 - tc / 2), 1]; lugar = [[dir, Math.max(dir - tw / 2 - tc * .06, m + vw * .25 + 22 + tc / 2), 1], esq, [dir - tw * .03, dir + tw / 2 - tc * .35, 1.06], esq];
-    topos = arts.map((a) => a.getBoundingClientRect().top + scrollY);
-    if (prevStage !== env.stage) { prevStage = env.stage; if (!env.stage) for (const n of [...telas.map((t) => t.el), ...phones, ...texts, ...intro, face, h2, pick, now]) { n.style.transform = n.style.opacity = n.style.visibility = ''; n.classList.remove('longe'); } }
+    topos = arts.map((a) => a.getBoundingClientRect().top + scrollY); alto = $('.abre__p').offsetHeight || vh;
+    if (prevStage !== env.stage) { prevStage = env.stage; if (!env.stage) for (const n of [...telas.map((t) => t.el), ...phones, ...texts, ...intro, face, h2, pick, now]) { n.style.transform = n.style.opacity = n.style.visibility = ''; n.classList.remove('longe'); } pu = -1; telas.forEach((t) => { t.g = null; }); }
   }
   function setRoom(slug) {
     const key = slug || 'casa'; if (key === room) return; room = key; const c = slug ? by[slug] : CASA;
@@ -46,11 +46,12 @@ export function createPalco({ retrato, fundo, frozen }) {
     document.querySelector('meta[name=theme-color]').content = c.cor;
   }
   // Vídeo dentro da tela: prévia leve no topo, versão nítida quando o cliente está em cena
-  function play(t, hi) {
-    if (t.kind === hi) { t.video?.play().catch(() => {}); return; } t.kind = hi;
-    if (!t.video) { const v = t.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.disablePictureInPicture = true; v.tabIndex = -1; v.addEventListener('playing', () => v.classList.add('on')); v.addEventListener('error', () => v.classList.remove('on')); t.el.firstElementChild.append(v); }
-    t.video.classList.remove('on'); t.video.src = asset(`projetos/${t.slug}${hi ? '' : '-m'}.mp4`); t.video.play().catch(() => {});
+  function video(t, hi) {
+    t.kind = hi;
+    if (!t.video) { const v = t.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.disablePictureInPicture = true; v.tabIndex = -1; v.addEventListener('playing', () => t.prova || v.classList.add('on')); v.addEventListener('error', () => v.classList.remove('on')); t.el.firstElementChild.append(v); }
+    t.video.classList.remove('on'); t.video.src = asset(`projetos/${t.slug}${hi ? '' : '-m'}.mp4`); return t.video;
   }
+  const play = (t, hi) => { const v = t.kind === hi && t.video ? t.video : video(t, hi); if (t.prova) { t.prova = false; if (!v.paused && v.readyState > 2) v.classList.add('on'); } v.play().catch(() => {}); }, pronto = (t) => t.video?.readyState > 2;
   const stop = (t) => { if (t.video && !t.video.paused) t.video.pause(); };
   // prévia só quando o cursor para na tela e a página não está rolando
   const espia = (t) => { if (hover !== t || env.saveData || env.reduced || (t.client && active >= 0)) return; if (performance.now() - rolou < 160) t.w = setTimeout(espia, 130, t); else play(t, t.kind ?? false); };
@@ -75,6 +76,23 @@ export function createPalco({ retrato, fundo, frozen }) {
     cena.to = alvo + (p - alvo) * mix(.16, 1, k); return cena.step(dt, mix(8, 26, k));
   }
 
+  // Celular e tablet: o topo se desfaz preso à tela. O retrato afunda na luz, as telas passam pela câmera para os lados, e cada cliente chega inclinado e assenta.
+  let pu = -1; const solto = () => { pu = -1; for (const n of [face, ...intro, now, ...telas.map((t) => t.el), ...phones, h2, texts[0]]) { n.style.transform = n.style.opacity = n.style.visibility = ''; } };
+  function passa(y) {
+    if (env.reduced) { if (pu >= 0) solto(); return 0; }
+    const u = clamp((y - (alto - vh)) / vh, 0, 1.2);
+    if (u !== pu) {
+      pu = u; const k = smooth(0, .62, u), a = 1 - smooth(.18, .5, u), b = 1 - smooth(.02, .2, u), v = a <= 0 ? 'hidden' : '';
+      face.style.transform = u ? `translate3d(-50%,${(k * 38).toFixed(2)}%,0) scale(${(1 + k * .1).toFixed(4)})` : ''; face.style.opacity = u ? a.toFixed(3) : ''; face.style.visibility = v;
+      intro.forEach((n, i) => { n.style.transform = u ? `translate3d(0,${(-smooth(0, .4, u) * vh * (.07 - i * .012)).toFixed(1)}px,0)` : ''; n.style.opacity = u ? b.toFixed(3) : ''; }); now.style.opacity = u ? b.toFixed(3) : '';
+      const c = smooth(.26, .44, u), oc = c < 1 ? c.toFixed(3) : ''; h2.style.opacity = texts[0].style.opacity = oc;   // só acende quando o retrato já não está atrás
+      telas.forEach((t, i) => { if (t.client) return; const l = i % 2 ? -1 : 1; t.el.style.transform = u ? `perspective(900px) translate3d(${(l * k * vw * .42).toFixed(1)}px,${(-k * vh * (.05 + i * .035)).toFixed(1)}px,${(k * 260).toFixed(1)}px) rotateY(${(-l * k * 34).toFixed(2)}deg)` : ''; t.el.style.opacity = u ? a.toFixed(3) : ''; t.el.style.visibility = v; });
+    }
+    let c = 0; telas.forEach((t) => { if (!t.client) return; const i = c++, r = topos[i] - y; if (r > vh * 1.15 || r < -vh) return; const e = clamp((vh * 1.02 - r) / (vh * .62)), k = 1 - e * e * (3 - 2 * e), g = k.toFixed(4); if (t.g === g) return; t.g = g;
+      t.el.style.transform = k ? `perspective(1100px) translate3d(0,${(k * 70).toFixed(1)}px,0) rotateX(${(k * 26).toFixed(2)}deg) scale(${(1 - k * .12).toFixed(4)})` : ''; phones[i].style.transform = k ? `translate3d(${(k * 46).toFixed(1)}px,${(k * 120).toFixed(1)}px,0) rotate(${(k * 7).toFixed(2)}deg)` : ''; });
+    return Math.sin(Math.PI * clamp(u / .8));
+  }
+
   function update(dt, y, near) {
     if (!near) { if (active !== -2) { telas.forEach(stop); active = -2; } return; }
     if (active === -2 && env.stage) { cena.jump(place(y / vh)); vel = 0; yAnt = y; active = -1; }
@@ -84,8 +102,8 @@ export function createPalco({ retrato, fundo, frozen }) {
     if (hero && !frozen() && !env.reduced && !hover && time - last > 4.4 && idle) { last = time; cycle = (cycle + 1) % seq.length; }
     if (y !== yAnt) { yAnt = y; rolou = performance.now(); } const cur = Math.round(clamp(c, 0, CLIENTS.length - 1));
     const stage = env.stage && c > -.45; const emFluxo = env.stage ? -1 : topos.findLastIndex((t) => t < y + vh * .62);
-    setRoom(stage ? CLIENTS[cur].slug : emFluxo >= 0 ? CLIENTS[emFluxo].slug : hero ? (hover ? hover.slug : seq[cycle]) : null);
-    if (!env.stage) fundo.luz(.5, emFluxo < 0 ? .6 : .35, .5, emFluxo < 0 ? .8 : .55);
+    setRoom(stage ? CLIENTS[cur].slug : emFluxo >= 0 ? CLIENTS[emFluxo].slug : !env.stage && u > .1 ? CLIENTS[0].slug : hero ? (hover ? hover.slug : seq[cycle]) : null);
+    if (!env.stage) { const f = passa(y); fundo.luz(.5, (emFluxo < 0 ? .6 : .35) - f * .12, .5, (emFluxo < 0 ? .8 : .55) + f * .5); }
     if (hero || c < -.2) {
       const slug = hover?.slug || (idle ? seq[cycle] : null), look = !env.fine || idle || hover ? (slug ? (env.stage ? clamp((POS[slug][0] - .685) * 4.4, -.95, .95) : HERO.indexOf(slug) % 2 ? -.75 : .75) : 0) : clamp((px - vw * .685) / (vw * .34), -1, 1);
       if (!frozen()) retrato.look(env.reduced ? 0 : look);
@@ -121,14 +139,21 @@ export function createPalco({ retrato, fundo, frozen }) {
     intro.forEach((n, i) => { const k = smooth(.09 + i * .03, .46 + i * .03, a); n.style.transform = `translate3d(0,${(-k * 90).toFixed(1)}px,0)`; show(n, 1 - k); });
     show(now, 1 - smooth(.09, .32, a));
     if (a < 1) face.style.transform = `translate3d(${(-X * 7 + out * vw * .05).toFixed(1)}px,${(-Y * 3 + ease(smooth(.08, 1, a)) * vh * .95).toFixed(1)}px,0)`; face.style.visibility = a < 1 ? '' : 'hidden';
-    const want = stage && Math.abs(c - cur) < .12 && (cur === active || performance.now() - rolou > 180) &&   // só abre vídeo com a rolagem parada: criar o decodificador custa um quadro longo
+    const want = stage && (pronto(cenas[cur]) ? Math.abs(c - cur) < .5 : Math.abs(c - cur) < .12 && (cur === active || performance.now() - rolou > 100)) &&   // vídeo já aberto toca na chegada; criar o decodificador custa um quadro longo, então isso espera a rolagem parar
       !frozen() && !env.saveData ? cur : -1;
-    if (want !== active) { telas.filter((t) => t.client).forEach((t, i) => { if (i === want) play(t, true); else if (hover !== t) stop(t); }); active = want; }
+    if (want !== active) { cenas.forEach((t, i) => { if (i === want) play(t, true); else if (hover !== t) stop(t); }); active = want; }
   }
   return {
     measure, update, telas, entra() { enter.to = 1; },
+    // abre o vídeo de um projeto, dá a primeira partida sem mostrar (é ela que custa um quadro longo) e o deixa parado no começo.
+    // A promessa avisa quando ele já pode tocar.
+    async carrega(slug) {
+      const t = cenas.find((x) => x.slug === slug) || telas.find((x) => x.slug === slug); if (pronto(t)) return; const v = t.video || video(t, t.client); v.preload = 'auto';
+      await new Promise((ok) => { v.addEventListener('canplay', ok, { once: true }); v.addEventListener('error', ok, { once: true }); }); if (!pronto(t) || !v.paused) return;
+      t.prova = true; await v.play().catch(() => {}); await new Promise((r) => setTimeout(r, 60)); if (t.prova) { v.pause(); v.currentTime = 0; t.prova = false; }
+    },
     // com a página parada: abre o decodificador e deixa o vídeo do primeiro cliente pronto
-    prepare() { if (!env.stage || active >= 0) return; aquece = 6; const t = telas.find((x) => x.client && x.slug === CLIENTS[0].slug); play(t, true); t.video.addEventListener('playing', () => { if (active !== 0 && hover !== t) t.video.pause(); }, { once: true }); },
+    prepare() { if (!env.stage || active >= 0) return; aquece = 6; const t = cenas[0]; if (pronto(t)) return; play(t, true); t.video.addEventListener('playing', () => { if (active !== 0 && hover !== t) t.video.pause(); }, { once: true }); },
     pointer(x, y) { px = x; py = y; seen = time; }, leave() { seen = -9; },
     next(slug) { cycle = flowList.indexOf(slug); last = time; },
   };

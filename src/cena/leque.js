@@ -16,7 +16,7 @@ export function createLeque({ frozen }) {
   const passo = () => cards[1].el.offsetLeft - cards[0].el.offsetLeft, vai = (d) => { const i = clamp(open + d, 0, N - 1); box.scrollTo({ left: i * passo(), behavior: env.reduced ? 'instant' : 'smooth' }); };
   box.addEventListener('scroll', () => { if (env.stage) return; const fim = box.scrollLeft > box.scrollWidth - box.clientWidth - 4, i = fim ? N - 1 : clamp(Math.round(box.scrollLeft / passo()), 0, N - 1); if (i !== open) { open = i; pinta(); } }, { passive: true });
   ant.addEventListener('click', () => vai(-1)); prox.addEventListener('click', () => vai(1)); pinta();
-  const video = (c) => { if (!c.video) { const v = c.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.tabIndex = -1; v.disablePictureInPicture = true; v.src = asset(`projetos/${c.slug}.mp4`); v.addEventListener('playing', () => v.classList.add('on')); v.addEventListener('error', () => v.remove()); c.m.append(v); } c.video.play().catch(() => {}); };
+  const abre = (c) => { if (!c.video) { const v = c.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.tabIndex = -1; v.disablePictureInPicture = true; v.src = asset(`projetos/${c.slug}.mp4`); v.addEventListener('playing', () => v.classList.add('on')); v.addEventListener('error', () => v.remove()); c.m.append(v); } return c.video; }, video = (c) => { abre(c).play().catch(() => {}); };
   cards.forEach((c) => {
     c.b.addEventListener('pointermove', (e) => { if (env.stage && e.pointerType !== 'touch' && c.i !== open) pick(c.i); });
     c.b.addEventListener('focus', () => env.stage && c.b.matches(':focus-visible') && pick(c.i));
@@ -27,6 +27,8 @@ export function createLeque({ frozen }) {
   });
   return {
     measure, get open() { return open; },
+    // com a página parada, abre o vídeo da folha aberta e o da seguinte; as outras abrem conforme a pessoa avança
+    async prepara(livre) { for (const c of cards.slice(open, open + 2)) { if (!env.stage || c.video) continue; while (!livre()) await new Promise((r) => setTimeout(r, 400)); abre(c).preload = 'auto'; await new Promise((r) => setTimeout(r, 500)); } },
     update(dt, y, on) {
       if (!env.stage) return; if (on !== near) { near = on; wait = .2; dirty = true; if (!on) cards.forEach((c) => c.video?.pause()); } if (!on) return;
       // chegada: as folhas saem de trás da última e se espalham junto com a rolagem
@@ -36,7 +38,7 @@ export function createLeque({ frozen }) {
         cards.forEach((c) => { const x = c.x.step(dt), o = c.o.step(dt); c.el.style.transform = `translate3d(${(x + (1 - k) * (C - x - slim) * (c.i / (N - 1)) * .9).toFixed(2)}px,${((1 - k) * 60 * c.i).toFixed(1)}px,0)`; c.m.style.transform = `translate3d(${(-(1 - o) * (full - slim) * .5).toFixed(2)}px,0,0)`; c.text.style.opacity = c.ic.style.opacity = clamp(o * 2.4 - 1.4).toFixed(3); c.side.style.opacity = clamp(1 - o * 2.5).toFixed(3); });
       }
       if (y !== this.y) { this.y = y; if (!cards[open].video) wait = Math.max(wait, .18); }
-      if (wait > 0 && (wait -= dt) <= 0) cards.forEach((c) => (c.i === open && k > .8 && !frozen() && !env.saveData && !env.reduced ? video(c) : c.video?.pause())); else if (wait <= 0 && k > .8 && cards[open].video === null && !frozen() && !env.saveData && !env.reduced) wait = .05;
+      if (wait > 0 && (wait -= dt) <= 0) { cards.forEach((c) => (c.i === open && k > .8 && !frozen() && !env.saveData && !env.reduced ? video(c) : c.video?.pause())); const s = cards[open + 1]; if (cards[open].video && s && !s.video) setTimeout(() => { if (near) abre(s).preload = 'auto'; }, 700); } else if (wait <= 0 && k > .8 && cards[open].video === null && !frozen() && !env.saveData && !env.reduced) wait = .05;
       if (frozen()) cards.forEach((c) => c.video?.pause());
     },
   };

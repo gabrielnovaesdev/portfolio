@@ -2,6 +2,7 @@
 // então a página tem todo o conteúdo mesmo sem JavaScript; os outros idiomas trocam os textos no navegador.
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { build } from 'vite';
 const at = (p) => new URL('../src/' + p, import.meta.url);
 export function estatico() {
   return {
@@ -28,12 +29,17 @@ export function endereco(url) {
 }
 
 // Só no build: o estilo da página inicial vai dentro do HTML (uma ida a menos ao servidor antes da primeira pintura)
-// e o código principal entra com prioridade baixa, atrás de fonte e retrato.
+// e o código do site entra com prioridade baixa, atrás de fonte e retrato.
 export function primeiraPintura(pasta = 'dist') {
-  return { name: 'primeira-pintura', apply: 'build', closeBundle() {
+  return { name: 'primeira-pintura', apply: 'build', async closeBundle() {
+    // o worker da entrada é ligado pelo próprio HTML, antes de qualquer módulo: sai em um arquivo só, à parte
+    await build({ configFile: false, logLevel: 'warn', build: { outDir: pasta + '/assets', emptyOutDir: false, copyPublicDir: false, target: 'es2022', rollupOptions: { input: 'src/cena/entrada-worker.js', output: { entryFileNames: 'entrada-worker-[hash].js' } } } });
     const f = pasta + '/index.html'; let h = fs.readFileSync(f, 'utf8');
     h = h.replace(/<link rel="stylesheet"[^>]*href="\.\/(assets\/[^"]+\.css)"[^>]*>/g, (_, css) => `<style>${fs.readFileSync(`${pasta}/${css}`, 'utf8').replace(/\.\.\//g, './')}</style>`)
-      .replace('<script type="module" crossorigin', '<script type="module" crossorigin fetchpriority="low"');
+      // o worker da entrada nasce no HTML, então o endereço dele no build entra aqui
+      .replace("'/src/cena/entrada-worker.js'", () => `'./assets/${fs.readdirSync(pasta + '/assets').find((n) => /^entrada-worker-.*\.js$/.test(n))}'`)
+      // main.js só liga a entrada e chama o site; o site é pedido junto, sem esperar main.js rodar
+      .replace('</head>', () => { const a = fs.readdirSync(pasta + '/assets').find((n) => /^site-.*\.js$/.test(n)); return `  <link rel="modulepreload" crossorigin fetchpriority="low" href="./assets/${a}">\n</head>`; });
     fs.writeFileSync(f, h);
   } };
 }

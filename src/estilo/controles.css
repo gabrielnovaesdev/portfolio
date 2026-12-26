@@ -1,15 +1,16 @@
-/* ---------- Controles: rótulo + célula. A cor da célula preenche o botão a partir do ícone. ---------- */
+/* ---------- Controles: rótulo + célula. A cor da célula preenche o botão a partir do ícone. ----------
+   A célula tem 1 px a mais de cada lado: cheia, ela cobre também o contorno suavizado do botão. Sem isso a cor de baixo vazava como um fio claro. */
 .i { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .bt { --f:var(--tinta); --t:var(--papel); --cf:var(--marca); --ct:var(--marca-t); position:relative; isolation:isolate; display:inline-flex; align-items:center; gap:18px; min-height:52px; padding:6px 6px 6px 22px; border-radius:16px; background:var(--f); color:var(--t); font-weight:500; line-height:1.2; text-decoration:none; white-space:nowrap; transition:color var(--t-toque) var(--sai),transform var(--t-ja) ease-out,opacity var(--t-toque) var(--sai); }
-.bt::before { content:''; position:absolute; z-index:-1; inset:0; border-radius:inherit; background:var(--cf); clip-path:inset(6px 6px 6px calc(100% - 46px) round 11px); transition:clip-path 420ms var(--sai),background-color var(--t-toque) var(--sai); }
+.bt::before { content:''; position:absolute; z-index:-1; inset:-1px; background:var(--cf); clip-path:inset(7px 7px 7px calc(100% - 47px) round 11px); transition:clip-path 420ms var(--sai),background-color var(--t-toque) var(--sai); }
 .bt .i { width:40px; height:40px; padding:10px; color:var(--ct); transition:transform 420ms var(--sai),color var(--t-toque) var(--sai); }
 .bt--claro { --f:#fff; --t:#14161c; --cf:#14161c; --ct:#fff; --foco:#fff; }
 .bt--linha { --f:transparent; --t:var(--tinta); --cf:var(--leve); --ct:var(--tinta); box-shadow:inset 0 0 0 1.5px var(--linha); }
 .bt--topo { min-height:44px; padding:5px 5px 5px 18px; border-radius:14px; gap:12px; font-size:.97rem; }
-.bt--topo::before { clip-path:inset(5px 5px 5px calc(100% - 39px) round 9px); } .bt--topo .i { width:34px; height:34px; padding:8px; }
-@media (hover:hover) { .bt:hover { color:var(--ct); } .bt:hover::before { clip-path:inset(0 round 16px); } .bt:hover .i { transform:translateX(3px); } .bt--linha:hover { color:var(--tinta); } .bt--topo:hover::before { clip-path:inset(0 round 14px); } }
+.bt--topo::before { clip-path:inset(6px 6px 6px calc(100% - 40px) round 9px); } .bt--topo .i { width:34px; height:34px; padding:8px; }
+@media (hover:hover) { .bt:hover { color:var(--ct); } .bt:hover::before { clip-path:inset(0 round 17px); } .bt:hover .i { transform:translateX(3px); } .bt--linha:hover { color:var(--tinta); } .bt--topo:hover::before { clip-path:inset(0 round 15px); } }
 .bt:focus-visible { border-radius:16px; } .bt:active { transform:translateY(1.5px); transition-duration:60ms; } .bt:active::before { background:color-mix(in srgb,var(--cf) 86%,#808080); }
-.bt:disabled { cursor:default; } .bt.ocupado .i { animation:gira 800ms linear infinite; } .bt.ocupado { color:var(--ct); } .bt.ocupado::before { clip-path:inset(0 round 16px); }
+.bt:disabled { cursor:default; } .bt.ocupado .i { animation:gira 800ms linear infinite; } .bt.ocupado { color:var(--ct); } .bt.ocupado::before { clip-path:inset(0 round 17px); }
 @keyframes gira { to { transform:rotate(1turn); } }
 
 .elo { display:inline-flex; align-items:center; gap:7px; padding:12px 0; margin:-6px 0; color:inherit; font-weight:500; text-decoration:none; }
@@ -55,12 +56,24 @@ html:not(.js) .menu-b,html:not(.js) .tema,html:not(.js) .idiomas,html:not(.js) [
 
 @media (max-width:999px) {
   .topo { height:68px; gap:8px; grid-template-columns:1fr auto; } .menu-b { display:inline-grid; } .bt--topo { display:none; }
-  .js .menu { border-radius:0; position:fixed; z-index:-2; inset:0; height:100dvh; padding:calc(92px + env(safe-area-inset-top)) var(--m) 32px; flex-direction:column; gap:0; overflow:auto; background:var(--casa); color:#fff; visibility:hidden; clip-path:inset(0 0 100% 0); transition:clip-path 560ms var(--vai),visibility 0s 560ms; }
-  .js .menu a { display:block; height:auto; padding:.42em 0; font-size:clamp(1.9rem,9vw,2.6rem); letter-spacing:-.025em; line-height:1.2; border-radius:0; border-bottom:1px solid rgb(255 255 255 / .22); transform:translateY(28px); opacity:0; transition:transform 560ms var(--sai),opacity 300ms var(--sai); }
-  .js .menu__marca { display:none; } .js .menu__cta { display:inline-flex; align-self:flex-start; margin-top:32px; flex:none; transform:translateY(28px); opacity:0; transition:transform 560ms var(--sai),opacity 300ms var(--sai),background-color var(--t-toque) var(--sai),color var(--t-toque) var(--sai); } .js.menu-aberto .menu__cta { transform:none; opacity:1; transition-delay:300ms,300ms,0s,0s; }
-  .js.menu-aberto .menu { visibility:visible; clip-path:inset(0); transition:clip-path 560ms var(--vai),visibility 0s; }
-  .js.menu-aberto .menu a { transform:none; opacity:1; transition-delay:calc(120ms + var(--n,0)*45ms); }
-  .menu-aberto .topo { color:#fff; --foco:#fff; transform:none; } .menu-aberto .topo::before { opacity:0; }
+  /* Menu: uma lâmina de vidro que nasce do próprio botão e volta para dentro dele. O recorte fechado é o retângulo do botão. */
+  .js .menu { --ab:560ms; --cv:cubic-bezier(.32,.72,0,1); --d:calc(var(--m) - 10px); position:fixed; z-index:-2; inset:8px 10px auto; max-height:calc(100dvh - 16px); display:flex; flex-direction:column; gap:0; padding:74px 14px 14px; border-radius:28px; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:none; color:inherit; background:none; visibility:hidden;
+    --luz:saturate(1.3) brightness(.54); -webkit-backdrop-filter:blur(14px) var(--luz); backdrop-filter:blur(14px) var(--luz);
+    clip-path:inset(4px var(--d) calc(100% - 48px) calc(100% - 44px - var(--d)) round 14px); transition:clip-path var(--ab) var(--cv),visibility 0s var(--ab); }
+  /* sem cor própria: sobre fundo escuro o vidro só apaga a página atrás; sobre fundo claro fica leitoso. É o que garante a leitura em qualquer ponto. */
+  .js .lente .menu { -webkit-backdrop-filter:url(#lente) var(--luz); backdrop-filter:url(#lente) var(--luz); }
+  .js .topo:not(.em-cor) .menu { --luz:contrast(.44) brightness(1.52) saturate(1.5); } .js[data-tema=escuro] .topo .menu { --luz:saturate(1.3) brightness(.54); }
+  .js.menu-aberto .menu { visibility:visible; clip-path:inset(0 round 28px); transition:clip-path var(--ab) var(--cv),visibility 0s; }
+  /* fio de luz da borda, mais forte em dois cantos opostos */
+  .js .menu::after { content:''; position:absolute; inset:4px var(--d) calc(100% - 48px) calc(100% - 44px - var(--d)); border-radius:14px; padding:1.2px; background:linear-gradient(135deg,rgb(255 255 255 / .85),rgb(255 255 255 / .16) 26%,rgb(255 255 255 / .1) 68%,rgb(255 255 255 / .7)); -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); pointer-events:none; transition:inset var(--ab) var(--cv),border-radius var(--ab) var(--cv); }
+  .js.menu-aberto .menu::after { inset:0; border-radius:28px; }
+  .js .menu a { display:flex; align-items:center; justify-content:space-between; height:auto; min-height:60px; padding:0 14px; font-size:clamp(1.55rem,6.6vw,1.9rem); letter-spacing:-.024em; line-height:1.2; border-radius:16px; transform:translate(18px,-10px); opacity:0; transition:transform 300ms var(--cv),opacity 140ms ease-out,background-color var(--t-toque) var(--sai); }
+  .js .menu a::before { inset:0; } .js .menu a + a::after { content:''; position:absolute; left:14px; right:14px; top:0; height:1px; background:currentColor; opacity:.16; }
+  .js .menu a:active { background:color-mix(in srgb,currentColor 12%,transparent); }
+  .js .menu__marca { display:none; } .js .menu__cta { display:inline-flex; justify-content:space-between; margin-top:14px; flex:none; border-radius:18px; transform:translate(18px,-10px); opacity:0; transition:transform 300ms var(--cv),opacity 140ms ease-out,color var(--t-toque) var(--sai); } .js .menu__cta::before { border-radius:19px; }
+  .js.menu-aberto .menu :is(a,.menu__cta) { transform:none; opacity:1; transition:transform 620ms calc(90ms + var(--n,4)*42ms) var(--cv),opacity 320ms calc(90ms + var(--n,4)*42ms) ease-out,background-color var(--t-toque) var(--sai),color var(--t-toque) var(--sai); }
+  .menu-aberto .topo,.menu-fecha .topo { transform:none; } .menu-aberto .topo::before,.menu-fecha .topo::before { opacity:0; }
+  html:not(.js) .topo::before { opacity:0; } html:not(.js) .abre__p { padding-top:158px !important; }
   html:not(.js) .topo { position:absolute; color:#fff; flex-wrap:wrap; height:auto; padding-block:12px; } html:not(.js) .menu { flex-wrap:wrap; }
 }
 @media (max-width:380px) { .marca { font-size:1.1rem; } .js .idiomas { display:none; } .js .menu-aberto .idiomas,.js.menu-aberto .idiomas { display:flex; } .js.menu-aberto .tema { display:none; } }
