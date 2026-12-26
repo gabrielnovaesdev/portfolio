@@ -15,7 +15,7 @@ O build sai em `dist/`, só arquivos estáticos com caminhos relativos. Use uma 
 
 **Publicação.** Todo push na `main` compila e publica sozinho, na Vercel (`vercel.json`) e no GitHub Pages (`.github/workflows/publicar.yml`).
 
-**Endereço público.** `canonical`, `og:url`, `og:image` e `twitter:image` usam `SITE_URL`, no topo de `vite.config.js`. O valor atual é a publicação da Vercel, provisória. Com domínio próprio, troque ali ou passe na hora do build. Endereço local é recusado.
+**Endereço público.** `canonical`, `og:url`, `og:image` e `twitter:image` usam `SITE_URL`, no topo de `vite.config.js`. O valor atual é https://gabrielnovaesdev.vercel.app/. Com domínio próprio, troque ali ou passe na hora do build. Endereço local é recusado.
 
 ```powershell
 $env:SITE_URL = 'https://seu-dominio.com/'; npm run build
