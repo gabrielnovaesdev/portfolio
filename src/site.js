@@ -47,6 +47,8 @@ function measure() {
   for (const el of $$('[data-sec],[data-trilho]')) sec[el.dataset.sec || 'trilho'] = { top: top(el), h: el.offsetHeight };
   // o eclipse do final abraça a lista de contatos (no celular, também o título): lugar e tamanho saem do próprio conteúdo
   { const l = $('.contato__l').getBoundingClientRect(), a = env.stage ? l : $('#t-contato').getBoundingClientRect(), m = env.stage ? l.width / 2 : innerWidth / 2 - 14, meia = (l.bottom - a.top) / 2; Object.assign(sec.contato, { cx: env.stage ? (l.left + l.width / 2) / innerWidth : .5, cy: a.top + scrollY + meia - sec.contato.top, pe: (sec.contato.h - $('.rodape').offsetHeight) / vh, r: Math.max(env.stage ? .405 : .3, (Math.hypot(m, meia) + (env.stage ? 16 : 38)) / vh) }); }
+  // autorais: a sombra do fundo segue a altura real do título e do texto, que muda com a proporção da tela
+  { const r = $$('.autorais .dupla > *').map((e) => e.getBoundingClientRect()), a = Math.min(...r.map((q) => q.top)) + scrollY - sec.autorais.top, z = Math.max(...r.map((q) => q.bottom)) + scrollY - sec.autorais.top, meia = (z - a) / 2 / vh; Object.assign(sec.autorais, { ty: (a + z) / 2 / vh - meia * .5 - .015, th: Math.max(.06, meia * 1.82) }); }
   tops = $$('[data-cliente]').map(top); processo.measure(); navMark(true); tone = null;
 }
 
@@ -126,7 +128,7 @@ function frame(now) {
   // no final volta o eclipse da entrada, e o contato mora dentro dele
   if (fim) { fundo.veste('fim'); fundo.mira(env.stage ? { x: sec.contato.cx, y: Math.min(.525, sec.contato.pe + .03 - sec.contato.r), r: sec.contato.r, calma: [.2, .5, .32, .7, .66] } : { x: .5, y: (sec.contato.top + sec.contato.cy - y) / vh, r: sec.contato.r, calma: [.5, .92, 1.1, .17, .82], gruda: true }); if (env.stage) { const s = ((1 - ease(clamp((y + vh - sec.contato.top) / Math.min(vh, sec.contato.h)))) * -vh * .16).toFixed(1); if (s !== subida) { subida = s; final.style.transform = `translate3d(0,${s}px,0)`; } } else if (subida) { subida = ''; final.style.transform = ''; } }
   else if (meio) { fundo.veste('estudio'); fundo.mira(motivos.luz()); }
-  else if (autos) { const d = (sec.autorais.top - y) / vh; fundo.veste(leque.slug); fundo.mira(env.stage ? { x: .49, y: d + .67, r: .44, calma: [.42, d + .185, .68, .08, .9], gruda: true } : { x: .66, y: d + .36, r: .27, gruda: true, calma: [.4, d + .20, 1.3, .24, .9] }); }
+  else if (autos) { const d = (sec.autorais.top - y) / vh; fundo.veste(leque.slug); fundo.mira(env.stage ? { x: .49, y: d + .67, r: .44, calma: [.42, d + sec.autorais.ty, .68, sec.autorais.th, .92], gruda: true } : { x: .66, y: d + .36, r: .27, gruda: true, calma: [.4, d + .20, 1.3, .24, .9] }); }
   else palcoM();
   const coberta = entrada?.coberta && !molhada; if (molhada) molhada--;                       // atrás da viagem nada precisa ser desenhado
   fundo.sobe(env.reduced ? 0 : y / vh * .11, y); if (!coberta) fundo.step(dt, palcoOn || fim || meio || autos || near(sec.autorais));

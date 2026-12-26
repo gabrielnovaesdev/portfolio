@@ -6,7 +6,7 @@ export { MAPA_GALAXIA, MAPA_NEVOA, TELA } from './universo-luz.js';
 // calma: elipse onde há texto (centro e meio tamanho, em fração da tela) e quanto a luz se recolhe ali
 const COMUM = `
 uniform vec2 tela; uniform vec4 calma; uniform float quieta, forca, titulo;
-float livre() { vec2 u = vec2(gl_FragCoord.x, tela.y - gl_FragCoord.y) / tela, d = (u - calma.xy) / calma.zw; return (1. - quieta * exp(-pow(dot(d, d), 1.4))) * mix(.22, 1., smoothstep(.02, .17, u.y)) * mix(.26, 1., smoothstep(1., .84, u.y)) * (1. - titulo * .74 * exp(-pow(dot((u - vec2(.13, .15)) / vec2(.21, .12), (u - vec2(.13, .15)) / vec2(.21, .12)), 1.5))); }   // menu em cima e índice embaixo também pedem sombra
+float livre() { vec2 u = vec2(gl_FragCoord.x, tela.y - gl_FragCoord.y) / tela, d = (u - calma.xy) / calma.zw; return (1. - quieta * exp(-pow(dot(d, d), 1.4))) * mix(.15, 1., smoothstep(.035, .18, u.y)) * mix(.22, 1., smoothstep(1., .83, u.y)) * (1. - titulo * .84 * exp(-pow(dot((u - vec2(.19, .14)) / vec2(.27, .11), (u - vec2(.19, .14)) / vec2(.27, .11)), 1.5))); }   // menu em cima e índice embaixo também pedem sombra
 vec3 tom(vec3 x) { x *= .85; return pow(clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.), vec3(1. / 2.2)); }`;
 
 export const CEU = V + `in vec2 uv; out vec4 o; uniform sampler2D A; uniform vec3 cor, luz; uniform vec2 foco, desvio; uniform float nuvem;` + COMUM + `
@@ -27,7 +27,7 @@ export const ESTRELA = V + `in vec2 q; in vec4 c; out vec4 o; uniform vec3 luz;`
 
 // quadro em volta de um corpo: q em raios, y para cima
 export const CORPO_V = V + `uniform vec2 centro, meia; uniform float raio; uniform vec2 tela; out vec2 q; void main() { vec2 l = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2. - 1.; q = l * meia; vec2 p = centro + vec2(q.x, -q.y) * raio; gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., 0., 1.); }`;
-export const MUNDO = V + `in vec2 q; out vec4 o; uniform sampler2D cor, dados, mar; uniform mat3 G; uniform vec3 L, luz, ceu, t0, t1, t2, an; uniform vec4 tipo; uniform vec2 anel; uniform float tinge, tempo, px, alfa, larg;` + RUIDO + COMUM + `
+export const MUNDO = V + `in vec2 q; out vec4 o; uniform sampler2D cor, dados, mar; uniform mat3 G; uniform vec3 L, luz, ceu, t0, t1, t2, a0, a1, an; uniform vec4 tipo; uniform vec2 anel; uniform float tinge, tempo, px, alfa, larg;` + RUIDO + COMUM + `
 float dens(float r) { float x = r * 38.; return (.35 + .65 * rd(vec3(x, 1., 3.))) * (.5 + .5 * rd(vec3(x * 5., 2., 3.))) * smoothstep(0., .03, r) * smoothstep(1., .96, r) * (1. - .93 * exp(-pow((r - .62) / .022, 2.))); }
 void main() {
   float r = length(q), cob = smoothstep(1. + px, 1. - px, r); vec3 k = vec3(0.); float A = 0.;
@@ -46,7 +46,7 @@ void main() {
   // ar: brilho que vaza da borda iluminada
   float h = max(r - 1., 0.); vec3 u3 = vec3(q / max(r, 1e-3), 0.); float dia2 = smoothstep(-.45, .75, dot(u3, L)); k += (1. - cob) * ceu * (exp(-h * 46.) * .95 + exp(-h * 11.) * .22 + exp(-h * 3.6) * .055) * dia2 * smoothstep(.62, .30, h);
   vec3 c = tom(k * 1.12 * forca);
-  if (anel.y > 0.) { float zr = -(an.x * q.x + an.y * q.y) / an.z, ro = length(vec3(q, zr)), x = (ro - anel.x) / (anel.y - anel.x); float zs = r < 1. ? sqrt(1. - r * r) : -9.; if (x > 0. && x < 1. && (r > 1. || zr > zs)) { float D = dens(x); vec3 P = vec3(q, zr); float b = dot(P, L), som = b < 0. ? smoothstep(.96, 1.04, length(P - L * b)) : 1.; vec3 a = tom(mix(t0, t1, rd(vec3(x * 22., 7., 1.))) * luz * 1.05 * som * forca); float al = D * .86; c = mix(c, a, al); A = max(A, al); } }
+  if (anel.y > 0.) { float zr = -(an.x * q.x + an.y * q.y) / an.z, ro = length(vec3(q, zr)), x = (ro - anel.x) / (anel.y - anel.x); float zs = r < 1. ? sqrt(1. - r * r) : -9.; if (x > 0. && x < 1. && (r > 1. || zr > zs)) { float D = dens(x); vec3 P = vec3(q, zr); float b = dot(P, L), som = b < 0. ? smoothstep(.96, 1.04, length(P - L * b)) : 1.; vec3 a = tom(mix(a0, a1, rd(vec3(x * 22., 7., 1.))) * luz * 1.05 * som * forca); float al = D * .86; c = mix(c, a, al); A = max(A, al); } }
   float v = livre(); o = vec4(c * alfa * mix(.15, 1., v), A * alfa);
 }`;
 

@@ -113,7 +113,7 @@ export function createPalco({ retrato, fundo, frozen }) {
     const cy = vh * .5 + 18, E = enter.v, lit = hero ? (hover?.slug || (idle ? seq[cycle] : null)) : null, foco = stage ? pose(cur, cur - c).x / vw : lit ? POS[lit][0] : .685 + X * .12;
     any.to = hero && hover ? 1 : 0; any.step(dt); lx.to = foco - .62; ly.to = stage ? 0 : lit ? (POS[lit][1] - .44) * .5 : Y * .06; lx.step(dt); ly.step(dt);
     // o mundo fica atrás de quem está em cena; do lado do texto a luz se recolhe
-    if (stage) fundo.mira({ x: .62 + lx.v * .86, y: .575, r: .54, calma: [cur % 2 ? .85 : .14, .46, .25, .62, .97], titulo: 1 }); else fundo.mira({ x: .685 + (lit ? (POS[lit][0] - .685) * .12 : 0), y: .45 + ly.v * .3, r: .345, calma: [.16, .5, .30, .7, .8] });
+    if (stage) fundo.mira({ x: .62 + (lugar[cur][0] / vw - .62) * .86, y: .575, r: .54, calma: [cur % 2 ? .85 : .14, .46, .25, .62, .97], titulo: 1 }); else fundo.mira({ x: .685 + (lit ? (POS[lit][0] - .685) * .12 : 0), y: .45 + ly.v * .3, r: .345, calma: [.16, .5, .30, .7, .8] });
     fundo.olha(X, Y);
 
     for (const t of telas) {
