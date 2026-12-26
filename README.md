@@ -16,11 +16,7 @@
 
 <br>
 
-<sub>
-
-**[Sobre](#-sobre)** &nbsp;·&nbsp; **[A página](#-a-página)** &nbsp;·&nbsp; **[Uma versão para cada situação](#-uma-versão-para-cada-situação)** &nbsp;·&nbsp; **[Rodando localmente](#-rodando-localmente)** &nbsp;·&nbsp; **[Publicação](#-publicação)** &nbsp;·&nbsp; **[Estrutura](#-estrutura)** &nbsp;·&nbsp; **[Limites conhecidos](#-limites-conhecidos)**
-
-</sub>
+<sub>**[Sobre](#-sobre)** &nbsp;·&nbsp; **[A página](#-a-página)** &nbsp;·&nbsp; **[Uma versão para cada situação](#-uma-versão-para-cada-situação)** &nbsp;·&nbsp; **[Rodando localmente](#-rodando-localmente)** &nbsp;·&nbsp; **[Publicação](#-publicação)** &nbsp;·&nbsp; **[Estrutura](#-estrutura)** &nbsp;·&nbsp; **[Limites conhecidos](#-limites-conhecidos)**</sub>
 
 </div>
 
@@ -102,7 +98,8 @@ $env:SITE_URL = 'https://seu-dominio.com/'; npm run build
 <br>
 
 1. Acrescente o projeto em `src/data.js` e os textos nos três arquivos de `src/i18n/`.
-2. Coloque em `public/media/projetos/`:
+2. Dê um mundo a ele em `src/cena/fundo.js`: uma linha em `MUNDOS` (planeta, luz e giro) e o `slug` em `ORDEM`. A cor vem de `src/data.js`.
+3. Coloque em `public/media/projetos/`:
    - `slug.webp` (1920×1200), `slug-sm.webp` (960) e `slug-xs.webp` (520)
    - `slug-2.webp` e `slug-3.webp` (1600×1000)
    - `slug.mp4` (1280×800) e `slug-m.mp4` (640)
