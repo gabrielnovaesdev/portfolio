@@ -32,7 +32,7 @@
 
 ## ◆ Sobre
 
-Meu portfólio: quem eu sou, o que eu faço e os projetos que já estão no ar. O site inteiro tem **um só fundo vivo, em WebGL**, atrás da página. O topo, "Por que trabalhar comigo" e o contato são aberturas para esse fundo, e as outras seções são folhas opacas que passam por cima. A cor, a luz e as dobras mudam conforme o projeto em cena.
+Meu portfólio: quem eu sou, o que eu faço e os projetos que já estão no ar. A entrada é uma viagem pelo espaço e o site continua nela: **um só fundo vivo, em WebGL**, fica atrás da página, e cada projeto tem o seu mundo. O topo, "Por que trabalhar comigo" e o contato são aberturas para esse fundo, e as outras seções são folhas opacas que passam por cima. Trocar de projeto é viajar até o mundo dele, e o eclipse da entrada volta no contato.
 
 A versão anterior continua na branch [`versao-anterior`](https://github.com/gabrielnovaesdev/portfolio/tree/versao-anterior).
 
@@ -41,9 +41,9 @@ A versão anterior continua na branch [`versao-anterior`](https://github.com/gab
 | Seção | O que acontece |
 | --- | --- |
 | **Topo e clientes** | A tela da HubClass sai do topo e abre a sequência com Rosazul, Pizzaria Cinthya e Jefinho do Corte |
-| **Mais projetos** | Cinco projetos autorais, em leque |
+| **Mais mundos para explorar** | Cinco projetos autorais, em leque |
 | **Serviços** | Seis demonstrações que funcionam. Loja, painel e atendimento são o mesmo negócio fictício: o pedido feito na loja aparece no painel |
-| **Reel** | A entrada passa por óculos 3D e termina no vídeo, com controles |
+| **Reel** | A entrada passa por óculos 3D, no espaço, e termina no vídeo, com controles |
 | **Por que trabalhar comigo** | O botão "Pedir orçamento" passa por quatro etapas e no fim é o botão de verdade |
 | **Fechamento** | Ferramentas, processo, dúvidas, contato e rodapé |
 
@@ -83,7 +83,7 @@ $env:SITE_URL = 'https://seu-dominio.com/'; npm run build
 ```text
 ├── index.html, privacidade.html
 ├── src/
-│   ├── main.js       Liga a entrada (tecido de luz) e chama o site
+│   ├── main.js       Liga a entrada (viagem pelo espaço) e chama o site
 │   ├── site.js       Ciclo único de animação, rolagem, navegação e tema
 │   ├── env.js        Capacidades do aparelho e matemática de movimento (molas)
 │   ├── data.js       Projetos, ferramentas, serviços e contato

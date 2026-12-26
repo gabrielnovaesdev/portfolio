@@ -1,16 +1,28 @@
-/* Entrada: o tecido de luz. A folha nasce escura no HTML e some sozinha se o script falhar. */
+/* Entrada: a viagem pelo espaço. A folha nasce escura no HTML e some sozinha se o script falhar. */
 .entrada { display:none; }
-.entrada-on .entrada { display:block; position:fixed; inset:0; z-index:90; background:#08070a; color:#fff; contain:strict; animation:entrada-teto 1ms 9s forwards; }
+.entrada-on .entrada { display:block; position:fixed; inset:0; z-index:90; background:#030308; color:#fff; contain:strict; animation:entrada-teto 1ms 9s forwards; } .entrada-on .entrada.viva { animation:none; }
 @keyframes entrada-teto { to { visibility:hidden; } }
 .entrada-on .semente { z-index:91; }   /* o preparo da placa de vídeo só conta se for desenhado: fica à frente da folha escura, a 0,6% */
 .entrada canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; } .entrada canvas.on { opacity:1; }
-.entrada__n { position:absolute; z-index:1; left:var(--m); bottom:26px; margin:0; font-size:.95rem; line-height:44px; opacity:0; transition:opacity 220ms; } .entrada__n span { opacity:.8; } .entrada__n b { font-weight:600; } .entrada__n.on { opacity:1; }
-.entrada__p { position:absolute; z-index:1; right:calc(var(--m) - 14px); bottom:26px; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:none; color:inherit; font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; transition:opacity 160ms,background-color 160ms; } .entrada__p:hover { background:rgb(255 255 255 / .14); }
-/* aberta: o próprio pano já cobre tudo, então a folha escura sai de trás dele com a luz ainda apagada; por baixo já está o site */
-.entrada-on .entrada.aberta { background:none; } .entrada-on .entrada.puxa { background:none; pointer-events:none; } .entrada.puxa :is(.entrada__n,.entrada__p) { opacity:0; }
+/* Texto só com movimento e opacidade: desfoque e sombra borrada compilam na placa na primeira vez e custavam até 600 ms no meio da viagem.
+   A sombra embaixo de cada nome é do próprio universo. */
+/* a frase abre a viagem e sai para a frente quando a câmera mergulha */
+.entrada__f { position:absolute; z-index:1; inset:auto var(--m) 15vh; margin:0; font-size:clamp(1.9rem,4.3vw,4.2rem); line-height:1.08; font-weight:600; letter-spacing:-.03em; text-align:center; text-wrap:balance; }
+.entrada__f span { display:inline-block; animation:entrada-frase 1.2s 260ms cubic-bezier(.16,.84,.3,1) both; } .entrada.curta .entrada__f { display:none; }
+@keyframes entrada-frase { from { opacity:0; transform:translateY(.6em); } to { opacity:1; transform:none; } }
+.entrada.partiu .entrada__f { opacity:0; transform:scale(1.16); transition:opacity 340ms ease-in,transform 420ms ease-in; }
+/* nome de cada mundo, do lado oposto ao planeta: sobe de trás da linha, fica parado para ser lido e sai de uma vez */
+.entrada__m { position:absolute; z-index:1; left:var(--m); bottom:15vh; margin:0; opacity:.004; will-change:opacity; transition:opacity 180ms ease-in; } .entrada__m--d { left:auto; right:var(--m); text-align:right; }
+.entrada__m b { display:block; overflow:hidden; padding:0 .06em .16em; margin:0 -.06em; font-size:clamp(2.5rem,5.6vw,5.4rem); line-height:1; font-weight:600; letter-spacing:-.035em; white-space:nowrap; } .entrada__m b span { display:inline-block; transform:translateY(112%); will-change:transform; } .entrada__m i { display:block; font-style:normal; font-size:clamp(1rem,1.35vw,1.3rem); line-height:1.35; opacity:0; }
+.entrada__m.on { opacity:1; transition:none; } .entrada__m.on b span { transform:none; transition:transform 620ms cubic-bezier(.16,.84,.3,1); } .entrada__m.on i { opacity:.86; transition:opacity 320ms 90ms ease-out; }
+.entrada__m.foi b span { transform:none; } .entrada__m.foi i { opacity:.86; }
+.entrada__p { position:absolute; z-index:2; right:calc(var(--m) - 14px); bottom:24px; min-height:44px; padding:0 14px; border:0; border-radius:12px; background:none; color:inherit; font:inherit; font-size:.95rem; font-weight:600; cursor:pointer; transition:opacity 160ms,background-color 160ms; } .entrada__p:hover { background:rgb(255 255 255 / .14); }
+.entrada.pulou :is(.entrada__f,.entrada__m,.entrada__p) { opacity:0; transition:opacity 140ms; }
+/* a onda abre um buraco no próprio desenho: a folha escura sai de trás dele e, por baixo, já está o site */
+.entrada-on .entrada.puxa { background:none; pointer-events:none; } .entrada.puxa :is(.entrada__f,.entrada__m,.entrada__p) { opacity:0; }
 .entrada-on .entrada.some { opacity:0; transition:opacity 320ms ease-out; pointer-events:none; }
-/* o retrato não faz parte da entrada: espera o pano sair e sobe na luz */
+/* o retrato não faz parte da entrada: espera a onda passar e sobe na luz */
 .entrada-puxa .palco .retrato > * { opacity:0; }
 .entrada-chega .palco .retrato > * { animation:entrada-eu 1.15s cubic-bezier(.16,.84,.3,1) both; }
 @keyframes entrada-eu { from { opacity:0; transform:translateY(9%); } 40% { opacity:1; } to { opacity:1; transform:none; } }
-@media (max-width:699px) { .entrada__n,.entrada__p { bottom:calc(12px + env(safe-area-inset-bottom)); } }
+@media (max-width:699px) { .entrada__p { bottom:calc(12px + env(safe-area-inset-bottom)); } .entrada__m,.entrada__m--d { left:var(--m); right:var(--m); bottom:17vh; text-align:center; } .entrada__m b { font-size:clamp(2.2rem,11.4vw,4rem); } .entrada__f { bottom:18vh; font-size:clamp(2rem,9.4vw,3.4rem); } }

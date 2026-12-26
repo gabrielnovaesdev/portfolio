@@ -11,7 +11,9 @@ export function estatico() {
       const pt = JSON.parse(fs.readFileSync(at('i18n/pt.json'), 'utf8'));
       const { moldes, icon, esc } = await import(at('moldes.js').href + '?v=' + fs.statSync(at('moldes.js')).mtimeMs);
       const m = moldes(pt);
-      return html
+      // os poucos textos da entrada em inglês e espanhol vão junto: ela começa antes de o código dos idiomas chegar
+      const chaves = ['intro.line', 'intro.skip', ...['hubclass', 'rosazul', 'pizzaria', 'jefinho'].map((s) => `projects.${s}.kind`)], textos = Object.fromEntries(['en', 'es'].map((l) => { const d = JSON.parse(fs.readFileSync(at(`i18n/${l}.json`), 'utf8')); return [l, Object.fromEntries(chaves.map((k) => [k, d.t[k] ?? k.split('.').reduce((o, p) => o[p], d)]))]; }));
+      return html.replace('/*entrada-textos*/{}', () => JSON.stringify(textos).replace(/</g, '\\u003c'))
         .replace(/<!--(\w+)-->/g, (a, k) => { if (!(k in m)) throw new Error('molde ausente: ' + k); return m[k]; })
         .replace(/<i-(\w+)\/>/g, (_, k) => icon(k)).replace(/%whatsapp%/g, esc(m.whatsapp))
         .replace(/(<(\w+)[^>]*\sdata-t="([^"]+)"[^>]*>)(<\/\2>)/g, (_, a, tag, k, z) => a + m.T(k) + z)

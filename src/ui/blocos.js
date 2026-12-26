@@ -34,7 +34,7 @@ export function createMotivos({ vai }) {
   return {
     get janela() { return janela; }, get etapa() { return etapa; },
     // a abertura para o fundo vai do início do ofício até a folha clara
-    aberto: (y) => y + vh > base && y < base + janela, luz: () => [foco.v, .42, env.stage ? .16 : .5, 1.05],
+    aberto: (y) => y + vh > base && y < base + janela, luz: () => (env.stage ? { x: .52 + foco.v * .22, y: .46, r: .46, calma: [.16, .5, .30, .7, .72] } : { x: .60, y: .64, r: .34, calma: [.5, .28, 1.5, .40, .9], forca: .8 }),
     pointer(x, y) { px = x / innerWidth * 2 - 1; py = y / innerHeight * 2 - 1; },
     measure() { const lista = $('.oficio__s', of); lista.style.setProperty('--alt', (innerWidth >= 1000 ? Math.max(...$$('li > p', lista).map((p) => p.offsetHeight)) + 12 : 0) + 'px'); { const c = $('.oficina', of), w = botao.offsetWidth, h = botao.offsetHeight; c.style.setProperty('--meio', w / 2 + 'px'); c.style.setProperty('--alto', h / 2 + 'px'); $('.of__m--a b', of).textContent = Math.round(h) + ' px'; $('.of__m--b b', of).textContent = Math.round(parseFloat(getComputedStyle(botao).borderRadius)) + ' px'; }   // as cotas são medidas no botão que está na tela
       vh = innerHeight; vw = document.documentElement.clientWidth; const at = (e) => [e.getBoundingClientRect().top + scrollY, e.offsetHeight]; box = at(hands); ofi = at(of); base = at(sec)[0]; janela = at(folha)[0] - base; if (env.reduced) phones.forEach((p) => { p.style.transform = ''; }); if (!env.stage) peca.style.transform = ''; },

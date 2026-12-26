@@ -33,7 +33,7 @@
   <!-- Tema antes da primeira pintura: sem piscar a cor errada -->
   <script>(function(d,t){try{t=localStorage.getItem('gn-tema')}catch(e){}d.className='js';d.dataset.tema=t==='claro'||t==='escuro'?t:matchMedia('(prefers-color-scheme:dark)').matches?'escuro':'claro';var c=matchMedia('(prefers-reduced-motion:reduce)').matches;if(c)d.classList.add('calmo');else if(d.clientWidth>=1000&&innerHeight>=560&&d.clientWidth/innerHeight>1.2)d.classList.add('cena');
   // entrada: só na primeira página da visita, sem link direto para uma seção, sem economia de dados e sem redução de movimento
-  try{var q=location.search,n=navigator.connection||{};if(/[?&]entrada\b/.test(q)&&!c||!c&&!n.saveData&&!location.hash&&!/sem-gl/.test(q)&&!sessionStorage.getItem('gn-entrada')){d.classList.add('entrada-on');window.__tecido=fetch(new URL('media/entrada/tecido'+(innerWidth<700?'-m':'')+'.bin',document.querySelector('link[rel=icon]').href),{priority:'high'});window.__tecido.catch(function(){})}}catch(e){}
+  try{var q=location.search,n=navigator.connection||{};if(/[?&]entrada\b/.test(q)&&!c||!c&&!n.saveData&&!location.hash&&!/sem-gl/.test(q)&&!sessionStorage.getItem('gn-entrada')){d.classList.add('entrada-on')}}catch(e){}
   addEventListener('error',function(e){if(e.target.tagName==='SCRIPT')d.classList.remove('cena','js','entrada-on')},true)})(document.documentElement)</script>
   <link rel="preload" as="image" href="/media/retrato.webp" fetchpriority="high" media="(min-width: 700px)">
   <link rel="preload" as="image" href="/media/retrato-m.webp" fetchpriority="high" media="(max-width: 699px)">
@@ -42,12 +42,19 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <!-- Entrada: um tecido de luz cobre a página enquanto os projetos carregam. Só aparece com a classe entrada-on. -->
-  <div class="entrada" data-entrada><canvas aria-hidden="true"></canvas><p class="entrada__n" aria-hidden="true"><span data-t="hero.now"></span> <b data-entrada-n>Gabriel Novaes</b></p><button class="entrada__p" type="button" data-t="intro.skip"></button></div>
-  <!-- O tecido nasce aqui, em uma linha separada, antes de o resto da página ser lido. src/cena/entrada.js assume daqui. -->
-  <script>(function(d){if(!d.classList.contains('entrada-on'))return;try{var cv=document.querySelector('.entrada canvas');if(!cv.transferControlToOffscreen||/sem-worker/.test(location.search)||!navigator.userAgentData&&!new OffscreenCanvas(1,1).getContext('webgl2'))return;
-  var volta=false;try{volta=!!localStorage.getItem('gn-entrada')&&!/[?&]entrada\b/.test(location.search)}catch(e){}var w=new Worker('/src/cena/entrada-worker.js',{type:'module'}),t=cv.transferControlToOffscreen(),q=[];w.onmessage=function(e){q.push(e.data)};w.onerror=function(){q.push(['falha','worker'])};
-  w.postMessage(['abre',{cv:t,w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1,leve:innerWidth<700,curta:volta,casa:{cor:'#b3241a',luz:'#ff8a78',nome:'Gabriel Novaes'}}],[t]);window.__entrada={w:w,q:q};window.__tecido.then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){w.postMessage(['dados',b],[b])}).catch(function(){q.push(['falha','tecido']);w.onmessage&&w.onmessage({data:['falha','tecido']})})}catch(e){}})(document.documentElement)</script>
+  <!-- Entrada: uma viagem pelo espaço, um mundo por cliente, enquanto os projetos carregam. Só aparece com a classe entrada-on. -->
+  <div class="entrada" data-entrada><canvas aria-hidden="true"></canvas>
+    <p class="entrada__f" aria-hidden="true"><span data-t="intro.line"></span></p>
+    <p class="entrada__m" aria-hidden="true"><b><span>HubClass</span></b><i data-t="projects.hubclass.kind"></i></p><p class="entrada__m entrada__m--d" aria-hidden="true"><b><span>Rosazul</span></b><i data-t="projects.rosazul.kind"></i></p>
+    <p class="entrada__m" aria-hidden="true"><b><span>Pizzaria Cinthya</span></b><i data-t="projects.pizzaria.kind"></i></p><p class="entrada__m entrada__m--d" aria-hidden="true"><b><span>Jefinho do Corte</span></b><i data-t="projects.jefinho.kind"></i></p>
+    <button class="entrada__p" type="button" data-t="intro.skip"></button></div>
+  <!-- A viagem começa aqui, em uma linha separada, antes de o resto da página ser lido. src/cena/entrada.js assume daqui. -->
+  <script>(function(d){if(!d.classList.contains('entrada-on'))return;var el=document.querySelector('.entrada'),L=/*entrada-textos*/{};
+  try{var l=(/[?&]lang=(\w\w)/.exec(location.search)||[])[1]||localStorage.getItem('gn-lang')||(navigator.languages||[navigator.language||'']).map(function(x){return x.slice(0,2).toLowerCase()}).filter(function(x){return x==='pt'||L[x]})[0];if(L[l])el.querySelectorAll('[data-t]').forEach(function(e){e.textContent=L[l][e.dataset.t]||e.textContent})}catch(e){}
+  try{var volta=false;try{volta=!!localStorage.getItem('gn-entrada')&&!/[?&]entrada\b/.test(location.search)}catch(e){}if(volta)el.classList.add('curta');
+  var cv=el.querySelector('canvas');if(!cv.transferControlToOffscreen||/sem-worker/.test(location.search)||!navigator.userAgentData&&!new OffscreenCanvas(1,1).getContext('webgl2'))return;
+  var w=new Worker('/src/cena/entrada-worker.js',{type:'module'}),t=cv.transferControlToOffscreen(),q=[];w.onmessage=function(e){q.push(e.data)};w.onerror=function(){q.push(['falha','worker'])};
+  w.postMessage(['abre',{cv:t,w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1,leve:innerWidth<700,curta:volta,base:new URL('media/entrada/',document.querySelector('link[rel=icon]').href).href}],[t]);window.__entrada={w:w,q:q}}catch(e){}})(document.documentElement)</script>
   <svg class="sprite" aria-hidden="true" width="0" height="0">
     <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-fora" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>

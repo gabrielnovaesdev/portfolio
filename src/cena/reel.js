@@ -33,9 +33,8 @@ export function createReel({ frozen }) {
     await new Promise((ok, no) => { w.onmessage = ({ data }) => { if (data === 'pronto') ok(); else { if (data === 'perdeu') lost(); no(new Error(data)); } }; w.onerror = (e) => no(new Error(e.message)); w.postMessage(['cria', { ...opt, canvas: off }], [off]); });
     return { resize: (a, b) => w.postMessage(['tam', a, b, devicePixelRatio]), render: (...v) => w.postMessage(['cena', ...v]) };
   }
-  // cor do papel (tema atual) -> preto da sala de cinema
-  let paper = [1, 1, 1]; const readPaper = () => { const c = getComputedStyle(document.documentElement).backgroundColor.match(/[\d.]+/g).map(Number); paper = c.slice(0, 3).map((v) => v / 255); };
-  const NIGHT = [.043, .044, .055];
+  // do escuro do espaço (com estrelas, em oculos.js) para o preto da sala de cinema
+  const ESPACO = [.022, .024, .042], NIGHT = [.043, .044, .055];
 
   // Montar os óculos ocupa a placa de vídeo por um instante: main.js chama isto com a página parada; perto da seção, vai de qualquer jeito
   function prepare() { if (use3d() && !loading) loading = build().then((s) => { scene = s; last = -1; }, (e) => { console.info('Óculos em 3D indisponíveis:', e.message); dead = true; measure(); }); }
@@ -47,20 +46,19 @@ export function createReel({ frozen }) {
     if (near && use3d()) { prepare(); if (calma) source(); }
     else if (near && !env.saveData && !env.reduced && parou > .18) source();   // no fluxo simples o decodificador só abre com a rolagem parada; até lá, o pôster
     if (!on) { if (!video.paused && !document.fullscreenElement) video.pause(); if (seen) { seen = false; canvas.style.visibility = 'hidden'; } return; }
-    if (!seen) { seen = true; readPaper(); last = -1; }
+    if (!seen) { seen = true; last = -1; }
     const raw = (y - top) / (LEN * vh), k = clamp(raw / .72), auto = user ?? (!env.reduced && !env.saveData && !frozen());
     const want = auto && !frozen() && (use3d() ? k > .03 : y + vh * .55 > top); if (want && video.paused && (user || (use3d() ? video.src || calma : parou > .18))) { source(); video.play().catch(() => {}); } else if (!want && !video.paused && user !== true && !document.fullscreenElement) video.pause();
     if (!use3d()) return;
     tx = damp(tx, mx, 4, dt); ty = damp(ty, my, 4, dt);
-    const done = k >= 1, night = smooth(.18, .72, k), room = paper.map((c, i) => mix(c, NIGHT[i], night));
-    fade = 1 - smooth(.72, .80, k); if (scene && !done) { readT(now); scene.render(k, now / 1000, tx, ty, room, fade); } const vis = scene ? (done ? 'hidden' : 'visible') : 'hidden'; if (canvas.style.visibility !== vis) canvas.style.visibility = vis;
+    const done = k >= 1, night = smooth(.18, .72, k), room = ESPACO.map((c, i) => mix(c, NIGHT[i], night));
+    fade = 1 - smooth(.72, .80, k); if (scene && !done) { scene.render(k, now / 1000, tx, ty, room, fade); } const vis = scene ? (done ? 'hidden' : 'visible') : 'hidden'; if (canvas.style.visibility !== vis) canvas.style.visibility = vis;
     if (k === last && done) return; last = k;
     const solta = ease(clamp((k - .78) / .22)); q.style.transform = `translate3d(0,${((1 - solta) * eixo).toFixed(1)}px,0) scale(${(scene ? size(k) : 1).toFixed(4)})`;
-    const h = 1 - smooth(.08, .24, k); title.style.opacity = h.toFixed(3); title.style.transform = `translate3d(0,${(-(1 - h) * 60).toFixed(1)}px,0)`; title.style.color = night > .5 ? '#fff' : '';
+    const h = 1 - smooth(.08, .24, k); title.style.opacity = h.toFixed(3); title.style.transform = `translate3d(0,${(-(1 - h) * 60).toFixed(1)}px,0)`;
     const b = smooth(.93, 1, k); bar.style.opacity = b.toFixed(3); bar.style.transform = `translate3d(0,${((1 - b) * 24).toFixed(1)}px,0)`; bar.classList.toggle('longe', b < .5);
   }
   // pequeno dentro das lentes, cobre a tela na passagem e assenta na moldura com os controles
   const size = (k) => { const full = Math.max(vw / q.offsetWidth, vh / q.offsetHeight) * 1.03; return k < .78 ? mix(.74, full, smooth(.22, .60, k)) : mix(full, 1, ease(clamp((k - .78) / .22))); };
-  let warm = 0; const readT = (now) => { if (now - warm > 900) { warm = now; readPaper(); } };
-  return { measure, update, prepare, get escuro() { return document.documentElement.dataset.tema === 'escuro' || (scrollY - top) / (LEN * vh) / .72 > .45; }, pointer(x, y) { mx = (x / vw) * 2 - 1; my = (y / vh) * 2 - 1; }, start: () => top + (use3d() ? LEN * vh * .8 : -20) };
+  return { measure, update, prepare, escuro: true, pointer(x, y) { mx = (x / vw) * 2 - 1; my = (y / vh) * 2 - 1; }, start: () => top + (use3d() ? LEN * vh * .8 : -20) };
 }

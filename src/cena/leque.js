@@ -26,7 +26,7 @@ export function createLeque({ frozen }) {
     c.b.addEventListener('click', (e) => { if (env.stage && c.i !== open) { pick(c.i); if (dedo && e.detail) return; } c.b.dispatchEvent(new CustomEvent('abrir', { bubbles: true, detail: { slug: c.slug, media: env.stage ? c.el : c.m } })); });
   });
   return {
-    measure, get open() { return open; },
+    measure, get open() { return open; }, get slug() { return cards[open].slug; },
     // com a página parada, abre o vídeo da folha aberta e o da seguinte; as outras abrem conforme a pessoa avança
     async prepara(livre) { for (const c of cards.slice(open, open + 2)) { if (!env.stage || c.video) continue; while (!livre()) await new Promise((r) => setTimeout(r, 400)); abre(c).preload = 'auto'; await new Promise((r) => setTimeout(r, 500)); } },
     update(dt, y, on) {

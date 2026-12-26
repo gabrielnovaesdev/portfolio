@@ -1,8 +1,8 @@
 @property --tom { syntax:'<color>'; inherits:true; initial-value:#132924; }
 /* ---------- Projetos autorais: a sala continua, agora na cor da folha aberta ---------- */
-main > .autorais { position:relative; z-index:1; --tom:#132924; --papel:var(--tom); --meia:rgb(255 255 255 / .78); --foco:#fff; background:var(--tom); color:#fff; transition:--tom var(--t-cena) cubic-bezier(.4,0,.2,1); padding-bottom:clamp(72px,8vw,120px); }
+main > .autorais { position:relative; z-index:1; --tom:#132924; --papel:var(--tom); --meia:rgb(255 255 255 / .78); --foco:#fff; color:#fff; transition:--tom var(--t-cena) cubic-bezier(.4,0,.2,1); padding-bottom:clamp(72px,8vw,120px); }
 /* folhas: cada capítulo opaco passa por cima do fundo vivo, com os cantos à mostra */
-main > .autorais { border-radius:var(--folha-r) var(--folha-r) 0 0; } .autorais::after { content:''; position:absolute; left:0; right:0; top:calc(100% - 1px); height:64vh; background:var(--tom); pointer-events:none; }
+main > .autorais { border-radius:var(--folha-r) var(--folha-r) 0 0; }
 .leque__c { display:none; }
 .leque { margin-top:clamp(32px,4vw,64px); }
 .carta button { position:relative; display:block; width:100%; height:100%; color:#fff; --foco:#fff; } .carta__m { display:block; overflow:hidden; background:var(--cor); } .carta__m img,.carta__m video { width:100%; height:100%; object-fit:cover; }
@@ -23,7 +23,7 @@ html:not(.cena) .carta { flex:0 0 min(82vw,520px); scroll-snap-align:start; } ht
 
 /* ---------- Serviços ---------- */
 /* Cada capítulo claro ou escuro é uma folha que passa por cima do anterior */
-main > :is(.servicos,.processo,.duvidas) { position:relative; z-index:2; isolation:isolate; } :is(.servicos,.processo,.duvidas)::before { content:''; position:absolute; z-index:-1; inset:0; background:var(--papel); } .processo::before { background:var(--noite); }
+main > :is(.servicos,.processo,.duvidas) { position:relative; z-index:2; isolation:isolate; } :is(.servicos,.processo,.duvidas)::before { content:''; position:absolute; z-index:-1; inset:0; background:var(--papel); } .processo::before { background-color:var(--noite); }
 .processo::after { content:''; position:absolute; z-index:-2; left:0; right:0; top:calc(100% - 1px); height:64vh; background:var(--noite); pointer-events:none; } main > .duvidas { z-index:3; }
 main > .servicos { padding-top:clamp(88px,10vw,150px); }
 .servicos__g { margin-top:clamp(36px,4.5vw,72px); display:grid; gap:clamp(24px,3.4vw,56px); }
@@ -46,7 +46,7 @@ main > .reel { position:relative; padding:0; background:#0b0b0e; color:#fff; --f
 .reel__b { display:flex; align-items:center; gap:14px; width:min(100%,1280px,calc((100vh - 190px)*16/9)); } .reel__b .ib { background:rgb(255 255 255 / .13); flex:none; } .reel__b p { font-size:.95rem; color:#c6c9d2; } .fita { position:relative; flex:1; min-width:60px; height:44px; } .fita::before,.fita i { content:''; position:absolute; left:0; right:0; top:20px; height:4px; border-radius:2px; background:rgb(255 255 255 / .28); } .fita i { background:#fff; transform:scaleX(var(--p,0)); transform-origin:0 50%; }
 .reel__b input[type=range] { -webkit-appearance:none; appearance:none; position:relative; width:100%; height:44px; background:none; cursor:pointer; } .reel__b input::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; } .reel__b input::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:#fff; }
 .reel--3d { height:275vh; } .reel--3d .reel__p { position:sticky; top:0; height:100vh; padding:0; overflow:clip; grid-template:1fr/1fr; }
-.reel--3d .reel__q,.reel--3d .reel__c,.reel--3d .reel__t,.reel--3d .reel__b { grid-area:1/1; } .reel--3d .reel__q { margin-top:-24px; } .reel--3d .reel__c { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; visibility:hidden; } .reel--3d .reel__t { align-self:start; justify-self:center; margin-top:15vh; text-align:center; color:var(--tinta); pointer-events:none; } .reel--3d .reel__b { align-self:end; margin-bottom:max(18px,calc((100vh - min(1280px,100vw - 2*var(--m),(100vh - 190px)*16/9)*9/16)/2 - 58px)); }
+.reel--3d .reel__q,.reel--3d .reel__c,.reel--3d .reel__t,.reel--3d .reel__b { grid-area:1/1; } .reel--3d .reel__q { margin-top:-24px; } .reel--3d .reel__c { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; visibility:hidden; } .reel--3d .reel__t { align-self:start; justify-self:center; margin-top:15vh; text-align:center; color:#fff; pointer-events:none; } .reel--3d .reel__b { align-self:end; margin-bottom:max(18px,calc((100vh - min(1280px,100vw - 2*var(--m),(100vh - 190px)*16/9)*9/16)/2 - 58px)); }
 html:not(.cena) .reel__t { order:-1; }
 @media (max-width:640px) { .reel__b { flex-wrap:wrap; } .reel__b p { order:9; width:100%; } }
 
@@ -63,7 +63,7 @@ main > .motivos { padding:0; color:#fff; --foco:#fff; }
 .peca__b::before,.peca__b::after { content:''; position:absolute; z-index:-1; inset:0; border-radius:inherit; } .peca__b::before { background:#fff; transition:opacity var(--t-abre) var(--sai); } .peca__b::after { inset:calc(6px*var(--k)) calc(6px*var(--k)) auto auto; width:calc(40px*var(--k)); height:calc(40px*var(--k)); border-radius:calc(11px*var(--k)); background:#14161c; transition:opacity var(--t-abre) var(--sai),transform var(--t-abre) var(--sai); }
 .peca__b .i { width:calc(40px*var(--k)); height:calc(40px*var(--k)); padding:calc(10px*var(--k)); color:#fff; transition:transform var(--t-abre) var(--sai),opacity var(--t-abre) var(--sai); }
 /* rascunho: traço em SVG. Borda tracejada com canto redondo obriga a placa a compilar um programa só dela (150 ms na primeira visita) */
-.peca__r { position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:0; transition:opacity var(--t-toque) var(--sai); pointer-events:none; } .peca__r rect { x:1px; y:1px; width:calc(100% - 2px); height:calc(100% - 2px); rx:26px; fill:none; stroke:#b9b9c4; stroke-width:2; stroke-dasharray:7 6; }
+.peca__r { position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:0; transition:opacity var(--t-toque) var(--sai); pointer-events:none; } .peca__r rect { x:1px; y:1px; width:calc(100% - 2px); height:calc(100% - 2px); rx:26px; fill:rgb(12 14 30 / .66); stroke:#cfd2e4; stroke-width:2; stroke-dasharray:7 6; }
 [data-etapa='1'] > .oficio__p .peca__r { opacity:1; } [data-etapa='1'] > .oficio__p .peca__b { color:#fff; pointer-events:none; } [data-etapa='1'] > .oficio__p .peca__b::before,[data-etapa='1'] > .oficio__p .peca__b::after,[data-etapa='1'] > .oficio__p .peca__b .i { opacity:0; transform:scale(.7); } [data-etapa='1'] > .oficio__p .peca__b::before { transform:none; }
 [data-etapa='3'] > .oficio__p .peca__b { cursor:grab; } [data-etapa='3'] > .oficio__p .peca__b:active { cursor:grabbing; }
 @media (hover:hover) { [data-etapa='4'] > .oficio__p .peca__b:hover .i { transform:translateX(6px); } }
@@ -174,3 +174,10 @@ main > .contato { position:relative; min-height:100svh; padding-block:0; display
 .d-3d__e:not([hidden]) ~ .d-3d__c { display:none; }
 /* As gravações destes dois sites trazem a barra de rolagem na borda direita: o corte de 1,2% a esconde. */
 video[src*='/monolito'],video[src*='/nebula'] { transform:scale(1.0127); transform-origin:0 0; }
+
+/* ---------- O espaço nas seções que passam por cima do fundo ---------- */
+/* processo: céu parado e, no fim, o horizonte do mundo a que se chega (o lançamento). Só pintura, nada anima */
+.processo::before { background-color:#07080f; background-image:radial-gradient(circle 150vw at 50% calc(100% + 141vw),#0c1330 99.1%,rgb(214 228 255 / .95) 99.45%,rgb(122 165 255 / .50) 99.9%,rgb(84 124 255 / .20) 102%,rgb(60 90 220 / .07) 106%,transparent 112%),radial-gradient(70vw 60vh at 88% 14%,rgb(120 34 40 / .34),transparent 70%),radial-gradient(80vw 80vh at 4% 52%,rgb(40 52 130 / .30),transparent 70%),url(/media/estrelas.svg); background-repeat:no-repeat,no-repeat,no-repeat,repeat; }
+main > .processo { --noite:#07080f; --noite-2:#121526; --noite-l:#262b40; padding-bottom:calc(var(--vao) + 11vw); }
+/* folhas claras nascem como o dia no horizonte: um fio de luz e o ar em volta */
+.motivos__f,.servicos::before { box-shadow:0 -1px 0 rgb(255 255 255 / .55),0 -10px 60px -6px rgb(150 178 255 / .42); }
