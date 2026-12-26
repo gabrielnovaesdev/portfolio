@@ -1,6 +1,6 @@
 # Portfólio de Gabriel Novaes
 
-Redesenho completo do portfólio, em português, inglês e espanhol. A versão anterior está no histórico desta branch e na `main`.
+Redesenho completo do portfólio, em português, inglês e espanhol. A versão anterior está na branch `versao-anterior`.
 
 ## Rodar
 
@@ -12,6 +12,8 @@ npm test                           # testes no Brave, com o preview aberto; o en
 ```
 
 O build sai em `dist/`, só arquivos estáticos com caminhos relativos. Use uma hospedagem com gzip ou brotli.
+
+**Publicação.** Todo push na `main` compila e publica sozinho, na Vercel (`vercel.json`) e no GitHub Pages (`.github/workflows/publicar.yml`).
 
 **Endereço público.** `canonical`, `og:url`, `og:image` e `twitter:image` usam `SITE_URL`, no topo de `vite.config.js`. O valor atual é a publicação da Vercel, provisória. Com domínio próprio, troque ali ou passe na hora do build. Endereço local é recusado.
 
