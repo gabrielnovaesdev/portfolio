@@ -6,9 +6,13 @@
 .fundo canvas { position:absolute; z-index:1; inset:0; width:100%; height:100%; opacity:0; transition:opacity 1.1s linear; } .fundo canvas.on { opacity:1; }
 html:not(.cena) .fundo::before { background:radial-gradient(56% 34% at 50% 60%,rgb(255 255 255 / .26),rgb(255 255 255 / .08) 52%,transparent 100%); }
 .tela { display:block; border-radius:clamp(8px,1vw,14px); }
-.tela__m { position:relative; display:block; aspect-ratio:16/10; border-radius:inherit; overflow:hidden; background:var(--cor); box-shadow:0 0 0 1px rgb(255 255 255 / .10),0 24px 50px -18px rgb(0 0 0 / .55); }
+/* o raio é repetido, e não herdado: com `inherit`, mover a tela fazia o navegador recalcular os filhos dela em todo quadro (3x o custo de estilo no topo) */
+.tela__m { position:relative; display:block; aspect-ratio:16/10; border-radius:clamp(8px,1vw,14px); overflow:hidden; background:var(--cor); box-shadow:0 0 0 1px rgb(255 255 255 / .10),0 24px 50px -18px rgb(0 0 0 / .55); }
 .tela__m img,.tela__m video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.tela__m video { opacity:0; transition:opacity 320ms var(--sai); } .tela__m video.on { opacity:1; }
+/* o vídeo fica atrás da imagem e nunca é translúcido; quem some é a imagem. Vídeo com transparência obriga a placa a compilar um programa novo no meio da rolagem (100 a 170 ms na primeira visita) */
+.tela__m img { transition:opacity 320ms var(--sai); } .tela__m video.on ~ img { opacity:0; }
+/* até a troca o vídeo não existe para a placa: com ele por baixo, a imagem precisaria de uma camada só dela */
+:is(.tela__m,.carta__m,.visor__m) > video:not(.on) { visibility:hidden; }
 .celular { border-radius:clamp(14px,1.500vw,24px); border:clamp(3px,.32vw,5px) solid #0d0e12; background:#0d0e12; box-shadow:0 0 0 1px rgb(255 255 255 / .16),0 26px 50px -16px rgb(0 0 0 / .6); }
 .retrato { position:absolute; aspect-ratio:1120/880; pointer-events:none; } .retrato img,.retrato canvas { position:absolute; inset:0; width:100%; height:100%; } .retrato img { max-width:none; }
 .retrato.vivo img { visibility:hidden; }
@@ -41,7 +45,7 @@ html:not(.cena) .fundo::before { background:radial-gradient(56% 34% at 50% 60%,r
 @media (max-height:720px) { .cena .clientes > h2 { top:84px; } .cena .escolha { bottom:12px; } .cena .cliente__d { margin-bottom:1em; } }
 
 /* amostra de desenhos para a placa de vídeo (src/cena/ensaio.js) */
-.semente { position:fixed; left:0; bottom:0; width:270px; height:366px; z-index:60; overflow:hidden; contain:strict; opacity:.006; will-change:opacity; pointer-events:none; }
+.semente { position:fixed; left:0; bottom:0; width:270px; height:430px; z-index:60; overflow:hidden; contain:strict; opacity:.006; will-change:opacity; pointer-events:none; }
 
 /* Em fluxo: celular, tablet e menos movimento */
 html:not(.cena) .abre__p { position:relative; min-height:max(100svh,var(--piso,640px)); overflow:clip; isolation:isolate; padding:calc(96px + env(safe-area-inset-top)) var(--m) 0; }

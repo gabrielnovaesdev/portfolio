@@ -40,7 +40,8 @@ export function createRetrato() {
       gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, f, a, b, n);
       for (const [q, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, q, x);
     });
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); live = false; home?.classList.remove('vivo'); });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); live = false; home?.classList.remove('vivo'); }, { once: true });
+    canvas.addEventListener('webglcontextrestored', () => { loading = null; w = h = 0; api.load().catch(() => {}); }, { once: true });   // comum no celular, ao voltar de outra aba
     return true;
   }
   const frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -54,12 +55,12 @@ export function createRetrato() {
     }
   }
   // IVF (VP9): cabeçalho de 32 bytes e, por quadro, 12 bytes + dados. Um quadro por vez vai para a GPU, sem travar a página.
+  const cfg = { codec: 'vp09.00.40.08', codedWidth: W, codedHeight: TH, hardwareAcceleration: 'prefer-software', optimizeForLatency: true };
+  const sabe = async () => { if (!('VideoDecoder' in window) || !(await VideoDecoder.isConfigSupported(cfg)).supported) throw new Error('sem WebCodecs'); };
   async function poses() {
-    const cfg = { codec: 'vp09.00.40.08', codedWidth: W, codedHeight: TH, hardwareAcceleration: 'prefer-software' };
-    if (!('VideoDecoder' in window) || !(await VideoDecoder.isConfigSupported(cfg)).supported) throw new Error('sem WebCodecs');
     const buf = await (await fetch(asset(small ? 'poses-m.ivf' : 'poses.ivf'))).arrayBuffer(), view = new DataView(buf), q = []; let fail = null, tmp = null;
     const dec = new VideoDecoder({ output: (f) => q.push(f), error: (e) => { fail = e; } }); dec.configure(cfg);
-    let at = view.getUint16(6, true), sent = 0, got = 0;
+    let at = view.getUint16(6, true), sent = 0, got = 0, vazio = 0, fechou = false;
     const put = async (f) => {
       const i = Math.round(f.timestamp / 1000), size = f.allocationSize(); if (tmp?.length !== size) tmp = new Uint8Array(size);
       const [pl] = await f.copyTo(tmp), yuv = /^(I4|NV)/.test(f.format || ''); f.close(); gl.activeTexture(gl.TEXTURE0);
@@ -68,10 +69,10 @@ export function createRetrato() {
     };
     while (got < M.n && !fail) {
       while (sent < M.n && sent - got < 6) { const size = view.getUint32(at, true); dec.decode(new EncodedVideoChunk({ type: sent ? 'delta' : 'key', timestamp: sent * 1000, data: new Uint8Array(buf, at + 12, size) })); at += 12 + size; sent++; }
-      if (sent === M.n && dec.state === 'configured' && dec.decodeQueueSize) dec.flush().catch((e) => { fail = e; });
-      const f = q.shift(); if (f) { await put(f); got++; if (got % 2) continue; } await frame();
+      if (sent === M.n && !fechou && dec.state === 'configured') { fechou = true; dec.flush().catch((e) => { fail = e; }); }
+      const f = q.shift(); if (f) { vazio = 0; await put(f); got++; if (got % 2) continue; } else if (++vazio > 900) fail = new Error('o decodificador parou'); await frame();
     }
-    dec.close(); if (fail) throw fail;
+    q.forEach((f) => f.close()); if (dec.state !== 'closed') dec.close(); if (fail) throw fail;
   }
   // posição contínua (-1 direita, 0 frente, 1 esquerda) -> par de poses e fração
   function locate(x) { const a = M.arc; let i = 0; while (i < M.gaze - 2 && a[i + 1] < x) i++; return [i, i + 1, clamp((x - a[i]) / (a[i + 1] - a[i])), i]; }
@@ -79,9 +80,9 @@ export function createRetrato() {
     if (!home) return; const r = home.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2), W2 = Math.min(Math.round(home.offsetWidth * k), W * 1.5), H2 = Math.round(W2 * H / W); if (!r.width) return;
     if (W2 !== w || H2 !== h) { canvas.width = w = W2; canvas.height = h = H2; gl?.viewport(0, 0, w, h); dirty = true; }
   }
-  return {
+  const api = {
     get live() { return live; }, gaze,
-    load() { return loading ||= (async () => { if (!setup()) throw new Error('sem WebGL2'); await flow(); await poses(); live = true; dirty = true; if (home) { const x = home; home = null; this.host(x); } })(); },
+    load() { return loading ||= (async () => { await sabe(); if (!setup()) throw new Error('sem WebGL2'); await flow(); await poses(); live = true; dirty = true; if (home) { const x = home; home = null; this.host(x); } })(); },
     host(el) { if (home === el) return; home?.classList.remove('vivo'); home = el; if (!live) return; el.append(canvas); resize(); this.step(0, true); el.classList.add('vivo'); },
     look(x) { to = clamp(x, -1, 1) * -.92; }, smile(on) { grin = on; }, light(c) { want.splice(0, 3, ...c); }, resize,
     step(dt, force) {
@@ -95,5 +96,5 @@ export function createRetrato() {
       if (s > .001) { const k = Math.min(M.n - M.gaze - 1, Math.floor(s)); P = [k ? M.gaze + k - 1 : M.hinge, M.gaze + k, clamp(s - k), M.gaze - 1 + k]; } else P = locate(gaze.v);
       gl.uniform3f(u.pose, P[0], P[1], P[2]); gl.uniform1f(u.par, P[3]); gl.uniform3fv(u.luz, light); gl.uniform1f(u.lado, side.v); gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-  };
+  }; return api;
 }

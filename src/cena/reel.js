@@ -30,8 +30,10 @@ export function createReel({ frozen }) {
     const opt = { model: new URL(asset('plantaris.bin'), document.baseURI).href, w: vw, h: vh, dpr: devicePixelRatio }, lost = () => { dead = true; scene = null; measure(); };
     if (!canvas.transferControlToOffscreen || !window.Worker) return (await import('./oculos.js')).createOculos({ ...opt, canvas, lost });
     const w = new Worker(new URL('./oculos.worker.js', import.meta.url), { type: 'module' }), off = canvas.transferControlToOffscreen();
-    await new Promise((ok, no) => { w.onmessage = ({ data }) => { if (data === 'pronto') ok(); else { if (data === 'perdeu') lost(); no(new Error(data)); } }; w.onerror = (e) => no(new Error(e.message)); w.postMessage(['cria', { ...opt, canvas: off }], [off]); });
-    return { resize: (a, b) => w.postMessage(['tam', a, b, devicePixelRatio]), render: (...v) => w.postMessage(['cena', ...v]) };
+    // no máximo dois quadros a caminho: se a placa não acompanha, vale a posição mais nova, em vez de uma fila que atrasa os óculos em relação à rolagem
+    let voo = 0, resto = null; const manda = (v) => { voo++; w.postMessage(['cena', ...v]); };
+    await new Promise((ok, no) => { w.onmessage = ({ data }) => { if (data === 'feito') { voo--; if (resto) { const v = resto; resto = null; manda(v); } } else if (data === 'pronto') ok(); else { if (data === 'perdeu') lost(); no(new Error(data)); } }; w.onerror = (e) => no(new Error(e.message)); w.postMessage(['cria', { ...opt, canvas: off }], [off]); });
+    return { resize: (a, b) => w.postMessage(['tam', a, b, devicePixelRatio]), render: (...v) => { if (voo < 2) manda(v); else resto = v; } };
   }
   // cor do papel (tema atual) -> preto da sala de cinema
   let paper = [1, 1, 1]; const readPaper = () => { const c = getComputedStyle(document.documentElement).backgroundColor.match(/[\d.]+/g).map(Number); paper = c.slice(0, 3).map((v) => v / 255); };

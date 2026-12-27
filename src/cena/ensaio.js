@@ -1,24 +1,27 @@
 // Ensaio: com a página parada, desenha cada capítulo uma vez, a 0,6% de opacidade, para o navegador compilar os programas da placa
 // de vídeo antes da rolagem, e não durante. Uma cópia por vez, montada em documento inerte (clonar ali não baixa imagem nenhuma);
-// para no instante em que a pessoa mexe.
+// Cada trecho fica um tempo fixo, e não um número de quadros: a 120 Hz, três quadros acabavam antes de o navegador desenhar o conteúdo.
+// sai no instante em que a pessoa mexe e continua dali na próxima pausa; o que já passou da tela não precisa mais dele.
 import { $, $$, asset } from '../env.js';
 const quadro = () => new Promise((r) => requestAnimationFrame(r)), espera = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function ensaio(livre) {
+export async function ensaio(livre, partes = '.cliente,.autorais,.servicos,.motivos,.processo,.duvidas,.contato') {
   const pronta = $$('.tela img').find((i) => i.complete && i.naturalWidth); if (!pronta) return;
   const casa = document.createElement('main'), inerte = document.implementation.createHTMLDocument('');
   casa.inert = true; casa.setAttribute('aria-hidden', 'true'); casa.style.cssText = 'position:fixed;inset:0;z-index:40;overflow:hidden;contain:strict;opacity:.006;pointer-events:none;will-change:opacity';
   try {
-    for (const el of $$('.cliente,.autorais,.servicos,.motivos,.processo,.duvidas,.contato')) {
-      if (el.closest('.cena .palco')) continue; if (!livre()) return;
+    for (const el of $$(partes)) {
+      if (el.closest('.cena .palco')) continue; while (!livre()) await espera(250); if (el.getBoundingClientRect().bottom < 0) continue;
       const c = inerte.importNode(el, true); c.removeAttribute('id'); c.style.margin = 0;
       for (const n of $$('video,canvas,source,[data-fora]', c)) n.remove();
+      // celulares e folhas do leque entram com as imagens deles, que já chegaram: transparência e redução de tamanho são outros programas
+      const proprias = '.fone img,.carta__m img', reais = $$(proprias, el).map((i) => (i.complete && i.naturalWidth ? i.currentSrc : '')), uma = reais.find(Boolean); $$(proprias, c).forEach((n, i) => { if (uma) n.dataset.real = reais[i] || uma; });
       for (const n of $$('[id],[data-entra],img', c)) {
         n.removeAttribute('id'); if (n.matches('[data-entra]')) n.classList.add('on');
-        if (n.matches('img')) { n.removeAttribute('srcset'); n.loading = 'eager'; if (/svg$/.test(n.getAttribute('src') || '')) n.removeAttribute('src'); else n.src = pronta.currentSrc; }
+        if (n.matches('img')) { n.removeAttribute('srcset'); n.loading = 'eager'; if (/svg$/.test(n.getAttribute('src') || '')) n.removeAttribute('src'); else n.src = n.dataset.real || pronta.currentSrc; }
       }
       casa.replaceChildren(c); if (!casa.isConnected) document.body.append(casa);
       const h = c.offsetHeight, passo = innerHeight * .9; c.style.willChange = 'transform';
-      for (let y = 0; y < h; y += passo) { if (!livre()) return; c.style.transform = `translateY(${-y}px)`; await quadro(); await quadro(); await quadro(); }
+      for (let y = 0; y < h; y += passo) { if (!livre()) { casa.remove(); while (!livre()) await espera(250); document.body.append(casa); } c.style.transform = `translateY(${-y}px)`; await quadro(); await espera(y ? 70 : 140); await quadro(); }
     }
   } finally { casa.remove(); }
 }
@@ -45,10 +48,11 @@ export async function semente() {
     <video muted loop playsinline tabindex="-1" src="${asset('semente.mp4')}" style="position:absolute;left:130px;top:130px;width:48px;height:27px;will-change:transform;transform:scale(.93)"></video>
     ${['will-change:transform', 'will-change:transform,opacity;opacity:.5', 'will-change:transform,opacity;opacity:.5;transform:perspective(300px) rotateY(14deg) rotate(3deg)'].map((c, i) => [64, 43].map((l, k) => `<i style="position:absolute;left:${8 + i * 82}px;top:${170 + k * 76}px;width:${l}px;height:${l}px;${c}"><img alt="" src="${cel}" style="width:100%;height:100%;display:block"></i>`).join('')).join('')}
     <i style="position:absolute;left:8px;top:296px;width:64px;height:64px;will-change:transform"><i style="${canto}14px;width:64px;height:64px"><img alt="" src="${ret}" style="width:100%"></i></i><i style="position:absolute;left:90px;top:296px;width:64px;height:64px;will-change:transform"><i style="${canto}14px;width:64px;height:64px;opacity:.6"><img alt="" src="${ret}" style="position:absolute;left:0;top:-6px;width:100%;height:90px"></i></i>
-    <i style="${canto}16px;left:172px;top:296px;width:56px"><video muted loop playsinline tabindex="-1" src="${asset('semente.mp4')}" style="position:absolute;left:-8px;top:-4px;width:76px;height:48px;object-fit:cover"></video></i>`;
+    <i style="${canto}16px;left:172px;top:296px;width:56px"><video muted loop playsinline tabindex="-1" src="${asset('semente.mp4')}" style="position:absolute;left:-8px;top:-4px;width:76px;height:48px;object-fit:cover"></video></i>
+    ${[0, .4].map((f, i) => `<i style="position:absolute;left:${8 + i * 130}px;top:${370 + f}px;width:50px;height:48px;will-change:transform;box-shadow:-18px 0 44px -8px rgb(0 0 0 / .42)"><i style="position:absolute;inset:${38 + f}% 0 0;will-change:transform;background:linear-gradient(transparent,rgb(0 0 0 / .8) 50%,rgb(0 0 0 / .94))"></i><i style="position:absolute;inset:0 0 0 ${60 + f}px;width:50px;will-change:transform;background:linear-gradient(rgb(0 0 0 / .1),transparent 30%,#8a4f28 78%)"></i></i>`).join('')}`;
   const [v, v2] = $$('video', casa); v.muted = v2.muted = true;
   try {
     document.body.append(casa); await Promise.race([Promise.all([new Promise((ok) => { v.addEventListener('playing', ok, { once: true }); v.addEventListener('error', ok, { once: true }); v.play().catch(ok); v2.play().catch(() => {}); }), $('img', casa).decode().catch(() => {})]), espera(900)]);
-    for (let i = 0; i < 6; i++) await quadro(); await espera(140); v.style.opacity = .5; for (let i = 0; i < 4; i++) await quadro(); await espera(60);
+    for (let i = 0; i < 6; i++) await quadro(); await espera(200);
   } finally { for (const x of [v, v2]) { x.pause(); x.removeAttribute('src'); x.load(); } casa.remove(); }
 }

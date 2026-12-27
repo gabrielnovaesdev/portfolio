@@ -20,7 +20,7 @@ export function createPalco({ retrato, fundo, frozen }) {
   const mx = spring(0, 6), my = spring(0, 6), any = spring(0, 8), lx = spring(0, 4), ly = spring(0, 4), enter = spring(0, 3.2); let yAnt = 0, rolou = 0, px = 0, py = 0, seen = -9, time = 0;
   // Quatro montagens: a primeira sobe pela direita, a segunda atravessa a sala e para à esquerda, a terceira vem do fundo e chega maior,
   // a quarta entra pela esquerda e empurra a terceira para fora. Nenhuma passa por trás do índice.
-  let lugar = [];
+  let lugar = []; const cena = spring(-1, 7);
   const pose = (i, rel) => {
     const g = clamp((rel - .29) / .71), q = clamp(-rel), [x, , s] = lugar[i], p = { x, y: 0, z: 0, rx: 0, ry: 0, s, op: 1 };
     if (i === 0) { p.y = -q * vh * .26; p.z = -q * 620; p.rx = q * 9; p.op = 1 - smooth(.42, .72, q); }
@@ -46,12 +46,14 @@ export function createPalco({ retrato, fundo, frozen }) {
     document.querySelector('meta[name=theme-color]').content = c.cor;
   }
   // Vídeo dentro da tela: prévia leve no topo, versão nítida quando o cliente está em cena
+  // a imagem só some, revelando o vídeo, com a rolagem e a cena paradas: esmaecer uma tela grande pela primeira vez custa um quadro longo
+  const acende = (t) => { const v = t.video; clearTimeout(t.a); if (t.prova || !v || v.paused || v.classList.contains('on')) return; if (env.stage && (performance.now() - rolou < 280 || Math.abs(cena.v - cena.to) > .004)) t.a = setTimeout(acende, 60, t); else v.classList.add('on'); };
   function video(t, hi) {
     t.kind = hi;
-    if (!t.video) { const v = t.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.disablePictureInPicture = true; v.tabIndex = -1; v.addEventListener('playing', () => t.prova || v.classList.add('on')); v.addEventListener('error', () => v.classList.remove('on')); t.el.firstElementChild.append(v); }
+    if (!t.video) { const v = t.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.disablePictureInPicture = true; v.tabIndex = -1; v.addEventListener('playing', () => acende(t)); v.addEventListener('error', () => v.classList.remove('on')); t.el.firstElementChild.prepend(v); }   // atrás da imagem (palco.css)
     t.video.classList.remove('on'); t.video.src = asset(`projetos/${t.slug}${hi ? '' : '-m'}.mp4`); return t.video;
   }
-  const play = (t, hi) => { const v = t.kind === hi && t.video ? t.video : video(t, hi); if (t.prova) { t.prova = false; if (!v.paused && v.readyState > 2) v.classList.add('on'); } v.play().catch(() => {}); }, pronto = (t) => t.video?.readyState > 2;
+  const play = (t, hi) => { const v = t.kind === hi && t.video ? t.video : video(t, hi); if (t.prova) { t.prova = false; if (!v.paused && v.readyState > 2) acende(t); } v.play().catch(() => {}); }, pronto = (t) => t.video?.readyState > 2;
   const stop = (t) => { if (t.video && !t.video.paused) t.video.pause(); };
   // prévia só quando o cursor para na tela e a página não está rolando
   const espia = (t) => { if (hover !== t || env.saveData || env.reduced || (t.client && active >= 0)) return; if (performance.now() - rolou < 160) t.w = setTimeout(espia, 130, t); else play(t, t.kind ?? false); };
@@ -70,7 +72,7 @@ export function createPalco({ retrato, fundo, frozen }) {
 
   // Rolando, a troca de cliente segue o dedo; parada em qualquer ponto, a cena assenta no capítulo mais próximo, com texto e botões
   // legíveis. A rolagem da pessoa não é tocada: só o desenho converge. Com pouca velocidade o alvo quase não sai do capítulo.
-  const cena = spring(-1, 7); let vel = 0, alvo = -1;
+  let vel = 0, alvo = -1;
   function assenta(dt, u, y) {
     const v = Math.abs(y - yAnt) / dt / vh; vel = damp(vel, v, v > vel ? 14 : 5, dt); const k = smooth(.15, 1.1, vel), p = place(u); alvo = Math.round(p);
     cena.to = alvo + (p - alvo) * mix(.16, 1, k); return cena.step(dt, mix(8, 26, k));
@@ -155,6 +157,8 @@ export function createPalco({ retrato, fundo, frozen }) {
     // com a página parada: abre o decodificador e deixa o vídeo do primeiro cliente pronto
     prepare() { if (!env.stage || active >= 0) return; aquece = 6; const t = cenas[0]; if (pronto(t)) return; play(t, true); t.video.addEventListener('playing', () => { if (active !== 0 && hover !== t) t.video.pause(); }, { once: true }); },
     pointer(x, y) { px = x; py = y; seen = time; }, leave() { seen = -9; },
-    next(slug) { cycle = flowList.indexOf(slug); last = time; },
+    next(slug) { cycle = Math.max(0, (env.stage ? list : flowList).indexOf(slug)); last = time; },
+    // com um projeto aberto por cima, os vídeos param e a cena fica onde está; ao fechar, ela continua do mesmo ponto
+    pausa() { telas.forEach(stop); active = Math.min(active, -1); },
   };
 }

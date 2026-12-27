@@ -59,7 +59,7 @@ export function createContato({ lock }) {
     if (list.length >= LIMIT.perHour) return say('form.limit', 'erro', { n: LIMIT.perHour, m: Math.ceil((list[0] + 36e5 - Date.now()) / 6e4) });
     busy(true); say(null); let sent = false;
     try {
-      const lang = getLang(), res = await fetch(CONTACT.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: CONTACT.key, from_name: 'Portfólio Gabriel Novaes', subject: `Portfólio${lang === 'pt' ? '' : ` [${lang.toUpperCase()}]`}: ${f.get('subject')}`, name: f.get('name'), email: f.get('email'), message: f.get('message'), botcheck: '' }) });
+      const lang = getLang(), res = await fetch(CONTACT.endpoint, { method: 'POST', signal: AbortSignal.timeout?.(30e3), headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: CONTACT.key, from_name: 'Portfólio Gabriel Novaes', subject: `Portfólio${lang === 'pt' ? '' : ` [${lang.toUpperCase()}]`}: ${f.get('subject')}`, name: f.get('name'), email: f.get('email'), message: f.get('message'), botcheck: '' }) });
       const out = await res.json().catch(() => ({})); if (!res.ok || !out.success) throw new Error(out.message || res.status); record(); sent = true;
     } catch { say('form.err', 'erro'); }
     busy(false); if (sent) ok();

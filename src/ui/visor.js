@@ -12,8 +12,8 @@ const wide = (p) => (p.slug === 'novaestore' ? [1280, 800] : [1600, 1000]);
 
 function page(p) {
   const pts = [0, 1, 2].map((i) => `<li>${icon('certo')}<span>${esc(t(`projects.${p.slug}.points.${i}`))}</span></li>`).join(''), [w, h] = wide(p);
-  return `<div class="visor__a"><div class="visor__m" data-v-midia><img src="${asset(`projetos/${p.slug}.webp`)}" width="1280" height="800" alt="${esc(t('case.shot', { name: p.name }))}">
-      <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+  return `<div class="visor__a"><div class="visor__m" data-v-midia><video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+      <img src="${asset(`projetos/${p.slug}.webp`)}" width="1280" height="800" alt="${esc(t('case.shot', { name: p.name }))}">
       <div class="visor__mb"><button class="ib" type="button" data-v-tocar aria-label="${esc(t('case.pause'))}">${icon('pausa')}${icon('tocar')}</button><button class="ib" type="button" data-v-cheia aria-label="${esc(t('case.full'))}">${icon('cheia')}</button></div>
       <p class="visor__erro" role="status" hidden>${esc(t('case.fail'))}</p></div>
     <div class="visor__i"><p class="visor__tipo"><b>${esc(t(p.client ? 'work.real' : 'work.own'))}</b> ${esc(dict.k(p, 'kind'))}</p><h2 id="v-nome">${esc(p.name)}</h2><p class="visor__d">${esc(dict.k(p, 'desc'))}</p>
@@ -30,11 +30,13 @@ function page(p) {
 
 export function createVisor({ lock, ask }) {
   const el = $('[data-visor]'), scroller = $('[data-visor-s]'), body = $('[data-visor-c]'), cur = $('[data-cursor]'), voz = $('[data-v-voz]');
-  let at = -1, from = null, source = null, anims = [], closing = false, moved = false, video = null, token = 0, swapping = false, voltando = false;
+  let at = -1, from = null, source = null, anims = [], closing = false, moved = false, video = null, token = 0, swapping = false, voltando = false, cobre = false;
   const cx = spring(0, 16), cy = spring(0, 16); let on = false;
 
+  // solta o vídeo que sai: sem isto ele continuava baixando e com o decodificador aberto até a limpeza de memória
+  const larga = () => { if (!video) return; video.pause(); video.removeAttribute('src'); video.load(); video = null; };
   function fill(i) {
-    at = i; const p = PROJECTS[i]; el.dataset.projeto = p.slug; el.style.setProperty('--cor', p.cor); body.innerHTML = page(p); video = $('video', body); const b = $('[data-v-tocar]', body), v = video, err = $('.visor__erro', body); let want = !env.reduced && !env.saveData;
+    larga(); at = i; const p = PROJECTS[i]; el.dataset.projeto = p.slug; el.style.setProperty('--cor', p.cor); body.innerHTML = page(p); video = $('video', body); const b = $('[data-v-tocar]', body), v = video, err = $('.visor__erro', body); let want = !env.reduced && !env.saveData;
     const label = () => { b.classList.toggle('pausado', v.paused); b.setAttribute('aria-label', t(v.paused ? 'case.play' : 'case.pause')); };
     const toca = () => { if (!v.src) v.src = asset(`projetos/${p.slug}.mp4`); v.play().catch(() => {}); };
     v.addEventListener('playing', () => { v.classList.add('on'); err.hidden = true; }); v.addEventListener('error', () => { v.classList.remove('on'); err.hidden = false; label(); });
@@ -70,16 +72,17 @@ export function createVisor({ lock, ask }) {
   }
   function open(slug, src, focus) {
     const i = PROJECTS.findIndex((p) => p.slug === slug); if (i < 0 || (el.open && !closing)) return;
-    anims.forEach((a) => a.cancel()); closing = swapping = false; moved = false; source = src; from = focus || document.activeElement; fill(i); if (!el.open) el.showModal(); scroller.scrollTop = 0; lock('visor', true); if (!voltando) grava(PROJECTS[i]); el.removeAttribute('aria-busy'); voz.textContent = ''; cursorOff();
+    anims.forEach((a) => a.cancel()); closing = swapping = cobre = false; moved = false; source = src; from = focus || document.activeElement; fill(i); if (!el.open) el.showModal(); scroller.scrollTop = 0; lock('visor', true); if (!voltando) grava(PROJECTS[i]); el.removeAttribute('aria-busy'); voz.textContent = ''; cursorOff();
     anims = flight(src); if (src) { src.style.visibility = 'hidden'; anims[0].finished.then(() => { src.style.visibility = ''; }, () => { src.style.visibility = ''; }); }
+    const ida = anims; Promise.allSettled(ida.map((a) => a.finished)).then(() => { if (el.open && !closing) cobre = true; });
     $('[data-v-fechar]').focus({ preventScroll: true });
   }
   function close(doHistorico) {
-    if (!el.open || closing) return; closing = true; token++; video?.pause(); if (doHistorico !== true) apaga();
+    if (!el.open || closing) return; closing = true; cobre = false; token++; video?.pause(); if (doHistorico !== true) apaga();
     const back = !moved && scroller.scrollTop < 40; let list;
     if (back) { list = anims; if (source) source.style.visibility = 'hidden'; list.forEach((a) => { const k = a.effect.getTiming(); a.effect.updateTiming({ delay: 0, duration: k.duration * .78 }); a.playbackRate = -1; a.play(); }); }
     else { list = [el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px)' }], { duration: env.reduced ? 1 : 260, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' })]; }
-    const end = () => { if (!closing) return; closing = false; el.close(); [...anims, ...list].forEach((a) => a.cancel()); anims = []; body.replaceChildren(); video = null; if (source) source.style.visibility = ''; lock('visor', false); from?.focus?.({ preventScroll: true }); };
+    const end = () => { if (!closing) return; closing = false; el.close(); [...anims, ...list].forEach((a) => a.cancel()); anims = []; larga(); body.replaceChildren(); if (source) source.style.visibility = ''; lock('visor', false); from?.focus?.({ preventScroll: true }); };
     Promise.allSettled(list.map((a) => a.finished)).then(end);
   }
   function go(d) {
@@ -100,6 +103,7 @@ export function createVisor({ lock, ask }) {
   const cursorOff = () => { on = false; cur.classList.remove('on'); };
   return {
     open: (slug) => open(slug), close,
+    get cobre() { return cobre; },                              // aberto e parado: nada da página aparece atrás dele
     cursor(e) {
       if (!e || !env.fine || env.reduced || el.open) return cursorOff(); const hit = e.target.closest?.('.tela,.carta.on > button'); if (!hit) return cursorOff();
       cx.to = Math.min(e.clientX + 16, innerWidth - 150); cy.to = Math.min(e.clientY + 18, innerHeight - 60); if (!on) { cx.jump(cx.to); cy.jump(cy.to); on = true; cur.classList.add('on'); }

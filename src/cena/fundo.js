@@ -43,7 +43,8 @@ export function createFundo({ frozen }) {
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram(), par = gl.getExtension('KHR_parallel_shader_compile'); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
     // espera a placa compilar sem travar a página; até lá, a cor lisa com a luz em CSS
     const pronto = () => { if (par && !gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) return setTimeout(pronto, 30); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.info('Fundo parado:', gl.getProgramInfoLog(p)); gl = null; return; } gl.useProgram(p); for (const n of ['R', 'foco', 'cor', 'luz', 'forma', 'fase', 'sobe', 'texto', 'forca']) U[n] = gl.getUniformLocation(p, n); S.on = true; measure(); };
-    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.on = false; gl = null; cv.classList.remove('on'); }); pronto();
+    // a placa pode reiniciar (no celular, ao voltar de outra aba): fica a cor lisa e o desenho é montado de novo
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); S.on = false; cv.classList.remove('on'); }, { once: true }); cv.addEventListener('webglcontextrestored', () => { gl = null; monta(); }, { once: true }); pronto();
   }
   function measure() {
     if (!S.on) return; const w = el.clientWidth, h = el.clientHeight, k = Math.min(devicePixelRatio || 1, 1) * (env.stage ? .75 : .5) * escala, W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } dirty = true;

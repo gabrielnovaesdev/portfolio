@@ -112,19 +112,21 @@ $$('[data-sorriso]').forEach((b) => { for (const [ev, on] of [['pointerenter', 1
 $$('.abre .tela').forEach((b) => b.addEventListener('pointerdown', () => palco.next(b.dataset.abrir)));
 
 /* ---------- Ciclo único: só trabalha o que está na tela ---------- */
-const obra = $('[data-obra]'), final = $('[data-contato-g]'); let subida = '', scrollAt = 0, lastT = 0, lastY = 0, hidden = false;
+const obra = $('[data-obra]'), final = $('[data-contato-g]'); let subida = '', scrollAt = 0, lastT = 0, lastY = 0, hidden = false, tapada = false;
 let molhada = 12;                                        // os primeiros quadros desenham tudo, mesmo atrás da entrada: a placa compila antes de a página aparecer
 function frame(now) {
   requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, .001, .05); lastT = now; lenis?.raf(now); if (document.hidden) return;
+  // atrás da viagem de entrada ou de um projeto aberto nada aparece: a página inteira descansa
+  const coberta = entrada?.coberta && !molhada; if (molhada) molhada--; if (coberta) return;
+  if (visor.cobre) { if (!tapada) { tapada = true; palco.pausa(); leque.update(dt, scrollY, false); servicos.update(dt, now, false); reel.update(dt, now, scrollY, false, false); } return; } tapada = false;
   const y = window.scrollY, near = (s, pad = 0) => y + vh * (1 + pad) > s.top && y < s.top + s.h + vh * pad;
   palco.update(dt, y - sec.trilho.top, near(sec.trilho));
   // o fundo só trabalha quando uma abertura está na tela; o final sobe um pouco mais devagar que a folha que o descobre
   const palcoOn = near(sec.trilho), fim = near(sec.contato), meio = !palcoOn && !fim && motivos.aberto(y);
   if (fim) { fundo.veste('fim'); fundo.luz(.74, .3, env.stage ? .2 : .5, .8); if (env.stage) { const s = ((1 - ease(clamp((y + vh - sec.contato.top) / Math.min(vh, sec.contato.h)))) * -vh * .16).toFixed(1); if (s !== subida) { subida = s; final.style.transform = `translate3d(0,${s}px,0)`; } } else if (subida) { subida = ''; final.style.transform = ''; } }
   else if (meio) { fundo.veste('estudio'); fundo.luz(...motivos.luz()); }
-  const coberta = entrada?.coberta && !molhada; if (molhada) molhada--;                       // atrás da viagem nada precisa ser desenhado
-  fundo.sobe(env.reduced ? 0 : y / vh * .11); if (!coberta) fundo.step(dt, palcoOn || fim || meio);
-  if (y < sec.trilho.top + vh * .96 && !coberta) retrato.step(dt);
+  fundo.sobe(env.reduced ? 0 : y / vh * .11); fundo.step(dt, palcoOn || fim || meio);
+  if (y < sec.trilho.top + vh * .96) retrato.step(dt);
   leque.update(dt, y, near(sec.autorais, .1)); servicos.update(dt, now, near(sec.servicos)); reel.update(dt, now, y, near(sec.reel, .9), near(sec.reel)); motivos.update(dt, y, near(sec.motivos)); processo.update(dt, y, near(sec.processo));
   if (Math.abs(y - scrollAt) > 3) visor.cursor(null); scrollAt = y; visor.step(dt);
   // topo: transparente sobre cor, sólido sobre papel; some ao descer pelo conteúdo e volta ao subir
@@ -161,8 +163,12 @@ async function baixa() {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 let abrindo = null; const abreVideos = () => (abrindo ||= (async () => { if (!env.stage || lenta || env.saveData) return; for (const s of ORDEM) { while (!parada(120)) await espera(80); await Promise.race([palco.carrega(s), espera(4000)]); await espera(90); } })());
 // depois do retrato, espera um instante sem rolagem para preparar os óculos do reel
-let quieto = 0; addEventListener('scroll', () => { quieto = performance.now(); }, { passive: true }); const parada = (ms) => performance.now() - quieto > ms && !document.hidden && !locks.size;
-const calma = () => { if (env.saveData || env.reduced) return; if (performance.now() - quieto > 900 && !document.hidden && !entrada?.viva) { palco.prepare(); reel.prepare(); $$('.grupo img').forEach((i) => { i.loading = 'eager'; }); $$('.fone img').forEach((i) => { i.loading = 'eager'; i.decode().catch(() => {}); });  setTimeout(async () => { await abreVideos(); if (!/sem-ensaio/.test(location.search)) await ensaio(() => parada(400)); if (!lenta) leque.prepara(() => parada(300)); }, 300); } else setTimeout(calma, 400); };
+let quieto = 0, mexeu = 0; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, () => { mexeu = performance.now(); }, { passive: true }); addEventListener('scroll', () => { quieto = performance.now(); }, { passive: true }); const parada = (ms) => performance.now() - quieto > ms && !document.hidden && !locks.size;
+const calma = () => { if (env.saveData || env.reduced) return; if (performance.now() - quieto > 900 && !document.hidden && !entrada?.viva) { palco.prepare(); reel.prepare(); $$('.grupo img').forEach((i) => { i.loading = 'eager'; }); [...$$('.fone img'), $('.carta__m img')].forEach((i) => { i.loading = 'eager'; i.decode().catch(() => {}); });  setTimeout(async () => { const livre = () => parada(400) && performance.now() - mexeu > 400 && !frozen, vale = !/sem-ensaio/.test(location.search);
+   // no computador o leque é ensaiado antes de os vídeos abrirem: é o trecho mais caro e o primeiro depois dos clientes
+   if (vale && env.stage) { await Promise.race([$('.carta__m img').decode().catch(() => {}), espera(1500)]); await ensaio(livre, '.autorais'); }
+   await abreVideos(); if (vale) await (env.stage ? ensaio(livre, '.servicos,.motivos,.processo,.duvidas,.contato') : ensaio(livre)); if (!lenta) leque.prepara(() => scrollY > vh * .5 && parada(300)); }, 300);   // os vídeos dos autorais só baixam depois que a pessoa começa a descer: são 6 MB
+ } else setTimeout(calma, 400); };
 const vivo = () => (env.gl && !env.saveData && !env.reduced ? retrato.load().catch((e) => console.info('Retrato parado:', e.message)) : Promise.reject());
 if (entrada?.viva) {
   lock('entrada', true); fundo.monta(); entrada.cheia.then(baixa);                          // primeiro os mundos da entrada, depois os vídeos
@@ -170,12 +176,12 @@ if (entrada?.viva) {
     revela() { fundo.clarao(2.4); }, chega() { palco.entra(); lock('entrada', false); },
     fim() { quieto = performance.now(); setTimeout(abreVideos, 1250); setTimeout(() => idle(() => servicos.prepare(), { timeout: 1200 }), 500); },
   }));
-  vivo().then(calma, () => {});
+  vivo().then(calma, calma);                                                                // sem o retrato vivo (navegador sem WebCodecs), o resto da preparação vale do mesmo jeito
 } else {
   // as telas do topo entram depois que a placa já conhece os desenhos da página: nada compete com a entrada
   aquece().then(() => palco.entra());
   // a primeira demonstração é montada com a página ainda no topo, sem esperar o retrato: montá-la na chegada custava um quadro longo
-  const start = () => setTimeout(() => idle(() => { fundo.monta(); setTimeout(() => idle(() => servicos.prepare(), { timeout: 1200 }), 700); vivo().then(calma, () => {}); }, { timeout: 1500 }), 500);
+  const start = () => setTimeout(() => idle(() => { fundo.monta(); setTimeout(() => idle(() => servicos.prepare(), { timeout: 1200 }), 700); vivo().then(calma, calma); }, { timeout: 1500 }), 500);
   document.readyState === 'complete' ? start() : addEventListener('load', start);
 }
 requestAnimationFrame((n) => { lastT = n; root.classList.add('pronto'); frame(n); });
